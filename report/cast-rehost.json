@@ -1,0 +1,10 @@
+{
+  "label": "rehost",
+  "settle_s": 12.0,
+  "want": 10,
+  "collected": 0,
+  "saved": [],
+  "console_errors": [],
+  "pageerrors": [],
+  "failed_requests": []
+}

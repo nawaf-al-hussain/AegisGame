@@ -1,0 +1,14 @@
+{
+ "logs": [
+  "log: [spiderman] +0ms load start",
+  "log: [spiderman] v4 first update, dt=0",
+  "log: [spiderman] +3112ms json fetched 403 clips",
+  "log: [spiderman] +3115ms kept 75 clips, parsing",
+  "log: [spiderman] +3979ms gltf parsed",
+  "log: [spiderman] +3979ms binding",
+  "log: [spiderman] +3990ms bound, ready"
+ ],
+ "spd": "<timeout>",
+ "dump": "<timeout>",
+ "t": 49.68942713737488
+}

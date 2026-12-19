@@ -1,0 +1,10 @@
+{
+ "url": "https://aegisgame-spiderman.vercel.app",
+ "hud": {
+  "suitName": "SPIDER-MAN",
+  "suitLabel": "28 / 28"
+ },
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": []
+}

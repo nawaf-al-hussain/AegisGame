@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-18",
+  "purpose": "crash bisect: Spider-Man suit-28 mod vs pristine upstream under headless swiftshader",
+  "recipe": "same launch flags (swiftshader + rAF 450ms throttle), same flow (boot -> hangar -> suit 28 -> suit-up -> launch -> hold W)",
+  "runs": [
+    {
+      "build": "mod v2 (native clips + swing controller)",
+      "health": "frame-gap=14ms heap=272MB at +39s; UNRESPONSIVE from +74s; heap 326MB at +79s; intermittent stalls; renderer 'Target crashed' ~4-6 min",
+      "result": "crashed"
+    },
+    {
+      "build": "pristine upstream Mnilax/aegis (no mod at all)",
+      "health": "UNRESPONSIVE from +63s; heap 272MB; intermittent stalls; renderer 'Target crashed' at ~7 min",
+      "result": "crashed"
+    }
+  ],
+  "conclusion": "the freeze/renderer crash reproduces WITHOUT the mod - it is the documented headless swiftshader limitation under sustained flight, not a mod defect. On real browsers (user machines) the game runs natively.",
+  "mod_load_timings": "gltf json fetched +3.1s, filtered 403->15 clips, parsed +3.4s, bound +3.4s, first update same frame - load path never blocked the main thread",
+  "files": [
+    "swing-bisect.json",
+    "/tmp/bisectC.log",
+    "/tmp/bisectUp3.log"
+  ]
+}

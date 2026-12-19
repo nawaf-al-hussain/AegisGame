@@ -1,0 +1,18 @@
+{
+ "waiting": {
+  "i": 16,
+  "jsMode": "home",
+  "suit": 27,
+  "myaw": null,
+  "grounded": false,
+  "hasSPD": true
+ },
+ "hud": {
+  "suitName": "?",
+  "suitLabel": "?"
+ },
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "misc_tail": []
+}

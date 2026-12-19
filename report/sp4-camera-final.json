@@ -1,0 +1,18 @@
+{
+ "waiting": {
+  "i": 112,
+  "jsMode": "play",
+  "suit": 27,
+  "myaw": null,
+  "grounded": true,
+  "hasSPD": true
+ },
+ "hud": {
+  "suitName": "SPIDER-MAN",
+  "suitLabel": "28 / 28"
+ },
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "misc_tail": []
+}

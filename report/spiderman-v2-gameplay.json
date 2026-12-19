@@ -1,0 +1,108 @@
+{
+ "stages": {
+  "spawn": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     166
+    ],
+    "vy": 0,
+    "vel": 0,
+    "yaw": 0,
+    "cy": null,
+    "cp": null,
+    "idleT": 0,
+    "lean": 0,
+    "myaw": null,
+    "shakeA": 0,
+    "wall": {
+     "on": false,
+     "mode": "crawl",
+     "charge": 0
+    },
+    "stance": "Ground"
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "idle",
+    "clipTime": 0.6000000000000001,
+    "base": "idle",
+    "ov": null,
+    "ovT": -0.6,
+    "rotY": 0,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      166
+     ],
+     "vy": 0,
+     "vel": 0,
+     "yaw": 0,
+     "cy": null,
+     "cp": null,
+     "idleT": 0,
+     "lean": 0,
+     "myaw": null,
+     "shakeA": 0,
+     "wall": {
+      "on": false,
+      "mode": "crawl",
+      "charge": 0
+     },
+     "stance": "Ground"
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "wall": {
+     "on": false,
+     "mode": "crawl",
+     "charge": 0
+    },
+    "shots": 0,
+    "splats": 0
+   },
+   "stance": "?",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  }
+ },
+ "snaps_meta": {},
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "misc_tail": [
+  "log: [spiderman] +0ms load start",
+  "log: [spiderman] v4 first update, dt=0",
+  "log: [spiderman] +2995ms json fetched 403 clips",
+  "log: [spiderman] +2996ms kept 75 clips, parsing",
+  "log: [spiderman] +3436ms gltf parsed",
+  "log: [spiderman] +3437ms binding",
+  "log: [spiderman] +3516ms bound, ready"
+ ]
+}

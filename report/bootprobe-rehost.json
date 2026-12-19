@@ -1,0 +1,78 @@
+{
+  "label": "rehost",
+  "url": "http://127.0.0.1:8235/index.html",
+  "samples": [
+    {
+      "t": 5,
+      "readyState": "complete",
+      "frames": 4,
+      "canvas": true,
+      "gl": true,
+      "workers": [
+        {
+          "url": "blob:http://127.0.0.1:8235/aa63e71b-54ac-448e-8931-8299fce38",
+          "msgs": 8,
+          "err": null,
+          "msgerr": null,
+          "closed": false
+        }
+      ]
+    },
+    {
+      "t": 15,
+      "readyState": "complete",
+      "frames": 26,
+      "canvas": true,
+      "gl": true,
+      "workers": [
+        {
+          "url": "blob:http://127.0.0.1:8235/aa63e71b-54ac-448e-8931-8299fce38",
+          "msgs": 8,
+          "err": null,
+          "msgerr": null,
+          "closed": false
+        }
+      ]
+    },
+    {
+      "t": 30,
+      "readyState": "complete",
+      "frames": 59,
+      "canvas": true,
+      "gl": true,
+      "workers": [
+        {
+          "url": "blob:http://127.0.0.1:8235/aa63e71b-54ac-448e-8931-8299fce38",
+          "msgs": 8,
+          "err": null,
+          "msgerr": null,
+          "closed": false
+        }
+      ]
+    },
+    {
+      "t": 60,
+      "readyState": "complete",
+      "frames": 64,
+      "canvas": true,
+      "gl": true,
+      "workers": [
+        {
+          "url": "blob:http://127.0.0.1:8235/aa63e71b-54ac-448e-8931-8299fce38",
+          "msgs": 8,
+          "err": null,
+          "msgerr": null,
+          "closed": false
+        }
+      ]
+    }
+  ],
+  "hook_console": [
+    {
+      "t": "info",
+      "text": "[hook] worker created len=63"
+    }
+  ],
+  "pageerrors": [],
+  "other_console": []
+}

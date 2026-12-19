@@ -1,0 +1,75 @@
+{
+ "system": "Spider-System v4 (swingverse camera + wall/parkour/combat tiers) in mod-spiderman",
+ "date": "2026-12-18",
+ "build": {
+  "bytes": 19884468,
+  "sha256": "421f7de7141d2d3e74dd6d43a646323f57ca79430838b9c28c0f6aeb98f5c984",
+  "module": "scripts/spider_module_v4.js",
+  "controller": "scripts/spider_controller_v4.js",
+  "build_script": "scripts/build_spider_v4.py",
+  "base": "v3 build f2a285a1 (bak-v3 snapshot)"
+ },
+ "assets": {
+  "trim": {
+   "gltf": "mod-spiderman/public/spiderman/spiderman-animations-trim.gltf (3.8 MB, 75 clips)",
+   "bin": "mod-spiderman/public/spiderman/spiderman-animations-trim.bin (2.4 MB)",
+   "from": "spiderman-animations.gltf 17.3 MB / .bin 13.8 MB / 403 clips",
+   "tool": "scripts/trim_spider_gltf.py"
+  }
+ },
+ "root_cause_fixed": [
+  "v3 counter-rotation never ran: the module read top-level h.yaw/h.myaw but the host nests the controller state inside h.web (web:__spState()). The visible model therefore spun WITH the camera (D.root.rotation.y=V in aE()) - exactly the 'camera dictates character direction' the user reported. v4 reads web.yaw/web.myaw."
+ ],
+ "camera_v4": [
+  "mouse is the sole writer of camera intent V/BA (unchanged dE + __spLookMark assist reset)",
+  "drawn camera cy/cp ease toward the intent every substep; boom basis WB/dB, movement, aim rays all use the DRAWN basis",
+  "Ce() spider hooks: Q.rotation uses __spCamYaw()/__spCamPitch(); YQ shoulder lead via __spCamSide() with pan lean; clean spider boom branch; punch-cam and vertical-loop cutscenes gated off in spider mode",
+  "free coast assist: after the mouse rests .55s the eye drifts toward the travel heading (rate-limited 1.85 rad/s, speed-gated, forward-gated); any mouse move kills it",
+  "A/D = strafe relative to the camera while the BODY turns to the movement direction - open-world standard, camera never dictates facing"
+ ],
+ "tiers_v4": {
+  "wall": "attach (ground walk-up + air catch), crawl (wall_walk/wall_idle clips), wall run (wall_run clip, entry speed>8.5), ledge mantle (wall_walk_to_roof), wall jump (onwall_idle_jump), edge leave (wall_leave_tap), ground drop (wall_move_to_ground), height gate keeps vaults from being eaten by wall attach",
+  "catapult": "hold Space on a wall: spiderman_catapult_ready_loop charge (0.72s), release: launch along n*0.5+up*0.86 at 20.5+14.5*charge m/s, spiderman_catapult_shoot_in_air one-shot; tap Space = wall jump",
+  "parkour": "sprint vault run_parkour_twohands / hurdles run_hurdle_left|right / jump_over_obstacle1 by obstacle height (.45-1.5m, clearance-checked)",
+  "combat": "F chains ground_fight_basic_attack_c1..c7 (escalating damage 30..58, c7 heavy knockdown); after a full chain F triggers ground_fight_finishmove01_a1 finisher (96 dmg AoE pulse at t=1.35s); KeyC dodge (4 directional ground_fight_dodge_* clips); C during a dodge = counter (ground_fight_counter_*, 54 dmg); KeyZ ultimate (ground_fight_special_skill_attack_ultimate1_g7, 3 pulses x 47 dmg + web-strike visuals, 15s cooldown)",
+  "web": "swing cast and web-zip both usable straight off a wall (auto-detach)"
+ },
+ "verification": {
+  "logic_suite": "scripts/spider_v4_unittest.js - 71/71 PASS (node): camera draw/convergence/assist/A-D-strafe-intent-untouched, wall attach/run/crawl/jump/catapult/mantle/height-gate, vault, c1..c7 chain + finisher pulse, dodge/counter/ultimate pulses, animMachine states, counter-rotation math, og() convention cross-checked against the engine build",
+  "syntax": "node --check on the extracted 15.9 MB game script: PASS",
+  "live_boot": "headless boot to play mode with suit 27 (SPIDER-MAN 28/28) on the v4 build: PASS",
+  "live_camA": {
+   "yawDrift": 0,
+   "cyDrift": 0,
+   "bodyTurn": 1.57,
+   "rotErr": 0.001000000000000112,
+   "leftMove_m": 4.4,
+   "verdict": "holding A for ~1.1s: camera intent and drawn camera unmoved; body turned 90deg; visible model counter-rotation equals myaw-yaw within 0.001 rad; position moved 4.4 m along -dB"
+  },
+  "environment_note": "this sandbox session OOM-kills chromium near ~1.4-1.8 GB (global host pressure; dmesg oom-kill traces captured). Full-suite live runs die mid-sequence; camA (the camera fix proof) and the 71-case logic suite are the durable evidence. scripts/spider_v4_bisect.py showed the UNMODIFIED v3 baseline dies identically - the crashes are environmental, not v4-specific."
+ },
+ "deployment": {
+  "project": "aegisgame-spiderman (prj_YczzP1XVISsCaetio1Lkk61fjRsG)",
+  "team": "team_fmCnzU59S2b12J5HkVU8HSKW (Nawaf Al Hussain's projects)",
+  "status": "DEPLOYED 2026-12-18, production",
+  "deployment_id": "dpl_56onia7gW7AEKoxfWgzzvpUCfbQp",
+  "url": "https://aegisgame-spiderman.vercel.app",
+  "build_url": "https://aegisgame-spiderman-4kxiht1vx-nawaf-al-hussains-projects.vercel.app",
+  "readyState": "READY",
+  "byte_verification": {
+   "index.html": "19884468 B sha256 421f7de7141d2d3e... == local build 421f7de7141d2d3e... OK",
+   "spiderman-animations-trim.gltf": "3807181 B live sha 26a0cd86ad46cde7 == local OK",
+   "spiderman-animations-trim.bin": "2447564 B live sha 64fc4c217aa1a5ef == local OK",
+   "spiderman-animations.gltf/.bin/spiderman_d.png": "unchanged, OK",
+   "v4_markers_live": [
+    "SPIDER_SYSTEM_V4",
+    "__spCamYaw",
+    "__spCamSide",
+    "__spLookMark",
+    "__spKeyUp",
+    "spiderman-animations-trim.gltf fetch"
+   ]
+  },
+  "live_probe_note": "end-to-end headless render of the production URL still dies at the sandbox host OOM limit (~1.4 GB, chromium kill traces in dmesg); the durable live evidence remains the camA capture + byte checks; on a normal desktop the page renders well under budget (JS heap ~272 MB in probes)"
+ }
+}

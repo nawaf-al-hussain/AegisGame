@@ -1,0 +1,24 @@
+{
+ "waiting": {
+  "i": 16,
+  "jsMode": "home",
+  "suit": 27,
+  "myaw": null,
+  "grounded": false,
+  "hasSPD": true
+ },
+ "hud": {
+  "suitName": "?",
+  "suitLabel": "?"
+ },
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "misc_tail": [
+  "log: [spiderman] +0ms load start",
+  "log: [spiderman] v4 first update, dt=0",
+  "log: [spiderman] +2724ms json fetched 75 clips",
+  "log: [spiderman] +2725ms kept 75 clips, parsing",
+  "warning: [spiderman] load failed: TypeError: Cannot read properties of undefined (reading 'extensions')\n    at Zf.loadBufferView (https://aegisgame-spiderman.v"
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "url": "https://aegisgame-spiderman.vercel.app",
+ "hud_cycle": {
+  "suitName": "SPIDER-MAN",
+  "suitLabel": "28 / 28"
+ },
+ "snapshots": [
+  {
+   "name": "podium-spiderman",
+   "error": "timeout/err: TimeoutError"
+  },
+  {
+   "name": "flight-swing",
+   "error": "timeout/err: Error"
+  }
+ ],
+ "swing_samples": [
+  {
+   "err": "timeout/err: TimeoutError"
+  },
+  {
+   "err": "timeout/err: TimeoutError"
+  },
+  {
+   "err": "timeout/err: Error"
+  },
+  {
+   "err": "timeout/err: Error"
+  }
+ ],
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": []
+}

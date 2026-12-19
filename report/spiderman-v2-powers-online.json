@@ -1,0 +1,605 @@
+{
+ "stages": {
+  "spawn": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     166
+    ],
+    "vy": 0,
+    "vel": 0,
+    "yaw": 0,
+    "myaw": null,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "idle",
+    "clipTime": 0.4,
+    "base": "idle",
+    "ov": null,
+    "ovT": -0.4,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      166
+     ],
+     "vy": 0,
+     "vel": 0,
+     "yaw": 0,
+     "myaw": null,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "shots": 0,
+    "splats": 0
+   },
+   "stance": "?",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "shotcatch": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     166
+    ],
+    "vy": 0,
+    "vel": 0,
+    "yaw": 0,
+    "myaw": 0,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "shoot",
+    "clipTime": 0.2,
+    "base": "idle",
+    "ov": null,
+    "ovT": -1,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      166
+     ],
+     "vy": 0,
+     "vel": 0,
+     "yaw": 0,
+     "myaw": 0,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "shots": 1,
+    "splats": 0
+   },
+   "stance": "GROUND",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "shot": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     166
+    ],
+    "vy": 0,
+    "vel": 0,
+    "yaw": 0,
+    "myaw": 0,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "shoot",
+    "clipTime": 0.2,
+    "base": "idle",
+    "ov": null,
+    "ovT": -1,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      166
+     ],
+     "vy": 0,
+     "vel": 0,
+     "yaw": 0,
+     "myaw": 0,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "shots": 1,
+    "splats": 0
+   },
+   "stance": "GROUND",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "zip": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": true,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     162.7
+    ],
+    "vy": 0,
+    "vel": 9.4,
+    "yaw": 0,
+    "myaw": 0,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "run",
+    "clipTime": 0.20224608761341886,
+    "base": "run",
+    "ov": null,
+    "ovT": -1.4,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": true,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      162.7
+     ],
+     "vy": 0,
+     "vel": 9.4,
+     "yaw": 0,
+     "myaw": 0,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": true,
+    "shots": 0,
+    "splats": 1
+   },
+   "stance": "GROUND",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "zipmid": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.5,
+     162.5
+    ],
+    "vy": -1.6,
+    "vel": 1.6,
+    "yaw": 0,
+    "myaw": 0,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "idle",
+    "clipTime": 0.2,
+    "base": "idle",
+    "ov": null,
+    "ovT": -1.6,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.5,
+      162.5
+     ],
+     "vy": -1.6,
+     "vel": 1.6,
+     "yaw": 0,
+     "myaw": 0,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "shots": 0,
+    "splats": 1
+   },
+   "stance": "GROUND",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "zipend": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     162.5
+    ],
+    "vy": 0,
+    "vel": 0,
+    "yaw": 0,
+    "myaw": 0,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "idle",
+    "clipTime": 0.4,
+    "base": "idle",
+    "ov": null,
+    "ovT": -1.8,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      162.5
+     ],
+     "vy": 0,
+     "vel": 0,
+     "yaw": 0,
+     "myaw": 0,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "shots": 0,
+    "splats": 1
+   },
+   "stance": "GROUND",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "combocatch": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     162.5
+    ],
+    "vy": 0,
+    "vel": 0,
+    "yaw": 0,
+    "myaw": 0,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "c1",
+    "clipTime": 0.2,
+    "base": "idle",
+    "ov": null,
+    "ovT": -2,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      162.5
+     ],
+     "vy": 0,
+     "vel": 0,
+     "yaw": 0,
+     "myaw": 0,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "shots": 0,
+    "splats": 1
+   },
+   "stance": "COMBO",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "combo": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     162.5
+    ],
+    "vy": 0,
+    "vel": 0,
+    "yaw": 0,
+    "myaw": 0,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "c1",
+    "clipTime": 0.2,
+    "base": "idle",
+    "ov": null,
+    "ovT": -2,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      162.5
+     ],
+     "vy": 0,
+     "vel": 0,
+     "yaw": 0,
+     "myaw": 0,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "shots": 0,
+    "splats": 1
+   },
+   "stance": "COMBO",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "combo2": {
+   "spd": {
+    "mode": "ground",
+    "swing": false,
+    "rope": 0,
+    "zip": false,
+    "grounded": true,
+    "fly": false,
+    "suit": 27,
+    "jsMode": "play",
+    "pos": [
+     -156,
+     176.2,
+     162.5
+    ],
+    "vy": 0,
+    "vel": 0,
+    "yaw": 0,
+    "myaw": 0,
+    "shakeA": 0
+   },
+   "spidey": {
+    "ready": true,
+    "failed": false,
+    "cutscene": false,
+    "want": true,
+    "clip": "c1",
+    "clipTime": 0.4,
+    "base": "idle",
+    "ov": null,
+    "ovT": -2.2,
+    "mode": "ground",
+    "spider": {
+     "mode": "ground",
+     "swing": false,
+     "rope": 0,
+     "zip": false,
+     "grounded": true,
+     "fly": false,
+     "suit": 27,
+     "jsMode": "play",
+     "pos": [
+      -156,
+      176.2,
+      162.5
+     ],
+     "vy": 0,
+     "vel": 0,
+     "yaw": 0,
+     "myaw": 0,
+     "shakeA": 0
+    },
+    "swing": {
+     "on": false,
+     "rope": 0
+    },
+    "zip": false,
+    "shots": 0,
+    "splats": 1
+   },
+   "stance": "COMBO",
+   "guideOpen": false,
+   "suitName": "SPIDER-MAN",
+   "suitLabel": "28 / 28"
+  },
+  "DONE": {
+   "raw": ""
+  }
+ },
+ "snaps_meta": {},
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "misc_tail": [
+  "log: [spiderman] +0ms load start",
+  "log: [spiderman] v3 first update, dt=0",
+  "log: [spiderman] +2909ms json fetched 403 clips",
+  "log: [spiderman] +2910ms kept 44 clips, parsing",
+  "log: [spiderman] +3661ms gltf parsed",
+  "log: [spiderman] +3661ms binding",
+  "log: [spiderman] +3767ms bound, ready"
+ ]
+}

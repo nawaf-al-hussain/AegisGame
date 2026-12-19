@@ -1,0 +1,9 @@
+/capture_out*
+/upload/
+/upstream-src/
+/mod-dist/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.vercel

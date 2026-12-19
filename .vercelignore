@@ -1,0 +1,5 @@
+# Top-level entries only (lesson from RacingGame mistakes catalog #2:
+# nested patterns like "prototype/subdir/" exclude prototype/ itself).
+reference
+scripts
+report

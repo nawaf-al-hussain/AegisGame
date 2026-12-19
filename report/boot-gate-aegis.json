@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-17T11:59:22.726815+00:00",
+  "date_rehost": "2026-12-17T12:14:00.543535+00:00",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "settle_s": 10.0,
+  "original": {
+    "label": "original",
+    "url": "https://aegis.mnimiy.com/",
+    "canvas_seen": true,
+    "requests": [
+      {
+        "url": "https://aegis.mnimiy.com/",
+        "type": "document",
+        "method": "GET"
+      },
+      {
+        "url": "blob:https://aegis.mnimiy.com/6303d520-766a-48e8-8edd-c570bca25279",
+        "type": "script",
+        "method": "GET"
+      }
+    ],
+    "console_errors": [],
+    "pageerrors": [],
+    "failed_requests": [],
+    "screenshot": "/home/z/my-project/AegisGame/report/original-boot.png",
+    "screenshot_bytes": 1286628,
+    "profile": {
+      "types": [
+        "document",
+        "script"
+      ],
+      "external_requests": []
+    }
+  },
+  "verdict_original": "PASS",
+  "rehost": {
+    "label": "rehost",
+    "url": "http://127.0.0.1:8231/index.html",
+    "canvas_seen": true,
+    "requests": [
+      {
+        "url": "http://127.0.0.1:8231/index.html",
+        "type": "document",
+        "method": "GET"
+      },
+      {
+        "url": "blob:http://127.0.0.1:8231/167ab884-fac5-4076-9e8a-4805fbc7a4f5",
+        "type": "script",
+        "method": "GET"
+      }
+    ],
+    "console_errors": [],
+    "pageerrors": [],
+    "failed_requests": [],
+    "screenshot": "/home/z/my-project/AegisGame/report/rehost-boot.png",
+    "screenshot_bytes": 336734,
+    "profile": {
+      "types": [
+        "document",
+        "script"
+      ],
+      "external_requests": []
+    }
+  },
+  "verdict_rehost": "PASS"
+}

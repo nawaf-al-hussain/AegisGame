@@ -1,0 +1,361 @@
+/* ===== SPIDER-SYSTEM v4 :: swingverse camera + wall/parkour/combat tiers =====
+   v3 base kept: the mouse is the SOLE writer of the camera intent V/BA (dE);
+   Spider-Man's body faces its own heading (myaw); the module counter-rotates
+   the visible model against the host root (fixed in v4: reads web.yaw/myaw).
+
+   v4 camera (swingverse-style, normal open-world):
+   - drawn yaw/pitch (cy/cp) ease toward the mouse intent every substep; the
+     boom, the aim rays and the movement basis all use the DRAWN basis
+   - the eye drifts gently behind the travel only after the mouse rested
+     (idleT, swingverse's free coast); any mouse move kills it (__spLookMark)
+   - shoulder lead (__spCamSide) leans into fast pans; boom/FOV hooks extended
+
+   v4 tiers:
+   - wall crawl / wall run / ledge mantle / wall jump (TASM2 clips)
+   - catapult launch: hold Space on a wall to charge, release to fire
+   - parkour: sprint vaults/hurdles over chest-high obstacles
+   - combat: chain c1..c7 (F), finisher after a full chain, dodge (KeyC),
+     counters (C during a dodge), ultimate web-strike (KeyZ)
+   - swing and web-zip both usable straight off a wall */
+var SP={mode:"ground",myaw:null,cy:null,cp:null,idleT:9,lean:0,leanPrev:null,
+ sw:{attached:!1,anchor:new gE,rope:0,t:0,quitT:0,cool:0,fromGround:!1,side:0,kind:"basic",first:!0},
+ zip:{on:!1,target:new gE,dir:new gE,t:0,endT:0,cool:0,kind:"short"},
+ lmb:!1,rmb:!1,lmbT:0,shotCool:0,combo:0,comboT:9,attackT:0,shootT:0,
+ finT:0,finPrev:9,finCool:0,ultT:0,ultCool:0,ultHits:[0,0,0],
+ dodgeT:0,dodgeDir:"B",dodgeV:new gE,ctrT:0,ctrDir:"F",ctrCool:0,
+ jumpBuf:0,jumpT:9,airT:9,groundedT:9,landVy:0,dive:!1,swDown:!1,
+ moveT:9,stoppedT:9,speedPrev:0,ov:null,ovT:0,ovCool:0,ovTs:1,shotEvt:[],prevB:!0,prevVy:0,webCastT:0,
+ spDn:0,vaultCool:0,
+ wall:{on:!1,mode:"crawl",n:new gE,up:new gE,right:new gE,runDir:1,t:0,cool:0,charge:0,mvT:0,mantleT:0,top:new gE}};
+function __spActive(){return m===27&&J==="play"&&!ZA.dead}
+function __spCy(){return SP.cy==null?V:SP.cy}
+function __spCp(){return SP.cp==null?BA:SP.cp}
+function __spLookMark(){SP.idleT=0}
+function __spCamYaw(){return __spCy()}
+function __spCamPitch(){return __spCp()}
+function __spCamSide(){return .52+QD(SP.lean,-1,1)*.3}
+function __spOv(QA,TA,UA){let JB=SP;JB.ov=QA,JB.ovT=TA,JB.ovTs=UA||1,JB.ovCool=TA+.28}
+function __spDetach(QA){let TA=SP;if(!TA.sw.attached)return;
+ TA.sw.attached=!1,TA.sw.quitT=.42,TA.sw.cool=.3;
+ QA&&!b&&(k.multiplyScalar(1.045),k.y+=2.6,TA.sw.quitT=.5)}
+function __spOutOv(){let QA=k.length();return QA<18?"ovOut1":QA<26?"ovOut2":QA<34?"ovOut3":"ovOut4"}
+function __spZipCancel(){let QA=SP;QA.zip.on=!1,QA.zip.cool=.35}
+function __spZipKind(QA,TA){let JB=QA.x*Math.cos(__spCy())-QA.z*Math.sin(__spCy());
+ if(QA.y>.55)return"twohands";if(JB>.45)return"right";if(JB<-.45)return"left";return TA<20?"short":"long"}
+function __spZipCast(){let QA=SP;if(QA.zip.cool>0||QA.sw.attached||QA.zip.on)return;
+ QA.wall.on&&__spWallOff();
+ let TA=uQ(),JB=og(__spCy(),__spCp()),zQ=Eg(TA,JB,62,.3,!1,!0);
+ if(zQ&&zQ.point.y>TA.y-30){QA.zip.on=!0,QA.zip.t=0,QA.zip.endT=0,QA.zip.target.copy(zQ.point),QA.zip.dir.copy(zQ.point).sub(TA).normalize(),QA.zip.kind=__spZipKind(QA.zip.dir,TA.distanceTo(zQ.point)),QA.sw.quitT=0,gQ("Web zip",.7)}
+ else QA.zip.cool=.3}
+function __spWebShot(){let QA=SP;if(QA.shotCool>0)return;QA.shotCool=.42,QA.shootT=.46;
+ let TA=uQ(),JB=og(__spCy(),__spCp()),zQ=Eg(TA,JB,46,.5,!1,!0);
+ let FQ=zQ?zQ.point:new gE().copy(TA).addScaledVector(JB,46);
+ QA.shotEvt.push({from:TA.clone().addScaledVector(JB,.55),to:FQ.clone(),stick:!!zQ});
+ if(zQ){let LQ=zQ.point,Lt=24*LA.damage;
+  ZA.incidents&&ZA.incidents.area(LQ,2.3,Lt,JB,"web"),s.hit(LQ,JB,1.2,!0),e.impact(!1)}e.click()}
+function __spComboHit(QA){let TA=og(__spCy(),0),JB=new gE().copy(uQ()).addScaledVector(TA,1.5);
+ let zQ=[30,32,34,37,41,45,58][Math.max(0,Math.min(6,(QA||1)-1))]*LA.damage,FQ=(QA||1)>=7?3.05:2.35;
+ ZA.incidents&&ZA.incidents.area(JB,FQ,zQ,TA,"melee"),s.hit(JB,TA,1.3,!0),e.combat("hit"),sA=Math.max(sA,(QA||1)>=7?.11:.045)}
+function __spFinisher(){let TA=SP;TA.finT=3.1,TA.finPrev=9,TA.finCool=6,TA.combo=0,TA.attackT=3.1,TA.moveT=0,gQ("Finisher",.9)}
+function __spFinPulse(){let QA=SP,TA=og(__spCy(),0),JB=new gE().copy(T).addScaledVector(TA,2.3);
+ ZA.incidents&&ZA.incidents.area(JB,3.5,96*LA.damage,TA,"finisher"),s.hit(JB,TA,1.8,!0),
+ i.wave(JB,4.4),e.impact(!1),sA=Math.max(sA,.13),QA.combo=0}
+function __spUltimate(){let TA=SP;TA.ultT=3.9,TA.ultCool=15,TA.attackT=3.9,TA.ultHits=[.85,1.85,2.85],TA.moveT=0,gQ("Ultimate web-strike",1.1),e.click()}
+function __spUltPulse(QA){let TA=SP,JB=og(__spCy(),0),zQ=new gE().copy(T).addScaledVector(JB,3.4);
+ ZA.incidents&&ZA.incidents.area(zQ,4.4,47*LA.damage,JB,"ultimate"),s.hit(zQ,JB,1.9,!0),
+ i.wave(zQ,4.2),e.combat("hit"),sA=Math.max(sA,.09);
+ for(let FQ=0;FQ<4;FQ++){let LQ=FQ*1.5708+QA*.8,Lt=zQ.clone().add(new gE(Math.cos(LQ)*3.2,1.7+Math.sin(LQ*2)*.9,Math.sin(LQ)*3.2));
+  TA.shotEvt.push({from:uQ().clone().addScaledVector(JB,.6),to:Lt,stick:!1})}}
+function __spDodge(){let TA=SP,fw=+H("KeyW")-H("KeyS"),sd=+H("KeyD")-H("KeyA"),cy=__spCy();
+ let GD=og(cy,0).multiplyScalar(fw).addScaledVector(dB,sd);
+ GD.lengthSq()>.02?GD.normalize():GD.copy(dB).multiplyScalar(-1);
+ TA.dodgeT=.52,TA.dodgeV.copy(GD).multiplyScalar(9.6),
+ TA.dodgeDir=fw<0||!fw&&!sd?"B":fw>0?"F":sd<0?"L":"R",
+ k.x=GD.x*9.6,k.z=GD.z*9.6,k.y=Math.max(k.y,1.3),TA.moveT=0,TA.stoppedT=0}
+function __spCounter(){let TA=SP,JB=og(__spCy(),0),zQ=new gE().copy(T).addScaledVector(JB,1.9);
+ TA.ctrT=1.02,TA.ctrDir=TA.dodgeDir,TA.dodgeT=0,TA.ctrCool=1.1,TA.attackT=1.02,TA.combo=0,TA.moveT=0;
+ ZA.incidents&&ZA.incidents.area(zQ,2.9,54*LA.damage,JB,"counter"),s.hit(zQ,JB,1.5,!0),
+ e.combat("hit"),sA=Math.max(sA,.08),gQ("Counter",.7)}
+function __spWallOff(){let TA=SP;TA.wall.on=!1,TA.wall.cool=.42,TA.wall.charge=0,TA.wall.mvT=0,TA.spDn=0}
+function __spWallBasis(){let QA=SP.wall;QA.up.set(0,1,0).addScaledVector(QA.n,-QA.n.y),QA.up.lengthSq()>1e-5&&QA.up.normalize(),
+ QA.right.set(QA.up.y*QA.n.z-QA.up.z*QA.n.y,QA.up.z*QA.n.x-QA.up.x*QA.n.z,QA.up.x*QA.n.y-QA.up.y*QA.n.x).normalize()}
+function __spWallJump(){let TA=SP,QA=TA.wall,JB=QA.n.clone().multiplyScalar(9.6);JB.y=Math.max(JB.y,8.7),JB.addScaledVector(QA.right,(+H("KeyD")-H("KeyA"))*5.5);
+ k.copy(JB),b=!1,TA.airT=0,__spWallOff(),__spOv("wJump",.5,.95),i.scuff(T.clone(),QA.n),sA=Math.max(sA,.05)}
+function __spCatapult(){let TA=SP,QA=TA.wall,zQ=QA.charge;
+ let GD=QA.n.clone().multiplyScalar(.5).addScaledVector(QE,.86).normalize();
+ k.copy(GD).multiplyScalar(20.5+14.5*zQ),b=!1,TA.airT=0,TA.dive=!1;
+ __spWallOff(),__spOv("catShoot",.62,1),i.scuff(T.clone(),QA.n),e.impact(!1),
+ sA=Math.max(sA,.07+.05*zQ),gQ("Catapult   /   "+Math.round(20.5+14.5*zQ)+" m/s",.9)}
+function __spVault(){let TA=SP,cy=__spCy(),GD=og(cy,0);
+ let pg=Eg(T.clone().addScaledVector(QE,.95),GD,1.4,.4,!1,!0);
+ if(!pg)return;
+ let wE=pg.point.clone().addScaledVector(GD,-.06);wE.y=T.y+.32;
+ let Xr=Eg(wE,QE,2.3,.32,!1,!0),De=Xr?.32+Xr.distance:0;
+ if(De<.45||De>1.5)return;
+ let ww=wE.clone();ww.y=T.y+De+.75;
+ if(Eg(ww,GD,1.6,.3,!1,!0))return;
+ k.copy(GD).multiplyScalar(Math.max(k.length(),9.6)),
+ k.y=QD(Math.sqrt(68*(De+.35)),6.2,10.8),b=!1,TA.airT=0,TA.vaultCool=.8,TA.moveT=0,e.click();
+ let br=+H("KeyD")-H("KeyA");
+ De<.75?__spOv(br>0?"hurdleR":br<0?"hurdleL":"hop",.62,1.7):__spOv("vault",.85,1.15)}
+function __spKey(QA,TA){
+ if(TA==="Space"){QA.preventDefault();
+  let JB=SP;
+  if(JB.wall.on){QA.repeat||(JB.spDn=1e-4);return !0}
+  if(JB.sw.attached){__spDetach(!0),k.length()>16&&__spOv("ovAirJump",.5);return !0}
+  if(b)JB.jumpBuf=.3;
+  return !0}
+ if(TA==="KeyE"){let JB=SP;
+  if(JB.wall.on){__spWallOff(),k.copy(JB.wall.n).multiplyScalar(-1.6),__spOv("wLeaveT",.4,1.2);return !0}
+  if(JB.sw.attached){__spDetach(!1),JB.dive=!0;
+   let zQ=+H("KeyD")-H("KeyA");
+   __spOv(zQ>0?"ovQuitFR":zQ<0?"ovQuitFL":"ovQuit",zQ?.55:.4)}
+  return !0}
+ if(TA==="KeyC"){let JB=SP;
+  if(!QA.repeat&&b&&JB.attackT<=0&&!JB.sw.attached&&!JB.zip.on&&!JB.wall.on&&JB.finT<=0&&JB.ultT<=0&&JB.ctrT<=0){
+   JB.dodgeT>0&&JB.dodgeT<.46&&JB.ctrCool<=0?__spCounter():JB.dodgeT<=0&&__spDodge()}
+  return !0}
+ if(TA==="KeyZ"){let JB=SP;
+  if(!QA.repeat&&JB.ultCool<=0&&JB.attackT<=0&&!JB.sw.attached&&!JB.zip.on&&!JB.wall.on&&JB.finT<=0&&JB.dodgeT<=0&&JB.ctrT<=0){
+   __spUltimate()}
+  return !0}
+ if(TA==="KeyQ"){__spWebShot();return !0}
+ if(TA==="KeyF"){let JB=SP;
+  if(b&&JB.attackT<=0&&JB.zip.on===!1&&JB.sw.attached===!1&&JB.finT<=0&&JB.ultT<=0&&JB.dodgeT<=0&&JB.ctrT<=0&&JB.wall.on===!1){
+   if(JB.combo>=7&&JB.comboT<1.4&&JB.finCool<=0)__spFinisher();
+   else{JB.combo=JB.combo>=7?1:JB.combo+1,JB.attackT=[.8,.82,.66,.79,.63,.73,.97][JB.combo-1],JB.comboT=0,__spComboHit(JB.combo)}}
+  return !0}
+ if(TA==="Digit5"||TA==="Digit6"||TA==="KeyX"||TA==="KeyV"||TA==="KeyU"||TA==="KeyJ"||TA==="KeyK"||TA==="KeyL"||TA==="KeyT"||TA==="Tab")return !0;
+ return !1}
+function __spKeyUp(QA){let TA=SP;
+ if(QA==="Space"&&TA.spDn>0){TA.spDn=0;
+  TA.wall.on&&(TA.wall.charge>.04?__spCatapult():__spWallJump())}}
+function __spMouse(QA,TA){
+ if(QA===0){let JB=SP;
+  if(JB.lmb=!!TA,TA)JB.lmbT=0,__spZipCancel();
+  else{if(JB.sw.attached){__spDetach(!0),__spOv(__spOutOv(),.5)}
+   else if(JB.lmbT<.26&&b&&JB.shotCool<=0&&JB.mode==="ground")__spWebShot()}}
+ else if(QA===2){if(SP.rmb=!!TA,TA)__spZipCast();else SP.zip.on&&__spZipCancel()}}
+function __spStance(){let QA=SP;
+ return QA.wall.on?(QA.wall.charge>.04?"Catapult":QA.wall.mode==="run"?"Wall run":"Wall crawl"):
+  QA.ultT>0?"Ultimate":QA.finT>0?"Finisher":QA.ctrT>0?"Counter":QA.dodgeT>0?"Dodge":
+  QA.sw.attached?"Web swing":QA.zip.on?"Web zip":QA.attackT>0?"Combo":!b?QA.dive?"Dive":"Airborne":H("ShiftLeft","ShiftRight")?"Sprint":"Ground"}
+function __spState(){let QA=SP,TA=QA.shotEvt;QA.shotEvt=[];
+ return{pos:T,vel:k,anchor:QA.sw.anchor,side:QA.sw.side,ropeOn:QA.sw.attached,
+  mode:QA.mode,sw:{t:QA.sw.t,fromGround:QA.sw.fromGround,quitT:QA.sw.quitT,attached:QA.sw.attached,kind:QA.sw.kind},
+  zip:{t:QA.zip.t,endT:QA.zip.endT,on:QA.zip.on,kind:QA.zip.kind},dive:QA.dive,swDown:QA.swDown,
+  jumpT:QA.jumpT,airT:QA.airT,groundedT:QA.groundedT,landVy:QA.landVy,
+  moveT:QA.moveT,stoppedT:QA.stoppedT,speedPrev:QA.speedPrev,
+  attackT:QA.attackT,combo:QA.combo,shootT:QA.shootT,ov:QA.ov,ovT:QA.ovT,ovTs:QA.ovTs,
+  wall:{on:QA.wall.on,mode:QA.wall.mode,charge:+QA.wall.charge.toFixed(2),mvT:QA.wall.mvT,mantleT:QA.wall.mantleT,
+   n:{x:+QA.wall.n.x.toFixed(2),y:+QA.wall.n.y.toFixed(2),z:+QA.wall.n.z.toFixed(2)}},
+  dodge:{t:QA.dodgeT,dir:QA.dodgeDir},ctrT:QA.ctrT,ctrDir:QA.ctrDir,finT:QA.finT,ultT:QA.ultT,
+  grounded:b,vy:k.y,speed:k.length(),yaw:V,myaw:QA.myaw,shotEvt:TA}}
+/* --- Spider-Man camera tuning, consumed by the shared boom in Ce() --- */
+function __spCamFov(){let QA=SP,TA=k.length(),JB=55.5+Math.min(13,TA*.16);
+ QA.sw.attached&&(JB+=4.5),QA.zip.on&&(JB+=3.5),!b&&QA.dive&&(JB+=7),
+ QA.wall.on&&(JB+=QA.wall.mode==="run"?6.5:2.5),QA.ultT>0&&(JB+=6),QA.finT>0&&(JB+=4.5);
+ return JB}
+function __spCamBoom(){let QA=SP,TA=k.length();
+ if(QA.wall.on)return QA.wall.mode==="run"?5.2:QA.wall.charge>.04?4.9:4.25;
+ if(QA.ultT>0)return 5;
+ if(QA.finT>0)return 4.7;
+ if(QA.sw.attached)return 4.55+Math.min(1.25,TA*.028);
+ if(QA.zip.on)return 4.15;
+ if(!b)return QA.dive?5.25:4.4;
+ return (H("ShiftLeft","ShiftRight")?4.05:3.6)+Math.min(.4,TA*.02)}
+function __spStep(QA){
+ let TA=SP,fwIn=HA.forward||XI.forward||+H("KeyW")-H("KeyS"),sdIn=HA.side||XI.side||+H("KeyD")-H("KeyA"),JB=H("KeyE"),zQ=H("ShiftLeft","ShiftRight");
+ // --- swingverse camera: the drawn basis (cy/cp) eases toward the mouse
+ //     intent (V/BA); keys never write the intent, movement/aim are drawn ---
+ TA.cy==null&&(TA.cy=V),TA.cp==null&&(TA.cp=BA),TA.leanPrev==null&&(TA.leanPrev=TA.cy);
+ TA.idleT+=QA;
+ {let oG=1-Math.exp(-QA*(b&&!TA.sw.attached&&!TA.wall.on?25:15));
+  TA.cy+=Math.atan2(Math.sin(V-TA.cy),Math.cos(V-TA.cy))*oG;
+  TA.cp+=(BA-TA.cp)*oG}
+ // free coast assist: the eye drifts behind the travel only while the hand
+ // left the view alone (idleT) and the pace is high; a mouse move resets it
+ if(TA.idleT>.55){let _A=Math.hypot(k.x,k.z),GQ2=null;
+  (TA.sw.attached||TA.zip.on||!b)&&_A>4.5?GQ2=Math.atan2(-k.x,-k.z):
+   b&&_A>6&&fwIn>0&&(GQ2=Math.atan2(-k.x,-k.z));
+  if(GQ2!=null&&(!b||Math.cos(GQ2-TA.cy)>.35)){
+   let Dv=Math.atan2(Math.sin(GQ2-TA.cy),Math.cos(GQ2-TA.cy));
+   TA.cy+=QD(Dv*1.85,-1.42,1.42)*XA.smoothstep(TA.idleT,.56,1.45)*XA.smoothstep(_A,5,15)*QA}}
+ {let ww=QA>1e-5?Math.atan2(Math.sin(TA.cy-TA.leanPrev),Math.cos(TA.cy-TA.leanPrev))/QA:0;
+  TA.leanPrev=TA.cy,TA.lean=Og(TA.lean,QD(ww*.28,-1,1),8,QA)}
+ // camera boom basis follows the DRAWN view exactly
+ WB.copy(og(__spCy(),__spCp())),dB.set(Math.cos(__spCy()),0,-Math.sin(__spCy()));
+ TA.sw.cool-=QA,TA.zip.cool-=QA,TA.shotCool-=QA,TA.attackT-=QA,TA.shootT-=QA,TA.jumpBuf-=QA,TA.jumpT+=QA,TA.airT+=QA,TA.groundedT+=QA,TA.lmbT+=QA,TA.sw.quitT-=QA,TA.zip.endT-=QA,TA.webCastT-=QA,TA.comboT+=QA,TA.ovT-=QA,TA.ovCool-=QA,
+ TA.finT-=QA,TA.finCool-=QA,TA.ultT-=QA,TA.ultCool-=QA,TA.dodgeT-=QA,TA.ctrT-=QA,TA.ctrCool-=QA,TA.vaultCool-=QA;
+ TA.comboT>1.1&&(TA.combo=0);
+ TA.dive=JB;
+ let WA=TA.wall;
+ WA.cool-=QA;
+ // --- wall system ---------------------------------------------------------
+ if(WA.on){TA.mode="wall",WA.t+=QA,WA.mvT-=QA;
+  if(WA.mantleT>0){WA.mantleT-=QA,k.set(0,0,0),
+   T.lerp(WA.top,1-Math.exp(-QA*6.5)),
+   WA.mantleT<=0&&(b=!0,TA.groundedT=0,TA.landVy=-1,WA.cool=.7)}
+  else{__spWallBasis();
+   let hb=Eg(T.clone().addScaledVector(WA.n,1.35),new gE().copy(WA.n).negate(),1.75,.32,!1,!0);
+   if(!hb){__spWallOff(),k.copy(WA.n).multiplyScalar(-2),__spOv("wLeaveT",.4,1.2)}
+   else{T.lerp(new gE().copy(hb.point).addScaledVector(WA.n,.5),Math.min(1,QA*12)),k.set(0,0,0);
+    TA.spDn>0&&(TA.spDn+=QA,WA.charge=QD((TA.spDn-.24)/.72,0,1));
+    if(fwIn>0){let wE=T.clone().addScaledVector(WA.n,-.15);wE.y+=1.05;
+     let Xr=Eg(wE,QE,2.5,.45,!1,!0);
+     if(!Xr){let De=wE.clone().addScaledVector(WA.n,-.9);De.y+=2.45;
+      let ww=Eg(De,C0,2.8,.3,!1,!0);
+      ww&&ww.normal.y>.65&&(WA.top.copy(ww.point).addScaledVector(WA.n,.55),WA.mantleT=1.05,__spOv("wallRoof",1.05,1))}}
+    if(WA.mantleT<=0){
+     if(WA.mode==="run"){
+      let GD=Math.max(Math.min(Math.hypot(k.x,k.z)||11,15.5)-QA*2,9.5);
+      k.copy(WA.right).multiplyScalar(WA.runDir*GD),k.y=Math.max(-2.5,k.y-8*QA);
+      let Xr=Eg(T.clone().addScaledVector(QE,1),k.clone().normalize(),1.5,.34,!1,!0);
+      (!Xr||WA.t>3)?(k.copy(WA.right).multiplyScalar(WA.runDir*10.5).addScaledVector(WA.n,4.5).addScaledVector(QE,7.5),
+       b=!1,__spWallOff(),__spOv("wOut",.5,1)):
+       fwIn<0&&(__spWallOff(),k.set(0,0,0))
+     }else{
+      let GD=WA.up.clone().multiplyScalar(fwIn).addScaledVector(WA.right,sdIn);
+      if(GD.lengthSq()>.03&&TA.spDn<=0){GD.normalize();
+       let Xr=zQ?7.4:4.8,De=Eg(T.clone().addScaledVector(QE,1.05),GD,Xr*QA+.06,.34,!1,!0);
+       T.addScaledVector(GD,De?Math.max(0,De.distance-.035):Xr*QA),WA.mvT=.14}
+      k.set(0,0,0)}}}}}
+ // --- wall attach probe ----------------------------------------------------
+ else if(!TA.sw.attached&&!TA.zip.on&&WA.cool<=0&&TA.attackT<=0&&TA.finT<=0&&TA.ultT<=0&&TA.dodgeT<=0&&TA.ovT<=0){
+  let wE=T.clone().addScaledVector(QE,1.05),
+  Xr=k.lengthSq()>5?k.clone().normalize():og(__spCy(),__spCp()),
+  De=b?(fwIn>0?1.02:0):k.y<5.5?1.3:0;
+  if(De>0){let ww=Eg(wE,Xr,De,.34,!1,!0);
+   if(ww&&ww.normal.y<.42&&ww.normal.y>-.62){
+    // height gate: skip attach for chest-high obstacles (the vault handles
+    // those) - probe the top from just off the face; a roof hit below
+    // chest+1.35 means the obstacle is too low to climb
+    let topHit=Eg(ww.point.clone().addScaledVector(ww.normal,.35).addScaledVector(QE,1.6),C0,2.4,.3,!1,!0);
+    if(!(topHit&&topHit.normal.y>.7&&topHit.point.y<T.y+1.35)){
+    WA.on=!0,WA.t=0,WA.charge=0,WA.mvT=0,WA.mantleT=0,WA.n.copy(ww.normal),__spWallBasis();
+    let br=Math.hypot(k.x,k.z);
+    if(!b&&br>8.5){WA.runDir=k.dot(WA.right)>=0?1:-1,WA.mode="run",k.copy(WA.right).multiplyScalar(WA.runDir*Math.min(br,15)),k.y=Math.min(k.y,2)}
+    else WA.mode="crawl",k.set(0,0,0);
+    T.copy(ww.point).addScaledVector(WA.n,.5),b=!1,TA.airT=0,TA.dive=!1,
+    __spOv("toWall",.42,1.1),i.scuff(T.clone(),WA.n)}}}}
+ // jump is consumed FIRST so a pending jump is never pre-empted by the swing cast
+ if(TA.jumpBuf>0&&b&&!TA.sw.attached&&!TA.zip.on&&!TA.wall.on&&TA.attackT<=0&&TA.finT<=0&&TA.ultT<=0&&TA.dodgeT<=0){
+  k.y=13.4,TA.jumpBuf=0,TA.jumpT=0,b=!1,TA.airT=0,sA=Math.max(sA,.012),i.scuff(T.clone(),dB)}
+ let FQ=fwIn||sdIn;
+ // --- swing cast (LMB held) ---
+ if(TA.lmb&&!TA.sw.attached&&!TA.zip.on&&TA.sw.cool<=0&&TA.webCastT<=0&&TA.attackT<=0&&TA.finT<=0&&TA.ultT<=0){
+  TA.webCastT=.06,TA.wall.on&&__spWallOff();
+  let pg=uQ(),wE=[new gE().copy(og(__spCy(),.6)).multiplyScalar(.52).addScaledVector(QE,.854),
+   new gE().copy(og(__spCy(),.95)).multiplyScalar(.3).addScaledVector(QE,.954),
+   new gE().copy(dB).multiplyScalar(.18).addScaledVector(QE,.984)];
+  for(let GD of wE){GD.normalize();
+   let Xr=Eg(pg,GD,56,.34,!1,!0);
+   if(Xr&&Xr.point.y>pg.y+2.6){
+    TA.sw.attached=!0,TA.sw.t=0,TA.sw.quitT=0,TA.sw.anchor.copy(Xr.point),TA.sw.rope=QD(pg.distanceTo(Xr.point),7,56),TA.sw.side=TA.sw.side^1,TA.sw.fromGround=b;
+    TA.sw.kind=TA.sw.first?"first":b?"ground":sdIn>0?"right":sdIn<0?"left":"basic";
+    TA.sw.first=!1;
+    b?(k.addScaledVector(dB,6.5),k.y=Math.max(k.y,7.5),b=!1):k.addScaledVector(dB,2.2);
+    break}}}
+ // --- swing pendulum physics (TASM2 arcade feel) ---
+ if(TA.sw.attached){TA.sw.t+=QA,TA.mode="swing";
+  k.y-=(JB?30:22)*QA;
+  k.addScaledVector(dB,sdIn*8.5*QA);
+  let GD=new gE().copy(T).addScaledVector(QE,1).sub(TA.sw.anchor),Xr=GD.length();
+  if(Xr>TA.sw.rope){GD.divideScalar(Xr||1);
+   let De=Xr-TA.sw.rope;T.addScaledVector(GD,-De);
+   let ww=k.dot(GD);ww>0&&k.addScaledVector(GD,-ww);
+   TA.sw.rope=Math.max(6.2,TA.sw.rope-QA*(fwIn>0?6.5:1.1));
+   fwIn<0&&(TA.sw.rope=Math.min(56,TA.sw.rope+QA*5));
+   let br=k.clone();br.addScaledVector(GD,-k.dot(GD));
+   br.lengthSq()>2&&k.addScaledVector(br.normalize(),8.5*QA)}
+  k.lengthSq()>2209&&k.setLength(47);
+  (TA.sw.rope<5||TA.sw.t>8)&&__spDetach(!1)}
+ // --- zip grapple physics ---
+ else if(TA.zip.on){TA.zip.t+=QA,TA.mode="zip";
+  let GD=new gE().copy(TA.zip.dir).multiplyScalar(Math.min(37,11+T.distanceTo(TA.zip.target)*.55));
+  k.lerp(GD,1-Math.exp(-QA*8.5)),k.lengthSq()>1849&&k.setLength(43);
+  let Xr=uQ().distanceTo(TA.zip.target);
+  (Xr<4.6||TA.zip.t>3)&&__spZipCancel();
+  TA.zip.on===!1&&(k.multiplyScalar(.32),k.y=Math.max(k.y,4.6),TA.zip.endT=.5)}
+ // --- ground locomotion / airborne ---
+ else if(!TA.wall.on){TA.mode=b?"ground":"air";
+  if(b){TA.airT=0;
+   if(TA.dodgeT>0){k.x=Og(k.x,TA.dodgeV.x,26,QA),k.z=Og(k.z,TA.dodgeV.z,26,QA),k.y=Math.max(-34,k.y-34*QA)}
+   else if(TA.finT>0||TA.ultT>0||TA.ctrT>0||TA.attackT>.15){k.x=Og(k.x,0,22,QA),k.z=Og(k.z,0,22,QA),k.y=Math.max(-34,k.y-34*QA)}
+   else{
+    let GD=og(__spCy(),0).multiplyScalar(fwIn).addScaledVector(dB,sdIn*.96);
+    GD.lengthSq()>1&&GD.normalize();
+    let Xr=(zQ?16.2:9.4)*(fwIn<0?.55:1);
+    FQ?(TA.moveT=0,TA.stoppedT=0):(TA.moveT+=QA,TA.stoppedT+=QA);
+    k.x=Og(k.x,GD.x*Xr,17,QA),k.z=Og(k.z,GD.z*Xr,17,QA),k.y=Math.max(-34,k.y-34*QA);
+    if(TA.jumpBuf>0){k.y=13.4,TA.jumpBuf=0,TA.jumpT=0,b=!1,TA.airT=0,sA=Math.max(sA,.012),i.scuff(T.clone(),dB)}
+    else TA.vaultCool<=0&&TA.attackT<=0&&TA.dodgeT<=0&&k.length()>7.5&&__spVault()}}
+  else{TA.airT+=0;
+   let GD=og(__spCy(),0).multiplyScalar(fwIn).addScaledVector(dB,sdIn*.96);
+   GD.lengthSq()>0&&(GD.normalize(),k.x+=GD.x*10.5*QA,k.z+=GD.z*10.5*QA);
+   k.y=Math.max(JB?-46:-53,k.y-(JB?40:26)*QA)}}
+ // finisher / ultimate pulses + lock
+ if(TA.finT>0){if(TA.finPrev>1.75&&TA.finT<=1.75)__spFinPulse();TA.finPrev=TA.finT}
+ if(TA.ultT>0){for(let pi=0;pi<3;pi++)TA.ultHits[pi]>0&&(TA.ultHits[pi]-=QA,TA.ultHits[pi]<=0&&__spUltPulse(pi));
+  k.x=Og(k.x,0,20,QA),k.z=Og(k.z,0,20,QA),k.y=Math.max(-8,k.y-12*QA)}
+ // --- integrate + capsule sweep (shared world colliders) ---
+ mQ=Math.max(0,mQ-QA),TA.prevB=b;
+ let GD2=k.clone().multiplyScalar(QA);
+ if(GD2.lengthSq()>1e-10){let Xr=GD2.clone().normalize(),De=GD2.length(),ww=null;
+  for(let br of[.39,.975,1.56]){let UT=Eg(T.clone().addScaledVector(QE,br),Xr,De+.004,.38,!1,!0);UT&&(!ww||ww.distance>UT.distance)&&(ww=UT)}
+  if(!ww)T.add(GD2);
+  else{let br=Math.max(0,ww.distance-.009);T.addScaledVector(Xr,br);
+   let UT=ww.normal,Mc=Math.min(0,k.dot(UT)),Dv=k.y;
+   k.addScaledVector(UT,-Mc),ww.normal.y>.7&&k.y<0&&(b=!0,TA.landVy=Math.min(Dv,TA.prevVy),k.y=Math.max(k.y,-2)),
+   ww.normal.y>.7&&Dv<-17&&(e.impact(),i.scuff(T.clone(),dB),sA=Math.max(sA,.09));
+   let TQ=k.clone().multiplyScalar(QA*(1-Math.min(1,br/De)));
+   if(TQ.lengthSq()>1e-6){let Ei=TQ.length(),ti=TQ.normalize(),qb=null;
+    for(let Og2 of[.39,.975,1.56]){let rA2=Eg(T.clone().addScaledVector(QE,Og2),ti,Ei,.38,!1,!0);rA2&&(!qb||qb.distance>rA2.distance)&&(qb=rA2)}
+    T.addScaledVector(ti,qb?Math.max(0,qb.distance-.008):Ei)}}}
+ // --- ground probe (deck/structure standing) ---
+ if(!b&&!TA.zip.on&&!TA.sw.attached&&!TA.wall.on&&k.y<=0&&k.y>-1.05){
+  let Xr=Eg(T.clone().addScaledVector(QE,.39),C0,.045,.38,!1,!0);
+  Xr&&Xr.normal.y>.7&&(T.y+=.031-Xr.distance,k.y=0,b=!0,TA.landVy=Math.min(TA.prevVy,-1))}
+ // --- terrain clamp / water / city limits / ceiling ---
+ let Mc=M.ground(T.x,T.z);
+ if(T.y<=Mc+.025){
+  T.y=Mc+.021,k.y=Math.max(0,k.y);
+  if(M.ground.isWater(T.x,T.z))T.y=Math.max(T.y,Mc+.2);
+  b=!0}
+ T.y>Cf&&(T.y=Cf,k.y=Math.min(0,k.y),TA.sw.attached&&__spDetach(!1),TA.zip.on&&__spZipCancel(),TA.wall.on&&__spWallOff());
+ (Math.abs(T.x)>895||T.z>895||T.z<-1311)&&(T.x=QD(T.x,-895,895),T.z=QD(T.z,-1311,895),TA.sw.attached&&__spDetach(!1),TA.zip.on&&__spZipCancel(),TA.wall.on&&__spWallOff(),gQ("City limits   /   R to return",1.4));
+ (FA.hover(T,k)||KA.reject(T,k))&&(TA.sw.attached&&__spDetach(!1),TA.zip.on&&__spZipCancel(),TA.wall.on&&__spWallOff(),k.y=Math.max(k.y,2),b=!1);
+ // wall ends the moment the body stands (terrain, deck, mantle completion)
+ b&&TA.wall.on&&(TA.ov==="wallRoof"&&TA.ovT>0||__spOv("wGround",.5,1.1),__spWallOff());
+ // --- body yaw: Spider-Man turns his BODY toward movement/velocity/the wall;
+ //     the camera yaw stays with the mouse (no feedback, no auto-orbit) ---
+ {let TQ;
+  if(TA.wall.on)TQ=Math.atan2(WA.n.x,WA.n.z);
+  else if(TA.finT>0||TA.ultT>0||TA.ctrT>0||TA.attackT>0){let Dv=og(__spCy(),0);TQ=Math.atan2(-Dv.x,-Dv.z)}
+  else if(TA.dodgeT>0)TQ=Math.atan2(-TA.dodgeV.x,-TA.dodgeV.z);
+  else if(TA.sw.attached||TA.zip.on||!b){let Dv=Math.hypot(k.x,k.z);TQ=Dv>2.2?Math.atan2(-k.x,-k.z):null}
+  else if(FQ){let Dv=og(__spCy(),0).multiplyScalar(fwIn).addScaledVector(dB,sdIn*.96);
+   TQ=Dv.lengthSq()>.04?Math.atan2(-Dv.x,-Dv.z):null}
+  else TQ=null;
+  if(TQ!=null){let Dv=Math.atan2(Math.sin(TQ-TA.myaw),Math.cos(TQ-TA.myaw));
+   TA.myaw+=Dv*(1-Math.exp(-QA*(TA.wall.on?15:b?11.5:4.8)))}}
+ // --- turnback one-shot: sharp reversal while running plays the TASM2 turn clip ---
+ if(b&&FQ&&TA.attackT<=0&&TA.dodgeT<=0&&TA.ovCool<=0&&k.length()>6.5){
+  let TQ=og(__spCy(),0).multiplyScalar(fwIn).addScaledVector(dB,sdIn*.96);
+  if(TQ.lengthSq()>.04){TQ.normalize();
+   let Dv=k.length(),ww=k.x/Dv,k8=k.z/Dv,De=TQ.x*ww+TQ.z*k8;
+   if(De<-.55){let qQ2=ww*TQ.z-k8*TQ.x;__spOv(qQ2>0?"turnR":"turnL",.42)}}}
+ // --- shared output flags (camera/HUD/audio world hooks read these) ---
+ p=!1,KB=!1,CB=0,O=0,Y=0,_=0,tA=0,mQ=0,AQ=2,rQ=0,sB=2,VA=0,IB=0,GA=0,uA=0,gA=0,PA=!1,Xg=0,hg=0;
+ MB=Og(MB,zQ&&b?1:0,10,QA),S=Og(S,TA.sw.attached?sdIn*.34:0,7,QA),x=Og(x,0,7,QA),JA=Og(JA,sdIn,9,QA),RA=Og(RA,0,7,QA),OA=k.length(),sA=Math.max(0,sA-QA*2.2),aA=Math.max(0,aA-QA*3);
+ // --- landing bookkeeping ---
+ if(!TA.prevB&&b&&TA.prevVy<-8){
+  i.scuff(T.clone(),dB),TA.prevVy<-17&&(e.impact(),sA=Math.max(sA,.085));
+  TA.sw.quitT>0&&(TA.sw.quitT=0)}
+ TA.speedPrev=k.length(),TA.prevVy=k.y}
+if(typeof globalThis<"u")globalThis.__SPD=()=>({mode:SP.mode,swing:SP.sw.attached,rope:+SP.sw.rope.toFixed(1),zip:SP.zip.on,grounded:b,fly:p,suit:m,jsMode:J,
+ pos:[+T.x.toFixed(1),+T.y.toFixed(1),+T.z.toFixed(1)],vy:+k.y.toFixed(1),vel:+k.length().toFixed(1),yaw:+V.toFixed(2),
+ cy:SP.cy==null?null:+SP.cy.toFixed(2),cp:SP.cp==null?null:+SP.cp.toFixed(2),idleT:+SP.idleT.toFixed(2),lean:+SP.lean.toFixed(2),
+ myaw:SP.myaw==null?null:+SP.myaw.toFixed(2),shakeA:sA,
+ wall:{on:SP.wall.on,mode:SP.wall.mode,charge:+SP.wall.charge.toFixed(2)},
+ stance:__spStance()});

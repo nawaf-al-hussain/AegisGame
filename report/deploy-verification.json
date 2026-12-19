@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-17",
+  "url": "https://aegisgame.vercel.app",
+  "deployment": "aegisgame-bsrob2xoi-nawaf-al-hussains-projects.vercel.app",
+  "project_id": "prj_UMws0h3dDkgvYvpyiFYgsfdjCrwc",
+  "team": "team_fmCnzU59S2b12J5HkVU8HSKW (nawaf-al-hussains-projects)",
+  "root_directory": "prototype",
+  "byte_verification": {
+    "live_sha256": "332f0eb94ecb267ba9066dd682b23541d209fa1e6b5edbde05c367cdb455902c",
+    "reference_sha256": "332f0eb94ecb267ba9066dd682b23541d209fa1e6b5edbde05c367cdb455902c",
+    "bytes": 19777016,
+    "result": "PASS - live bytes byte-identical to pristine capture of https://aegis.mnimiy.com/"
+  },
+  "webgl_framebuffer_probe": {
+    "method": "preserveDrawingBuffer instrumentation + readPixels at t=45s (probe-only, shipped bytes untouched)",
+    "original_site": { "frames": 26, "center_rgb": [5, 16, 34], "lit_cells_of_57600": 37069 },
+    "local_rehost": { "frames": 26, "center_rgb": [5, 16, 34], "lit_cells_of_57600": 37069 },
+    "deployed_url": { "frames": 26, "center_rgb": [5, 16, 34], "lit_cells_of_57600": 37071 },
+    "result": "PASS - deployed URL renders the scene identically (differences within 3/57600 sampled cells, animation phase)"
+  },
+  "gates": {
+    "byte": "PASS (0 patches, sha256 equal)",
+    "boot": "PASS (canvas ready, 0 console errors, 0 pageerrors, 0 unhandled rejections, 0 failed requests, request profile [document, inline blob: script] on both sides)",
+    "visual": "PASS (report/visual-gate.png, inspected by eye)"
+  },
+  "deployment_protection": "ON at team level (Vercel Authentication: all_except_custom_domains); production serves 200 publicly under current plan",
+  "verdict": "DEPLOYED + BYTE-VERIFIED + FRAMEBUFFER-VERIFIED"
+}

@@ -1,0 +1,47 @@
+{
+ "trail_ok": true,
+ "failed": null,
+ "logs": [
+  "log: [spiderman] +0ms load start",
+  "log: [spiderman] v4 first update, dt=0",
+  "log: [spiderman] +3027ms json fetched 403 clips",
+  "log: [spiderman] +3027ms kept 75 clips, parsing",
+  "log: [spiderman] +3513ms gltf parsed",
+  "log: [spiderman] +3513ms binding",
+  "log: [spiderman] +3599ms bound, ready",
+  "warning: [.WebGL-0x2dec000f8200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+ ],
+ "console_errors": [],
+ "pageerrors": [],
+ "spd": {
+  "mode": "ground",
+  "swing": false,
+  "rope": 0,
+  "zip": false,
+  "grounded": false,
+  "fly": true,
+  "suit": 27,
+  "jsMode": "home",
+  "pos": [
+   0,
+   78,
+   324
+  ],
+  "vy": 0,
+  "vel": 0,
+  "yaw": 0,
+  "cy": null,
+  "cp": null,
+  "idleT": 9,
+  "lean": 0,
+  "myaw": null,
+  "shakeA": 0,
+  "wall": {
+   "on": false,
+   "mode": "crawl",
+   "charge": 0
+  },
+  "stance": "Airborne"
+ },
+ "verdict": false
+}

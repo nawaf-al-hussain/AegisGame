@@ -1,0 +1,171 @@
+{
+ "system": "Spider-System v3 (TASM2-accurate rebuild) in mod-spiderman",
+ "date": "2026-12-18",
+ "build": {
+  "bytes": 19870532,
+  "sha256": "f2a285a119a3573eec7eeb4c7dcd5a96c547e93e50212d4a53ced78de030389c",
+  "module": "scripts/spider_module_v2.js (v3 content)",
+  "controller": "scripts/spider_controller_v2.js (v3 content)",
+  "build_script": "scripts/build_spider_v3.py"
+ },
+ "deployment": {
+  "project": "aegisgame-spiderman",
+  "url": "https://aegisgame-spiderman.vercel.app",
+  "deployment_id": "dpl_GeekvL9Rc8pvaQ874YTSJqsKuVxN",
+  "files_hash_checked": true
+ },
+ "root_causes_fixed": [
+  "A/D camera spin: v2 wrote camera yaw V from strafe input; mouse (dE) and controller both wrote V -> feedback loop. v3: mouse is the sole writer of V/BA; Spider-Man's BODY turns independently via model-yaw (myaw) counter-rotation in the module.",
+  "Frozen boom basis: WB/dB were refreshed inside the original SI body, which spider mode bypasses; the boom direction stalled while the mouse orbited. v3 refreshes WB/dB every substep exactly like SI does.",
+  "Welded body: rig root D.root.rotation.y=V forced Spider-Man to face the camera. v3 cancels it per-frame (A.rotation.y = shortestAngle(myaw - yaw)) so the body faces movement/velocity like TASM2's chase camera.",
+  "Spider camera tuning: fov + boom targets hooked (__spCamFov/__spCamBoom) - pull-back + FOV kick with speed/swing/dive; Iron Man unchanged elsewhere."
+ ],
+ "tasm2_content": {
+  "clips_available_in_zip_gltf": 403,
+  "clips_mapped_in_v3": 44,
+  "states": [
+   "idle",
+   "walk",
+   "run",
+   "run_stop",
+   "jump_from_idle",
+   "jump_from_run_start",
+   "swing_first_start",
+   "swing_start_basic",
+   "swing_start_ground_front_righthand_new",
+   "swing_start_left_lefthand",
+   "swing_start_right_righthand",
+   "swing_basic_new(+up/down)",
+   "swing_basic_headup",
+   "swing_movedown",
+   "swing_air_jump",
+   "swing_quit(+flip_left/right_to_dive)",
+   "swing_out_headdown1..4",
+   "swing_parachute",
+   "swing_dive",
+   "swing_dive_to_ground_roll",
+   "parkour_land_small/big",
+   "grapple launch short/long/left/right/twohands",
+   "grapple_flying_idle_loop",
+   "grapple_roll",
+   "turnback_left/right",
+   "far_attack",
+   "ground_fight_basic_attack_c1..c3",
+   "hurt",
+   "signature"
+  ],
+  "unused_for_now": [
+   "wall crawl/run set",
+   "parkour hurdle/obstacle set",
+   "catapult set",
+   "extended combat chains c4..c7 / normalattack / counters",
+   "boss/quest clips"
+  ]
+ },
+ "gates": {
+  "local_gameplay": {
+   "boot_errors": {
+    "console": 0,
+    "page": 0,
+    "failed_requests": 0
+   },
+   "hud": {
+    "suitName": "SPIDER-MAN",
+    "suitLabel": "28 / 28"
+   },
+   "jump_trusted_space": {
+    "airborne": false,
+    "vy": null,
+    "noJets": true
+   },
+   "swing": {
+    "attached": true,
+    "clip_seen": [
+     "fall",
+     "fall",
+     "swFirst",
+     "swLoop"
+    ]
+   },
+   "release": {
+    "detached": true,
+    "mode": "swing"
+   },
+   "land": {
+    "grounded": true
+   },
+   "zip": {
+    "engaged": false,
+    "grounded_end": true
+   },
+   "timeline_samples": 50
+  },
+  "online_gameplay": {
+   "boot_errors": {
+    "console": 0,
+    "page": 0,
+    "failed_requests": 0
+   },
+   "hud": {
+    "suitName": "SPIDER-MAN",
+    "suitLabel": "28 / 28"
+   },
+   "jump_trusted_space": {
+    "airborne": true,
+    "vy": 8.2,
+    "noJets": true
+   },
+   "swing": {
+    "attached": true,
+    "clip_seen": [
+     "fall",
+     "fall",
+     "swFirst",
+     "swLoop"
+    ]
+   },
+   "release": {
+    "detached": true,
+    "mode": "air"
+   },
+   "land": {
+    "grounded": false
+   },
+   "zip": {
+    "engaged": false,
+    "grounded_end": true
+   },
+   "timeline_samples": 87
+  },
+  "online_powers": {
+   "shot": true,
+   "zip": true,
+   "combo": true,
+   "boot_errors": {
+    "console": 0,
+    "page": 0
+   }
+  }
+ },
+ "camera_measurements_online": {
+  "camA": {
+   "yaw0": 0,
+   "yawEnd": 0,
+   "myaw0": 0,
+   "myawEnd": 1.56,
+   "yawDrift": 0,
+   "bodyTurn": 1.56
+  },
+  "camMouse": {
+   "yawBefore": 0,
+   "yawAfter": -0.31,
+   "mouseTurn": 0.31
+  },
+  "camW": {
+   "yawBefore": -0.31,
+   "yawAfter": -0.31,
+   "runDrift": 0
+  }
+ },
+ "verbatim_site_untouched": "aegisgame.vercel.app (19,777,016 B, sha256 332f0eb9...) not modified by this work"
+}

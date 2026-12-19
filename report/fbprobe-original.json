@@ -1,0 +1,35 @@
+{
+  "label": "original",
+  "url": "https://aegis.mnimiy.com/",
+  "samples": [
+    {
+      "t": 15,
+      "status": "timeout"
+    },
+    {
+      "t": 45,
+      "frames": 26,
+      "gl": true,
+      "size": [
+        1280,
+        720
+      ],
+      "center_rgb": [
+        5,
+        16,
+        34
+      ],
+      "lit16": 37069
+    }
+  ],
+  "console": [
+    {
+      "t": "warning",
+      "text": "[.WebGL-0x28a4000f8800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    },
+    {
+      "t": "warning",
+      "text": "[.WebGL-0x28a4000f8800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+    }
+  ]
+}

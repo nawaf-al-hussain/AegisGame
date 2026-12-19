@@ -1,0 +1,67 @@
+{
+ "waiting": {
+  "i": 16,
+  "jsMode": "home",
+  "suit": 27,
+  "myaw": null,
+  "grounded": false,
+  "hasSPD": true
+ },
+ "spawn": {
+  "mode": "ground",
+  "swing": false,
+  "rope": 0,
+  "zip": false,
+  "grounded": true,
+  "fly": false,
+  "suit": 27,
+  "jsMode": "play",
+  "pos": [
+   -156,
+   176.2,
+   164.1
+  ],
+  "vy": 0,
+  "vel": 0,
+  "yaw": 0,
+  "cy": 0,
+  "cp": 0.03,
+  "idleT": 0,
+  "lean": 0,
+  "myaw": 0,
+  "shakeA": 0,
+  "wall": {
+   "on": false,
+   "mode": "crawl",
+   "charge": 0
+  },
+  "stance": "Ground",
+  "clip": null,
+  "rotY": 0
+ },
+ "camA": {
+  "yaw0": 0,
+  "cy0": 0,
+  "myaw0": 0,
+  "rotY0": 0,
+  "yawEnd": 0,
+  "cyEnd": 0,
+  "myawEnd": 1.57,
+  "rotYEnd": 1.569,
+  "clipMid": null,
+  "yawDrift": 0,
+  "cyDrift": 0,
+  "bodyTurn": 1.57,
+  "rotErr": 0.001000000000000112,
+  "leftMove": 4.4,
+  "stance": "Ground"
+ },
+ "hud": {
+  "suitName": "?",
+  "suitLabel": "?"
+ },
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "misc_tail": []
+}

@@ -1,0 +1,61 @@
+{
+ "hud_cycle": {
+  "suitName": "SPIDER-MAN",
+  "suitLabel": "28 / 28"
+ },
+ "hud_flight": {
+  "suitName": "?",
+  "suitLabel": "?"
+ },
+ "snapshots": [
+  {
+   "name": "podium-spiderman",
+   "frames": 31,
+   "size": [
+    800,
+    450
+   ],
+   "center_rgb": [
+    6,
+    20,
+    41
+   ]
+  },
+  {
+   "name": "flight-swing",
+   "status": "error"
+  }
+ ],
+ "swing_samples": [
+  {
+   "err": "('timeout', None)"
+  },
+  {
+   "err": "('timeout', None)"
+  },
+  {
+   "err": "('error', 'Page.evaluate: Target crashed ')"
+  },
+  {
+   "err": "('error', 'Page.evaluate: Target crashed ')"
+  }
+ ],
+ "webshot_dump": {
+  "err": "('error', 'Page.evaluate: Target crashed ')"
+ },
+ "console_errors": [],
+ "pageerrors": [
+  "PAGE CRASH"
+ ],
+ "failed_requests": [],
+ "all_console": [
+  "log: [spiderman] +0ms load start",
+  "log: [spiderman] first update with state, dt=0",
+  "log: [spiderman] +3260ms json fetched 403 clips",
+  "log: [spiderman] +3263ms filtered to 15 clips, parsing",
+  "log: [spiderman] +3521ms gltf parsed",
+  "log: [spiderman] +3523ms binding",
+  "log: [spiderman] +3546ms bound, ready",
+  "warning: [.WebGL-0x26ac0013a000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+ ]
+}

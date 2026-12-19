@@ -1,0 +1,18 @@
+{
+ "hud": {
+  "suitName": "SPIDER-MAN",
+  "suitLabel": "28 / 28"
+ },
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "misc_tail": [
+  "log: [spiderman] +0ms load start",
+  "log: [spiderman] v4 first update, dt=0",
+  "log: [spiderman] +3058ms json fetched 403 clips",
+  "log: [spiderman] +3059ms kept 75 clips, parsing",
+  "log: [spiderman] +3645ms gltf parsed",
+  "log: [spiderman] +3647ms binding",
+  "log: [spiderman] +3734ms bound, ready"
+ ]
+}
