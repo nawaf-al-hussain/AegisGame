@@ -1,103 +1,110 @@
 {
- "system": "Spider-System v4.1 restore \u2014 model recovery incident",
- "date": "2026-12-18",
- "deployed_url": "https://aegisgame-spiderman.vercel.app",
- "deployment_id": "dpl_4pLFvdDb2fEfrQqeNbzMtK9UMiWy",
- "vercel_project": "prj_YczzP1XVISsCaetio1Lkk61fjRsG",
- "incident": {
-  "symptom": "user report: 'the spider man model is completely gone' (podium + play)",
-  "root_cause": "v4 trim glTF invalid: all 14162 accessors carried inline bufferView OBJECTS instead of integer indices -> GLTFLoader.loadBufferView threw TypeError('reading extensions') -> load chain aborted -> failure swallowed by console.warn (gate only counted console.error)",
-  "fix": "revert loader fetch to original valid glTF (403 clips, 76901 accessors, all indices int; client-side filter keeps the 75-clip CL bank); no other system touched",
-  "regression_note": "future trims must remap accessor.bufferView indices and pass the load-trail gate before deploy"
+ "build": {
+  "version": "Spider-System v5 (TASM2-exact swing core + full 403-clip bank)",
+  "file": "mod-spiderman/public/index.html",
+  "bytes": 19893279,
+  "sha256_full": "a3b06c501f7f1b7b1834a76702ef31983fcb0d15ebf663e3e30560011d1a10cf",
+  "built_from": "deployed v4.1 base via scripts/build_spider_v5.py (anchor-checked, node --check passed)",
+  "idempotency": "re-run reports already-v5, camera patches present: true"
  },
- "bytes": {
-  "index.html": {
-   "local_sha256": "be78990731b21e8fb3aa302a417c88df1d2413e3010330716dee0543ac340f50",
-   "size": 19884463
+ "verification_2026_12_19": {
+  "unit_tests": {
+   "suite": "scripts/spider_v5_unittest.js",
+   "result": "52 passed, 0 failed",
+   "covers": [
+    "animMachine swing/zip/wall/combat/air/ground state selection",
+    "bank integrity (>=140 states mapped, no duplicates)",
+    "b-chain damage+timings",
+    "dodge chainB arming"
+   ]
   },
-  "spiderman-animations.gltf": {
-   "size": 17262945
+  "swing_numeric_sim": {
+   "suite": "scripts/sp_swing_sim.js (exact port of v5 pendulum block)",
+   "result": "PASS",
+   "chain": "cast1 14.6 -> release1 24.0 (x1.09 pop -> 26.7) -> cast2 26.1 -> release2 28.0 -> cast3 30.2 -> release3 31.1 -> cast4 33.6 -> release4 33.8 -> free-flight 36.9",
+   "asserts": [
+    "4 chained casts",
+    "no decay across chain (24 -> 33.8)",
+    "cap 39 never exceeded",
+    "no tetherball orbit",
+    "no street drag"
+   ]
   },
-  "spiderman-animations.bin": {
-   "size": 13832292
+  "boot_gate": {
+   "suite": "scripts/sp_restore_gate.py (local HTTP serve + Playwright/CDP, rAF throttle, readPixels)",
+   "result": "trail PASS + podium PASS, console_errors=0, page_errors=0",
+   "trail": [
+    "load start",
+    "v5 first update",
+    "json fetched 403 clips - parsing ALL (v5 full bank)",
+    "gltf parsed",
+    "binding",
+    "bound, ready (4.5s)"
+   ],
+   "hud": "suitName=SPIDER-MAN, label 28/28",
+   "play_phase": "frame capture of opening cinematic not possible in headless SwiftShader (known sandbox GPU limit); 0 errors throughout boot"
   },
-  "spiderman_d.png": {
-   "size": 1828837
+  "byte_lock_aegis": {
+   "file": "prototype/public/index.html == reference/index.html",
+   "bytes": 19777016,
+   "sha256_prefix": "332f0eb94ecb267b",
+   "status": "UNCHANGED, matches live aegisgame.vercel.app"
   }
  },
- "live_verification": {
-  "index_sha256_match": true,
-  "asset_http_200": true,
-  "load_trail": [
-   "load start",
-   "json fetched 403 clips",
-   "kept 75 clips, parsing",
-   "gltf parsed",
-   "binding",
-   "bound, ready"
+ "v5_change_summary": {
+  "swinging": [
+   "per-frame tangential energy pump REMOVED (tetherball-orbit glitch root cause)",
+   "conservative rope constraint: gravity accelerates arc, rope redirects velocity along tangent",
+   "single attach impulse + tangential floor 9 m/s",
+   "plane steering: length-preserving tangential rotation toward drawn camera heading",
+   "rope reel W in / S out (9..55 m) with passive slack; S-descend plays swMoveDown",
+   "anchor hunt: steep->shallow->near-up cones, 62 m range, 8 m head clearance (kills ledge yo-yo)",
+   "empty cast plays swing_basic_fail",
+   "release: bottom-half x1.09 + 3.4 up-pop; rising half keeps velocity + 1.2 lift",
+   "hedgehop overlay under chest-high obstacles",
+   "speed cap 39 (was 47)"
   ],
-  "console_errors": 0,
-  "page_errors": 0,
-  "failed_requests": 0,
-  "hud": {
-   "suitName": "SPIDER-MAN",
-   "suitLabel": "28 / 28"
-  },
-  "podium_frame": "report/sp2-online-podium.png \u2014 TASM2 suit visible on podium",
-  "verdict": "PASS"
- },
- "local_gate": {
-  "podium_frame": "report/sp-restore-podium.png",
-  "trail": "report/sp-restore.json (bound, ready; zero errors)"
- },
- "pending": [
-  "GitHub push blocked: AegisGame repo private + outside plugin auth scope (needs GitHub PAT)"
- ],
- "tier_verification": {
-  "tiers": [
-   "wall-crawl/wall-run/mantle/wall-jump",
-   "parkour vaults+hurdles",
-   "combat chains c1-c7",
-   "counters",
-   "finishers",
-   "ultimate",
-   "catapult launch",
-   "swingverse camera (drawn yaw/pitch, strafe intent)"
+  "animations": [
+   "full 403-clip glTF parsed; ~150-state CL bank (was 75)",
+   "swing start variants rh1..rh4/both/left/right/ground/groundUp + swing_first_start",
+   "hang loop swIdle, head-down, head-up, move-down, hedgehop, fail",
+   "release overlays: swing_out_headdown1..4 + to_parachute, quit flips L/R, air jump, air jump to dive",
+   "landings: roll / landB / landS / dive-straight by impact severity",
+   "dodge->F b-chain (normalattack02/03/04_b1..b5) with transition clips",
+   "finisher 4-part a1->a1toa2->a2->a3; ultimate pre + 3 hit pulses + final",
+   "per-state crossfade FADE table + per-state time-scale tsFor (TASM2: snappy combat, soft locomotion)"
   ],
-  "logic_suite": "scripts/spider_v4_unittest.js \u2014 71 passed, 0 failed (incl. chain 1..7->finisher, counter damage/clip, catapult speed/dir/one-shot, wallRun, vault cooldown, ult 3 pulses)",
-  "clip_integrity": "scripts/sp_clipcheck.py \u2014 75/75 CL bank + 69/69 controller refs present in reverted 403-clip glTF",
-  "boot_path": "click #start fires launch (verified); Enter-on-focused-button unreliable headless",
-  "behavioral_gap": "headless swiftshader renderer dies during launch cinematic (~60-190s life) at any throttle/resolution; pre-existing limit \u2014 all prior v4-era behavioral evidence was equally empty. In-browser smoke test pending on user's real GPU."
+  "glitches": [
+   "street dragging fixed (detach when slow near ground)",
+   "ledge yo-yo fixed (8 m head clearance)",
+   "tetherball orbit fixed (pump removal + cap 39)",
+   "landing snap fixed (severity tiers + landVy bookkeeping)",
+   "yaw counter-rotation kept (body faces travel, camera owned by mouse)"
+  ]
  },
- "status_2026_12_19": {
-  "question": "Is the Spider-Man mechanics engine fully complete?",
-  "answer": "Implementation-complete and live. All requested tiers are in the deployed v4.1 build.",
-  "tiers_in_build": {
-   "wall": "wall-crawl / wall-run / ledge mantle / wall-jump / edge-leave / ground-drop (TASM2 clips wall_idle, wall_walk, wall_run, wall_walk_to_roof, onwall_idle_jump, parkour_towall, wall_leave_hold/tap, wall_move_to_ground)",
-   "catapult": "hold Space on wall -> spiderman_catapult_ready_loop charge (0.72s) -> release fires along n*0.5+up*0.86 at 20.5+14.5*charge m/s (HUD shows speed); tap Space = wall jump",
-   "parkour": "sprint vault run_parkour_twohands / hurdles run_hurdle_left|right / jump_over_obstacle1, height-gated 0.45-1.5m clearance-checked",
-   "combat": "F chains ground_fight_basic_attack_c1..c7 (damage 30..58, c7 knockdown)",
-   "finisher": "ground_fight_finishmove01_a1 after full chain, 96 dmg AoE pulse at t=1.35s",
-   "counters": "C during dodge window -> ground_fight_counter_* (54 dmg)",
-   "dodge": "4 directional ground_fight_dodge_* clips (KeyC)",
-   "ultimate": "KeyZ ground_fight_special_skill_attack_ultimate1_g7, 3 pulses x 47 dmg, 15s cooldown",
-   "camera": "swingverse: mouse owns yaw/pitch, drawn-basis boom, free-coast assist, A/D strafe with body-yaw counter-rotation (live-proved: yawDrift 0, bodyTurn 1.57 rad, rotErr 0.001)"
+ "git": {
+  "remote": "github.com/nawaf-al-hussain/AegisGame (private)",
+  "note": "v5 committed on top of remote clean v4.1 history; local stale v3-era history discarded (contains pre-rewrite lineage)"
+ },
+ "deploy": {
+  "status": "DEPLOYED 2026-12-19, production (fresh PAT verified: /v2/user 200)",
+  "deployment_id": "dpl_H2wgdhwfzB8AmXCYKdiMh9gjKVGd",
+  "project": "aegisgame-spiderman (prj_YczzP1XVISsCaetio1Lkk61fjRsG)",
+  "team": "team_fmCnzU59S2b12J5HkVU8HSKW",
+  "url": "https://aegisgame-spiderman.vercel.app",
+  "build_url": "https://aegisgame-spiderman-2gly9peli-nawaf-al-hussains-projects.vercel.app",
+  "readyState": "READY",
+  "byte_verification": {
+   "index.html": "19893279 B live sha256 a3b06c501f7f1b7b... == local v5 build a3b06c501f7f1b7b... OK",
+   "spiderman-animations.gltf": "17262945 B live OK (403 clips, full bank source)",
+   "spiderman-animations.bin": "13832292 B live OK",
+   "spiderman_d.png": "1828837 B live OK",
+   "trim_bank": "75-clip trim assets still shipped but unused by v5 module (module parses full glTF)"
   },
-  "verification": {
-   "logic_suite_rerun_2026_12_19": "71 passed, 0 failed",
-   "clip_integrity": "75/75 CL bank + 69/69 controller refs in deployed 403-clip glTF",
-   "live_boot": "PASS (bound, ready; 0 console/page errors; SPIDER-MAN 28/28)",
-   "index_live_sha256": "be78990731b21e8fb3aa302a417c88df1d2413e3010330716dee0543ac340f50",
-   "open_gap": "frame-by-frame behavioral probe of tier moves on real GPU (headless renderer dies during launch cinematic; environmental, pre-existing)"
-  },
-  "repo": {
-   "remote": "https://github.com/nawaf-al-hussain/AegisGame (private)",
-   "pushed": "main = d16cc09 after history scrub",
-   "security_incident": "commit 1b5436f had committed .secrets/vercel_token (the exact Vercel PAT pasted in chat). Dropped that commit via history rewrite + force push; verified 0 secret paths reachable on remote main; game bytes unaffected (index.html still be789907).",
-   "github_pat_1": "VALID (push+admin) - stored .secrets/github_token",
-   "github_pat_2": "DEAD (HTTP 401)",
-   "vercel_pat": "REVOKED (HTTP 403 on all endpoints incl. previously-working project endpoints; MCP also 0 teams). Deployments blocked until a fresh PAT is provided."
-  },
-  "action_for_user": "Rotate all exposed tokens (2 GitHub PATs pasted in chat; Vercel PAT already dead). Provide a fresh Vercel PAT before the next deployment."
- }
+  "byte_locks_2026_12_19": {
+   "aegisgame.vercel.app": "19777016 B sha256 332f0eb94ecb267b... UNCHANGED (byte-lock held)",
+   "racinggame-psi.vercel.app": "8676 B untouched"
+  }
+ },
+ "token_hygiene": "PAT used for this deploy was pasted in chat: rotate it (and the 2 GitHub PATs + revoked Vercel string) after this session; current copies live in .secrets/ (600, gitignored)"
 }

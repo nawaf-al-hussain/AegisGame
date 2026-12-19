@@ -115,9 +115,12 @@ async def main():
             print(ts(), f"saved sp-restore-podium.png frames={r['frames']}")
             podium_ok = True
 
-        # suit-up -> play -> SPD
+        # suit-up -> play -> SPD (known-good: Y then Enter, twice for safety)
         await page.keyboard.press("KeyY"); await page.wait_for_timeout(6000)
-        await page.keyboard.press("Enter"); await page.wait_for_timeout(8000)
+        await page.keyboard.press("Enter"); await page.wait_for_timeout(3000)
+        spd0 = await guarded(page.evaluate("() => globalThis.__SPD ? globalThis.__SPD() : null"), 20)
+        if spd0[0] == "ok" and spd0[1] and spd0[1].get("jsMode") == "home":
+            await page.keyboard.press("Enter"); await page.wait_for_timeout(8000)
         spd = await guarded(page.evaluate("() => globalThis.__SPD ? globalThis.__SPD() : null"), 30)
         print(ts(), "play SPD:", json.dumps(spd[1])[:260] if spd[0] == "ok" else spd)
         st, r = await guarded(page.evaluate(SNAP), 60)

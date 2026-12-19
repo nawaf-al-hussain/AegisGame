@@ -1,0 +1,227 @@
+function y3({rig:g}){
+let A=new _B;A.name="SpiderMan",A.visible=!1,g.root.add(A);
+let B={ready:!1,failed:!1,want:!1,loading:!1,cutscene:!1,mixer:null,actions:new Map,current:null,base:"idle",model:null,hands:[null,null],hide:[],shots:[],splats:[],ov:null,ovT:0,ovTs:1,swingAnchor:new AI,line:null,dot:null};
+/* ===== SPIDER-SYSTEM v5 module: FULL TASM2 bank =========================
+   - loads spiderman-animations.gltf (original 403 clips) and parses ALL of
+     them - v4 kept only 75 and the user saw missing animations everywhere
+   - CL maps ~150 gameplay states onto genuine Gameloft clips
+   - chain B (dodge->F): normalattack0X_b1..b5 with real transition clips
+   - finisher is the 4-part sequence a1 -> a1toa2 -> a2 -> a3
+   - ultimate plays _g7_pre first, then the g7 master
+   - swing: per-cast start variants (rh1..4 / both / groundUp / L / R),
+     low-speed hang loop, head-down, headup, move-down, hedgehop, fail        */
+var CL={
+ idle:"idle",walk:"walk",run:"run",runStop:"run_stop",gFIdle:"ground_fight_idle",
+ jump:"jump_from_run_start",jumpIdle:"jump_from_idle",jumpEnd:"jump_from_run_end",jumpIdleEnd:"jump_from_idle_end",
+ jumpDeep:"jump_from_run_start_deep",jumpHigh:"jump_from_idle_high",jumpHighStart:"jump_from_idle_high_start",
+ jumpHighDive:"jump_from_idle_high_to_dive",
+ fall:"swing_parachute",dive:"swing_dive",
+ landS:"parkour_land_small",landB:"parkour_land_big",roll:"swing_dive_to_ground_roll",diveStraight:"swing_dive_to_ground_straight",
+ swFirst:"swing_first_start",swStart:"swing_start_basic",swStartG:"swing_start_ground_front_righthand_new",
+ swStartGUp:"swing_start_ground_up",swBoth:"swing_start_bothhands",
+ swRh1:"swing_start_front_righthand_1",swRh2:"swing_start_front_righthand_2",
+ swRh3:"swing_start_front_righthand_3",swRh4:"swing_start_front_righthand_4",
+ swStartL:"swing_start_left_lefthand",swStartR:"swing_start_right_righthand",
+ swUp:"swing_basic_new_up",swLoop:"swing_basic_new",swDown:"swing_basic_new_down",
+ swHead:"swing_basic_headup",swHeadDown:"swing_basic_headdown",swHeadFix:"swing_basic_headdown_to_headup",
+ swIdle:"swing_basic_idle",swIdleJump:"swing_basic_idle_to_jump",swIdleDown:"swing_basic_idle_to_movedown",
+ swMoveDown:"swing_movedown",swMoveUpToDown:"swing_moveuptodown",swMoveDown2Idle:"swing_movedown_to_swing_idle",
+ swHedgehop:"swing_basic_hedgehop",swFail:"swing_basic_fail",swUp2:"swing_basic_up",
+ swEnd:"swing_end_quit",
+ ovAirJump:"swing_air_jump",ovAirDive:"swing_air_jump_to_dive",
+ ovQuit:"swing_quit",ovQuitFL:"swing_quit_flip_left_to_dive",ovQuitFR:"swing_quit_flip_right_to_dive",
+ ovOut1:"swing_out_headdown1",ovOut2:"swing_out_headdown2",ovOut3:"swing_out_headdown3",ovOut4:"swing_out_headdown4",
+ ovOutP1:"swing_out_headdown1_to_parachute",ovOutP2:"swing_out_headdown2_to_parachute",
+ ovOutP3:"swing_out_headdown3_to_parachute",ovOutP4:"swing_out_headdown4_to_parachute",
+ ovOutDive:"swing_out_headdown_to_dive_new",ovOutBack:"swing_out_backward",ovOutParaDive:"swing_out_parachute_to_dive",
+ zipCast:"ground_idle_to_grapple_launch_short",zipCastL2:"ground_idle_to_grapple_launch_long",
+ zipCastL:"ground_idle_to_grapple_launch_left",zipCastR:"ground_idle_to_grapple_launch_right",
+ zipCast2:"ground_idle_to_grapple_launch_twohands",
+ zipFly:"grapple_flying_idle_loop",zipLand:"grapple_roll",zipStep:"grapple_step_over",zipHand:"grapple_hand_over",
+ turnL:"turnback_left",turnR:"turnback_right",
+ shoot:"far_attack",shootEnd:"far_attack_to_idle",
+ c1:"ground_fight_basic_attack_c1",c2:"ground_fight_basic_attack_c2",c3:"ground_fight_basic_attack_c3",
+ c4:"ground_fight_basic_attack_c4",c5:"ground_fight_basic_attack_c5",c6:"ground_fight_basic_attack_c6",c7:"ground_fight_basic_attack_c7",
+ b11:"ground_fight_normalattack02_b1",b1t2:"ground_fight_normalattack02_b1tob2",b22:"ground_fight_normalattack02_b2tob3",
+ b2t3:"ground_fight_normalattack02_b3tob4",b33:"ground_fight_normalattack02_b4tob5",
+ b21:"ground_fight_normalattack03_b1",b2t2:"ground_fight_normalattack03_b1tob2",b32:"ground_fight_normalattack03_b2tob3",
+ b23:"ground_fight_normalattack03_b3tob4",b42:"ground_fight_normalattack03_b4tob5",
+ b31:"ground_fight_normalattack04_b1",b3t2:"ground_fight_normalattack04_b1tob2",b33b:"ground_fight_normalattack04_b2tob3",
+ b24:"ground_fight_normalattack04_b3tob4",b43:"ground_fight_normalattack04_b4tob5",
+ hurt:"hurt",sign:"signature",
+ // wall system
+ wallIdle:"wall_idle",wallWalk:"wall_walk",wallRun:"wall_run",wallRoof:"wall_walk_to_roof",
+ wWalk2Run:"wall_walk_to_run",wRun2Walk:"wall_run_to_walk",
+ wRunRoofAir:"wall_run_to_roof_air",wRunRoofDown:"wall_run_to_roof_down",wRunRoofLand:"wall_run_to_roof_land",
+ wHopStart:"wall_run_jump_over_obstacle_start",wHopEnd:"wall_run_jump_over_obstacle_end",wHopEndLoop:"wall_run_jump_over_obstacle_end_to_wall_run",
+ wJump:"onwall_idle_jump",wJumpEnter:"onwall_idle_jump_enter",wOut:"jumptowall_out",toWall:"parkour_towall",
+ wLeave:"wall_leave_hold",wLeaveT:"wall_leave_tap",wGround:"wall_move_to_ground",
+ climb1:"parkour_climbwall1",climb2:"parkour_climbwall2",climb3:"parkour_climbwall3_1",climb3b:"parkour_climbwall3_2",
+ swWallRunL:"swing_wall_run_left",swWallRunR:"swing_wall_run_right",
+ // catapult launch
+ catReady:"spiderman_catapult_ready_loop",catShoot:"spiderman_catapult_shoot_in_air",catAir:"spiderman_catapult_shoot_in_air_to_jump_from_idle_high",
+ // parkour vaults / hurdles
+ vault:"run_parkour_twohands",hurdleL:"run_hurdle_left",hurdleR:"run_hurdle_right",hop:"jump_over_obstacle1",
+ hopL:"jump_over_obstacle1_lefthand_support",pkJump:"parkour_run",pkJumpCar:"parkour_jump_car",pkJumpBal:"parkour_jump_baluster",jumpBetween:"jump_between_obstacles",
+ // extended combat
+ dodgeF:"ground_fight_dodge_front",dodgeB:"ground_fight_dodge_back",dodgeL:"ground_fight_dodge_left",dodgeR:"ground_fight_dodge_right",
+ ctrF:"ground_fight_counter_direct",ctrB:"ground_fight_counter_back_new",ctrL:"ground_fight_counter_left",ctrR:"ground_fight_counter_right",
+ ctrFr:"ground_fight_counter_front",ctrBk:"ground_fight_counter_back",
+ fin1:"ground_fight_finishmove01_a1",fin1t2:"ground_fight_finishmove01_a1toa2",fin2:"ground_fight_finishmove01_a2",fin3:"ground_fight_finishmove01_a3",
+ finFinal:"ground_fight_final_attack01",
+ ultPre:"ground_fight_special_skill_attack_ultimate1_g7_pre",ult:"ground_fight_special_skill_attack_ultimate1_g7",
+ ultHit1:"ground_fight_special_skill_attack_ultimate1_g7_hit1",ultHit2:"ground_fight_special_skill_attack_ultimate1_g7_hit2",
+ ultHit3:"ground_fight_special_skill_attack_ultimate1_g7_hit3",ultHit4:"ground_fight_special_skill_attack_ultimate1_g7_hit4",
+ ultHit5:"ground_fight_special_skill_attack_ultimate1_g7_hit5",ultHit6:"ground_fight_special_skill_attack_ultimate1_g7_hit6",
+ ultFinal:"ground_fight_special_skill_attack_ultimate1_g7_finalattack",
+ skill1:"ground_fight_skill_attack_speed1_d4",skill2:"ground_fight_skill_attack_speed2_d5",
+ skill2b:"ground_fight_skill_attack_speed2_d5_2",skill2c:"ground_fight_skill_attack_speed2_d5_3",skill2d:"ground_fight_skill_attack_speed2_d5_4",
+ skillR:"ground_fight_skill_attack_range1_e5",skillR2:"ground_fight_skill_attack_range2_e6",
+ skillF:"ground_fight_skill_attack_float1_f6",skillH:"ground_fight_skill_attack_heavy1_d6",
+ heavy:"ground_fight_special_skill_attack_heavy1_d7",blow:"ground_fight_special_skill_attack_blow1_f7",range3:"ground_fight_special_skill_attack_range1_e7",
+ webTwist:"ground_fight_web_twist_attack_a3tot1",launcher:"ground_fight_launchers",launcherS:"ground_fight_launchers_start",
+ punchA1:"ground_fight_right_punch_a1",punchA1t2:"ground_fight_hook_punch_a1toa2",kickA2t3:"ground_fight_handstand_kick_a2toa3",
+ kickA3t4:"ground_fight_handstand_doublekick_a3toa4",heavyA3t1:"ground_fight_heavy_attack_a3toh1",heavy1t2:"ground_fight_heavy_attack_h1toh2",
+ hold:"ground_fight_hold_h1",holdB:"ground_fight_hold_h1_b"};
+var LOOP=new Set(["idle","walk","run","gFIdle","swUp","swLoop","swDown","swHead","swHeadDown","swIdle","swMoveDown",
+ "dive","fall","zipFly","wallIdle","wallWalk","wallRun","catReady","hold","holdB"]);
+function D(){let h=performance.now(),R=N=>console.log("[spiderman] +"+(performance.now()-h|0)+"ms "+N);
+ R("load start"),fetch(P3+"spiderman-animations.gltf").then(N=>{if(!N.ok)throw new Error("gltf HTTP "+N.status);return N.json()}).then(N=>{return R("json fetched "+N.animations.length+" clips - parsing ALL (v5 full bank)"),new Promise((H,G)=>new Xf().parse(N,P3,T=>{R("gltf parsed"),H(T)},G))}).then(N=>{R("binding"),w(N),R("bound, ready")}).catch(N=>{B.failed=!0,console.warn("[spiderman] load failed:",N)})}
+function w(h){let R=h.scene;B.model=R;
+ let box=new RQ;box.setFromObject(R);
+ let hgt=Math.max(.01,box.max.y-box.min.y),scl=1.84/hgt;
+ R.scale.setScalar(scl),R.rotation.y=Math.PI;
+ box.setFromObject(R),R.position.y=-box.min.y;
+ A.add(R),A.position.set(0,0,0),A.rotation.set(0,0,0),R.updateMatrixWorld(!0);
+ let bones=new Map;R.traverse(Z=>{Z.isBone&&bones.set(Z.name,Z)});
+ let RH=bones.get("Bip001_R_Hand")||null,LH=bones.get("Bip001_L_Hand")||null;
+ B.hands=[RH||LH,LH||RH];
+ B.mixer=new vo(R);
+ for(let[Z,m]of Object.entries(CL)){let V=oM.findByName(h.animations||[],m);if(!V)continue;
+  let BA=B.mixer.clipAction(V);BA.setLoop(LOOP.has(Z)?Os:js),BA.clampWhenFinished=!LOOP.has(Z),B.actions.set(Z,BA)}
+ B.ready=!0,B.hide=[];
+ g.root.traverse(Z=>{if(!(!Z.isMesh||Z.material?.isShaderMaterial)){for(let m=Z.parent;m;m=m.parent)if(m===A)return;B.hide.push(Z)}}),P(),M("idle",0)}
+function I(){for(let[h,R]of B.actions)if(R===B.current)return h;return null}
+function M(h,R=.14,N=1){let U=B.actions.get(h);if(!U)return;
+ if(B.current===U){U.timeScale=N;return}
+ U.reset(),U.enabled=!0,U.timeScale=N,B.current&&B.current!==U&&B.current.isRunning()&&U.crossFadeFrom(B.current,R,!0),U.play(),B.current=U,LOOP.has(h)&&(B.base=h)}
+function t(h,R=.08,N=1){let U=B.actions.get(h);U&&(B.current===U&&U.isRunning()||M(h,R,N))}
+function ropeShow(){if(!B.line){let U=new iB;U.setAttribute("position",new qB(new Float32Array(6),3)),B.line=new IM(U,new ne({color:15922943,transparent:!0,opacity:.94,depthWrite:!1})),B.line.frustumCulled=!1,B.dot=new wB(new _g(.11,8,8),new SB({color:16777215,depthWrite:!1})),B.dot.frustumCulled=!1}
+ let U=g.root.parent;U&&B.line.parent!==U&&(U.add(B.line),U.add(B.dot)),B.line.visible=B.dot.visible=!0}
+function ropeHide(){B.line&&(B.line.visible=B.dot.visible=!1)}
+function ropeUpdate(h,R){if(!B.line?.visible)return;let U=B.line.geometry.attributes.position;U.setXYZ(0,h.x,h.y,h.z),U.setXYZ(1,R.x,R.y,R.z),U.needsUpdate=!0,B.dot.position.copy(R)}
+function f(){if(f.c)return f.c;let h=document.createElement("canvas");h.width=h.height=128;let R=h.getContext("2d");R.strokeStyle="#eef2ff",R.lineWidth=2.2;for(let N=0;N<8;N++){let U=N*Math.PI/4;R.beginPath(),R.moveTo(64,64),R.lineTo(64+Math.cos(U)*62,64+Math.sin(U)*62),R.stroke()}R.lineWidth=1.5;for(let N of[16,30,44,58]){R.beginPath();for(let U=0;U<=8;U++){let H=U*Math.PI/4,G=64+Math.cos(H)*N,T=64+Math.sin(H)*N;U?R.lineTo(G,T):R.moveTo(G,T)}R.stroke()}return f.c=new GC(h),f.c}
+let F=new Mo(.05,1.1,3,8);F.rotateX(Math.PI/2);
+let c=new SB({color:16184873,transparent:!0,opacity:.95}),v=new aQ(1.9,1.9),V3=new AI;
+function u(h,R){if(!B.ready)return;let U=g.root.parent;if(!U)return;
+ let H=new wB(F,c.clone());H.position.copy(h),H.lookAt(R),H.frustumCulled=!1,U.add(H),B.shots.push({m:H,dir:new AI().copy(R).sub(h).normalize(),left:h.distanceTo(R),at:R.clone()})}
+function a(h){let R=g.root.parent;for(let N=B.shots.length-1;N>=0;N--){let U=B.shots[N],H=170*h;if(U.left-=H,U.m.position.addScaledVector(U.dir,H),U.left<=0){if(R){let G=U.dir.clone().negate(),T=new wB(v,new SB({map:f(),transparent:!0,opacity:.95,depthWrite:!1,side:oQ,polygonOffset:!0,polygonOffsetFactor:-2}));T.position.copy(U.at).addScaledVector(G,.06),T.lookAt(V3.copy(T.position).add(G)),T.scale.setScalar(.7+Math.random()*.5),T.frustumCulled=!1,R.add(T),B.splats.push({m:T,life:5.5})}R.remove(U.m),U.m.material.dispose(),B.shots.splice(N,1)}}
+ for(let N=B.splats.length-1;N>=0;N--){let U=B.splats[N],H=U.life-=h;H<1.2&&(U.m.material.opacity=Math.max(0,H/1.2)*.95),H<=0&&(R?.remove(U.m),U.m.material.dispose(),B.splats.splice(N,1))}}
+function P(){if(!B.ready||B.failed)return;let h=B.want&&!B.cutscene;for(let R of B.hide)R.visible=!h;A.visible=h}
+let z=0;
+function q(){g.root.traverse(h=>{if(!(!h.isMesh||h.material?.isShaderMaterial||h.userData.__spHidden)){for(let R=h.parent;R;R=R.parent)if(R===A)return;h.userData.__spHidden=!0,h.visible=!1,B.hide.push(h)}})}
+/* --- v5 animMachine: complete TASM2 state selection ---------------------- */
+function animMachine(U){
+ if(!U)return"idle";
+ let sw=U.sw||{},zp=U.zip||{},wl=U.wall||null;
+ if(U.mode==="swing"){
+  if(sw.quitT>0)return"swEnd";
+  if(sw.t<.34)return sw.kind==="first"?"swFirst":sw.kind==="ground"?"swStartG":sw.kind==="groundUp"?"swStartGUp":
+   sw.kind==="left"?"swStartL":sw.kind==="right"?"swStartR":sw.kind==="both"?"swBoth":
+   sw.kind==="rh1"?"swRh1":sw.kind==="rh2"?"swRh2":sw.kind==="rh3"?"swRh3":sw.kind==="rh4"?"swRh4":"swStart";
+  if(U.swDown)return"swMoveDown";
+  if(U.speed<7)return"swIdle";
+  let J=U.vy||0;
+  return J>2.6?"swUp":J<-9?"swDown":U.speed>27?"swHead":"swLoop"}
+ if(U.mode==="zip")return zp.endT>0?"zipLand":zp.t<.3?(zp.kind==="twohands"?"zipCast2":zp.kind==="left"?"zipCastL":zp.kind==="right"?"zipCastR":zp.kind==="long"?"zipCastL2":"zipCast"):"zipFly";
+ // wall states (crawl/run loops, catapult charge loop)
+ if(wl&&wl.on){
+  if(wl.charge>.04)return"catReady";
+  if(wl.mode==="run")return"wallRun";
+  return wl.mvT>0?"wallWalk":"wallIdle"}
+ // timed combat states
+ if(U.finT>0){
+  if(U.finT>2.1)return"fin1";
+  if(U.finT>1.6)return"fin1t2";
+  if(U.finT>.8)return"fin2";
+  return"fin3"}
+ if(U.ultT>0)return U.ultT>3.35?"ultPre":"ult";
+ if(U.ctrT>0)return"ctr"+(U.ctrDir||"F");
+ if(U.dodge&&U.dodge.t>0)return"dodge"+(U.dodge.dir||"B");
+ if(U.attackT>0){
+  let n=Math.max(1,Math.min(7,U.combo||1));
+  if(U.chainB>0){ // dodge->F: normalattack0X b-chain, transition clips between hits
+   return n===1?(U.chainB===2?"b21":U.chainB===3?"b31":"b11"):
+    n===2?(U.chainB===2?"b2t2":U.chainB===3?"b3t2":"b1t2"):
+    n===3?(U.chainB===2?"b32":U.chainB===3?"b33b":"b22"):
+    n===4?(U.chainB===2?"b23":U.chainB===3?"b24":"b2t3"):
+    (U.chainB===2?"b42":U.chainB===3?"b43":"b33")}
+  return"c"+n}
+ if(U.shootT>0)return"shoot";
+ if(!U.grounded){
+  if(U.airT<.14&&U.landVy<-8)return U.diveLand?"diveStraight":U.landVy<-26?"roll":"landB";
+  if(U.dive||(-U.vy)>17)return"dive";
+  if((-U.vy)>7.5)return"fall";
+  return U.airT<.45?(U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle"):"fall"}
+ if(U.groundedT<.2&&U.landVy<-9)return U.diveLand&&U.landVy>=-26?"diveStraight":U.landVy<-26?"roll":U.landVy<-17?"landB":"landS";
+ if(U.jumpT<.34)return U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle";
+ if(U.moveT<.14)return U.speed<3.6?"walk":"run";
+ if(U.stoppedT<.3&&U.speedPrev>9)return"runStop";
+ if(U.comboT<1.4&&U.attackT<=0)return"gFIdle";
+ return"idle"}
+function tsFor(h,U){let R=1;
+ if(h==="run")R=XA.clamp(.62+(U.speed||0)/24,.72,1.75);
+ else if(h==="walk")R=.9;
+ else if(h==="swLoop"||h==="swUp"||h==="swDown"||h==="swHead"||h==="swHeadDown"||h==="swMoveDown")R=XA.clamp(.8+(U.speed||0)/34,.85,1.6);
+ else if(h==="swIdle")R=1;
+ else if(h==="dive")R=1.25;
+ else if(h==="fall")R=.75;
+ else if(h==="zipFly")R=1.15;
+ else if(h==="wallRun")R=XA.clamp(1+(U.speed||0)/24,1,1.5);
+ else if(h==="wallWalk")R=1.05;
+ else if(h==="fin1"||h==="fin1t2"||h==="fin2"||h==="fin3")R=.95;
+ else if(h==="ult"||h==="ultPre")R=1.24;
+ else if(h==="c7"||h==="fin3")R=.92;
+ else if(h==="jumpDeep")R=1.05;
+ return R}
+let y2=!1;
+function l(h,R=0){
+ if(!y2){y2=!0,console.log("[spiderman] v5 first update, dt="+R)}
+ if(!B.ready||!B.want)return;
+ let N=h!=null&&h.assembly!=null&&h.assembly>=0;
+ if(N!==B.cutscene&&(B.cutscene=N,P()),!B.cutscene&&(z=z+1&15)===0&&q(),B.cutscene||h&&h.statue){B.mixer&&B.mixer.update(R);return}
+ // body-yaw counter-rotation: the host root (D.root) is rotated to the camera
+ // yaw every frame, so Spider-Man's container cancels it and faces his OWN
+ // heading. Reads the controller state nested in h.web.
+ {let _w=h&&h.web||null,_y=_w&&_w.yaw!=null?_w.yaw:h&&h.yaw,_m=_w&&_w.myaw!=null?_w.myaw:h&&h.myaw;
+  if(_y!=null&&_m!=null){let U=_m-_y;A.rotation.y=Math.atan2(Math.sin(U),Math.cos(U))}}
+ a(R),B.ovT-=R;
+ let U=h&&h.web||null;
+ if(U){B.swingAnchor=U.anchor||B.swingAnchor,B.ovTs=U.ovTs||1;
+  if(U.ropeOn){ropeShow();
+   let H=B.hands[U.side&1],G=H?H.getWorldPosition(V3):V3.set(U.pos.x,U.pos.y+1.35,U.pos.z);
+   ropeUpdate(G,U.anchor)}
+  else ropeHide();
+  if(U.shotEvt&&U.shotEvt.length)for(let H of U.shotEvt)u(H.from,H.to)}
+ let H2=animMachine(U);
+ if(B.ovT>0&&B.ov)t(B.ov,.07,B.ovTs||1);
+ else M(H2,FADE[H2]||.12,tsFor(H2,U||{speed:0}));
+ B.mixer.update(R)}
+/* per-state crossfade table (TASM2: snappy combat, soft locomotion) */
+var FADE={idle:.18,walk:.15,run:.13,runStop:.09,gFIdle:.16,
+ jump:.08,jumpIdle:.1,jumpDeep:.08,jumpHigh:.1,fall:.14,dive:.08,
+ landS:.08,landB:.06,roll:.05,diveStraight:.06,
+ swLoop:.14,swUp:.14,swDown:.14,swHead:.16,swHeadDown:.12,swIdle:.18,swMoveDown:.12,
+ swFirst:.1,swStart:.08,swStartG:.08,swStartGUp:.08,swStartL:.08,swStartR:.08,swRh1:.07,swRh2:.07,swRh3:.07,swRh4:.07,swBoth:.08,
+ zipCast:.08,zipFly:.12,zipLand:.07,
+ wallIdle:.12,wallWalk:.1,wallRun:.1,catReady:.1,
+ c1:.06,c2:.06,c3:.06,c4:.06,c5:.06,c6:.06,c7:.05,
+ b11:.06,b21:.06,b31:.06,fin1:.09,fin2:.08,fin3:.08,ult:.08,ultPre:.08,
+ dodgeF:.06,dodgeB:.06,dodgeL:.06,dodgeR:.06,ctrF:.07,ctrB:.07,ctrL:.07,ctrR:.07,
+ shoot:.08,turnL:.09,turnR:.09,hurt:.06};
+function L(h){if(B.want=!!h,!B.ready&&!B.failed&&!B.loading){B.loading=!0,D();return}P()}
+return typeof globalThis<"u"&&(globalThis.__spidey={dump(){let h=globalThis.__SPD?globalThis.__SPD():null;
+  return{ready:B.ready,failed:B.failed,cutscene:B.cutscene,want:B.want,clip:I(),clipTime:B.current?.time??0,base:B.base,ov:B.ov,ovT:+B.ovT.toFixed(2),rotY:+(A.rotation.y.toFixed(3)),
+   mode:h?h.mode:"-",spider:h,swing:h?{on:h.swing,rope:+h.rope.toFixed(1)}:null,zip:h?h.zip:null,wall:h?h.wall:null,
+   shots:B.shots.length,splats:B.splats.length}},setClip(h){M(h,.05)},
+  clips(){return{bank:Object.keys(CL).length,actions:B.actions.size}}}),{set:L,update:l,webShot:u,captureRest(){},get ready(){return B.ready}}}
