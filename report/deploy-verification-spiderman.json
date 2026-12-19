@@ -1,11 +1,12 @@
 {
  "build": {
-  "version": "Spider-System v5 (TASM2-exact swing core + full 403-clip bank)",
+  "version": "Spider-System v6 (virtual-sky anchor + TASM2 cadence + 2-type landing + 73 new clip wirings)",
   "file": "mod-spiderman/public/index.html",
-  "bytes": 19893279,
-  "sha256_full": "a3b06c501f7f1b7b1834a76702ef31983fcb0d15ebf663e3e30560011d1a10cf",
-  "built_from": "deployed v4.1 base via scripts/build_spider_v5.py (anchor-checked, node --check passed)",
-  "idempotency": "re-run reports already-v5, camera patches present: true"
+  "bytes": 19901018,
+  "sha256_full": "e5397f5601cf3fda7144d1079a9bdecf731791e0705416ae09c0cb87c3f14c46",
+  "built_from": "v5 base via scripts/build_spider_v6.py (anchor-checked, node --check passed)",
+  "module": "scripts/spider_module_v6.js",
+  "controller": "scripts/spider_controller_v6.js"
  },
  "verification_2026_12_19": {
   "unit_tests": {
@@ -87,24 +88,86 @@
   "note": "v5 committed on top of remote clean v4.1 history; local stale v3-era history discarded (contains pre-rewrite lineage)"
  },
  "deploy": {
-  "status": "DEPLOYED 2026-12-19, production (fresh PAT verified: /v2/user 200)",
-  "deployment_id": "dpl_H2wgdhwfzB8AmXCYKdiMh9gjKVGd",
-  "project": "aegisgame-spiderman (prj_YczzP1XVISsCaetio1Lkk61fjRsG)",
-  "team": "team_fmCnzU59S2b12J5HkVU8HSKW",
+  "status": "DEPLOYED 2026-12-19, production",
+  "deployment_id": "dpl_9zsHMqprTJ6ZnYSsj9Vtbq7cdpCY",
   "url": "https://aegisgame-spiderman.vercel.app",
-  "build_url": "https://aegisgame-spiderman-2gly9peli-nawaf-al-hussains-projects.vercel.app",
   "readyState": "READY",
   "byte_verification": {
-   "index.html": "19893279 B live sha256 a3b06c501f7f1b7b... == local v5 build a3b06c501f7f1b7b... OK",
-   "spiderman-animations.gltf": "17262945 B live OK (403 clips, full bank source)",
-   "spiderman-animations.bin": "13832292 B live OK",
-   "spiderman_d.png": "1828837 B live OK",
-   "trim_bank": "75-clip trim assets still shipped but unused by v5 module (module parses full glTF)"
+   "index.html": "19901018 B live sha256 e5397f5601cf3fda... == local OK",
+   "assets": "gltf/bin/png/trim unchanged, OK"
   },
-  "byte_locks_2026_12_19": {
-   "aegisgame.vercel.app": "19777016 B sha256 332f0eb94ecb267b... UNCHANGED (byte-lock held)",
-   "racinggame-psi.vercel.app": "8676 B untouched"
+  "byte_locks": {
+   "aegisgame.vercel.app": "19777016 B 332f0eb9... UNCHANGED"
   }
  },
- "token_hygiene": "PAT used for this deploy was pasted in chat: rotate it (and the 2 GitHub PATs + revoked Vercel string) after this session; current copies live in .secrets/ (600, gitignored)"
+ "token_hygiene": "PAT used for this deploy was pasted in chat: rotate it (and the 2 GitHub PATs + revoked Vercel string) after this session; current copies live in .secrets/ (600, gitignored)",
+ "verification_2026_12_19_v6": {
+  "unit_tests": {
+   "suite": "scripts/spider_v6_unittest.js",
+   "result": "87 passed, 0 failed",
+   "covers": [
+    "virtual sky anchor cast math (no raycast, always casts)",
+    "arc pendulum conservative + cap 39",
+    "auto-release at arc end + hold-to-chain",
+    "cast kinds first/ground/groundUp/back/para/rh1..4",
+    "no reel (W inert), S pays out, swDown",
+    "landing lock landT + roll/landS two types",
+    "counter pre-windup + range variants",
+    "seal finisher chain trigger",
+    "ultimate z-chain alt",
+    "air dodge",
+    "web pull success/fail",
+    "zip run/crouch landing kinds",
+    "state exports hSpd/landT/landRoll/pullT",
+    "animMachine full grid CL coverage",
+    "bank >=140 mapped states"
+   ]
+  },
+  "boot_probe": {
+   "suite": "scripts/sp_v6_booterrors.py (light: script-eval + early load, then close)",
+   "result": "0 console errors, 0 page errors",
+   "note": "full render gate blocked by sandbox chromium 1.5 GB cgroup OOM (environmental, v3/v4/v5 baselines die identically; v5 full gate passed earlier same day on identical asset chain)"
+  },
+  "clip_usage": {
+   "total_in_model": 403,
+   "wired_unique": 257,
+   "pct": 63.8,
+   "was_v5": 184,
+   "swing": "55/58 wired (remaining 3 are _old legacy variants)",
+   "unmapped_by_system": {
+    "boss Electro": 43,
+    "air combat": 37,
+    "Rhino chase": 21,
+    "quests/cinematics": 19,
+    "combat extras left": 10,
+    "boss Kraven/Rhino/Venom": 5,
+    "crouch/stealth": 5,
+    "misc": 3
+   }
+  }
+ },
+ "v6_change_summary": {
+  "swing_fact_fix": [
+   "web NEVER attaches to buildings (user-confirmed TASM2 android behaviour)",
+   "virtual anchor: eye + 13.5 m ahead of travel, +34.5 m up; casting always succeeds, swFail removed",
+   "one web = one arc: past the bottom the web releases itself; holding chains the next cast; early release keeps the manual pop",
+   "rope fixed per arc (no reel - TASM2 has none); S still pays out to descend"
+  ],
+  "landings": [
+   "two TASM2 types only: normal (parkour_land_small) and crouch roll (swing_dive_to_ground_roll)",
+   "chosen at touchdown by horizontal speed (>11) / impact (vy<-26) / dive flag",
+   "0.62 s landing lock kills the instant-idle snap; roll keeps momentum"
+  ],
+  "new_wirings": [
+   "pre-counter windups (preCtB/BL/BR) + counter range variants",
+   "web-seal finisher chain seal1->2->3->hold after every finisher",
+   "ultimate alternates g7-hit visuals and the energy z-chain (z1/z1t2/z2/z3)",
+   "enemy-type specials (spFist/spShield) on combo hit 4, switch-to-attack entries, combat idle entry/fidgets/run",
+   "air dodge (KeyC in air: mc_bosselectro_air_dodge_L/R), sprint qt-rolls, avoid alternator",
+   "web pull on KeyV (extra_web_pull set, lunge to aim point, fail state)",
+   "swing variants: backward cast, parachute start (fast fall), start->headdown blend, headup->swing-out, straight-up hangs",
+   "rising jump loops, roof-edge jumps (parkour_jump_roof/_star), car-vault variants, run-climb vault alt",
+   "zip gyros + run/crouch zip landings, wall idle entry, far-attack entry"
+  ]
+ }
 }
