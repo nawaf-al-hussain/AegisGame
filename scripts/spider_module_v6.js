@@ -157,7 +157,7 @@ function animMachine(U){
    sw.kind==="left"?"swStartL":sw.kind==="right"?"swStartR":sw.kind==="both"?"swBoth":
    sw.kind==="back"?"swBackSp":sw.kind==="para"?"swStartPara":
    sw.kind==="rh1"?"swRh1":sw.kind==="rh2"?"swRh2":sw.kind==="rh3"?"swRh3":sw.kind==="rh4"?"swRh4":"swStart";
-  if(U.swDown)return U.speed<7&&(U.swDownT||0)<(SPDUR.swIdleDown||.8333)?"swIdleDown":"swMoveDown";
+  if(U.swDown)return U.speed<7&&((globalThis.__SPDUR||{}).swIdleDown||.8333)>(U.swDownT||0)?"swIdleDown":"swMoveDown";
   if(U.swVert)return U.swVertAlt?"swVert2":"swVert1";
   if(U.swRecT>0)return U.speed<7?"swMoveDown2Idle":"swHeadFix";
   if(U.vy<-9&&(U.vyPrev||0)>2.5)return"swMoveUpToDown";
@@ -172,12 +172,12 @@ function animMachine(U){
   if(wl.climbT>0)return wl.climbN===4?"climb3b":"climb"+(wl.climbN||1);
   return wl.mvT>0?"wallWalk":"wallIdle"}
  // timed combat states
- if(U.finT>0){let s=U.finT,f=.95,D=SPDUR||{};return s>((D.fin1t2||3.4)+(D.fin2||2.17)+(D.fin3||1.87))/f?"fin1":s>((D.fin2||2.17)+(D.fin3||1.87))/f?"fin1t2":s>(D.fin3||1.87)/f?"fin2":"fin3"}
- if(U.ultT>0){let s=U.ultT,D=SPDUR||{},dz=k=>(D[k]||1.13)/1.12,du=(D.ult||4.83)/1.24,dz4=(D.z3||1.37)/1.12,dz3=(D.z2||1.13)/1.12,dz2=(D.z1t2||1.13)/1.12,dz1=(D.z1||1.13)/1.12;
+ if(U.finT>0){let s=U.finT,f=.95,D=globalThis.__SPDUR||{};return s>((D.fin1t2||3.4)+(D.fin2||2.17)+(D.fin3||1.87))/f?"fin1":s>((D.fin2||2.17)+(D.fin3||1.87))/f?"fin1t2":s>(D.fin3||1.87)/f?"fin2":"fin3"}
+ if(U.ultT>0){let s=U.ultT,D=globalThis.__SPDUR||{},dz=k=>(D[k]||1.13)/1.12,du=(D.ult||4.83)/1.24,dz4=(D.z3||1.37)/1.12,dz3=(D.z2||1.13)/1.12,dz2=(D.z1t2||1.13)/1.12,dz1=(D.z1||1.13)/1.12;
   return s>dz1+dz2+dz3+dz4+du?"ultPre":s>dz1+dz2+dz3+dz4?"ult":s>dz2+dz3+dz4?"z1":s>dz3+dz4?"z1t2":s>dz4?"z2":"z3"}
- if(U.skillT>0){let s=U.skillT,D=SPDUR||{};return U.skillKind==="Heavy"?s>((D.heavy1t2||1.87)+(D.heavy||2.23))?"heavyA3t1":s>(D.heavy||2.23)?"heavy1t2":"heavy":U.skillKind==="Range"?s>(D.skillR2||1.33)?"skillR":U.skillAlt?"range3":"skillR2":U.skillKind==="Float"?s>((D.launcher||1.5)+(D.skillF||2.17))?"launcherS":s>(D.skillF||2.17)?"launcher":"skillF":U.skillKind==="Rush"?s>((D.skill2||2)+(D.skill2b||.37))?"skill1":s>(D.skill2b||.37)?"skill2":U.skillAlt?"skill2c":"skill2b":U.skillKind==="Twist"?"webTwist":U.skillKind==="Clap"?s>(D.clap2||1.37)?"clap1":"clap2":"skillH"}
+ if(U.skillT>0){let s=U.skillT,D=globalThis.__SPDUR||{};return U.skillKind==="Heavy"?s>((D.heavy1t2||1.87)+(D.heavy||2.23))?"heavyA3t1":s>(D.heavy||2.23)?"heavy1t2":"heavy":U.skillKind==="Range"?s>(D.skillR2||1.33)?"skillR":U.skillAlt?"range3":"skillR2":U.skillKind==="Float"?s>((D.launcher||1.5)+(D.skillF||2.17))?"launcherS":s>(D.skillF||2.17)?"launcher":"skillF":U.skillKind==="Rush"?s>((D.skill2||2)+(D.skill2b||.37))?"skill1":s>(D.skill2b||.37)?"skill2":U.skillAlt?"skill2c":"skill2b":U.skillKind==="Twist"?"webTwist":U.skillKind==="Clap"?s>(D.clap2||1.37)?"clap1":"clap2":"skillH"}
  if(U.ctrT>0)return U.ctrT>(U.ctrPreD||1.06)?"preCt"+(U.ctrPre||"B"):"ctr"+(U.ctrDir||"F");
- if(U.sealT>0){let s=U.sealT,D=SPDUR||{};return s>((D.seal2||.93)+(D.seal3||.83)+(D.sealHold||1.37))?"seal1":s>((D.seal3||.83)+(D.sealHold||1.37))?"seal2":s>(D.sealHold||1.37)?"seal3":"sealHold"}
+ if(U.sealT>0){let s=U.sealT,D=globalThis.__SPDUR||{};return s>((D.seal2||.93)+(D.seal3||.83)+(D.sealHold||1.37))?"seal1":s>((D.seal3||.83)+(D.sealHold||1.37))?"seal2":s>(D.sealHold||1.37)?"seal3":"sealHold"}
  if(U.pullT>0)return U.pullT>.3?"wPull":"wPullLoop";
  if(U.pullFailT>0)return"wPullFail";
  if(U.dodge&&U.dodge.t>0){let d=U.dodge.dir||"B";return d==="QL"?"qtRollL":d==="QR"?"qtRollR":d==="A"?"avoid":"dodge"+d}
@@ -190,14 +190,14 @@ function animMachine(U){
     n===4?(U.chainB===2?"b23":U.chainB===3?"b24":"b2t3"):
     (U.chainB===2?"b42":U.chainB===3?"b43":"b33")}
   return"c"+n}
- if(U.shootT>0)return U.shootT<(SPDUR.shootEnd||.13)?"shootEnd":"shoot";
+ if(U.shootT>0)return U.shootT<((globalThis.__SPDUR||{}).shootEnd||.13)?"shootEnd":"shoot";
  if(!U.grounded){
   if(U.dive||(-U.vy)>17)return"dive";
   if(U.highJump&&(U.vy||0)>1)return U.airT<.16?"jumpHighStart":"jumpHigh";
   if(U.airT>.45&&(U.vy||0)>3)return U.speed>9?"jumpRise":"jumpIdleRise";
   if((-U.vy)>7.5)return"fall";
   return U.airT<.45?(U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle"):"fall"}
- if(U.landT>0){if(U.landRoll)return"roll";if(U.highJump)return"jumpHiEnd";if(U.landDive)return"diveStraight";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
+ if(U.landT>0){if(U.landRoll)return"roll";if(U.landDive)return"diveStraight";if(U.highJump)return"jumpHiEnd";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
  if(U.jumpT<.34)return U.highJump?(U.jumpT<.16?"jumpHighStart":"jumpHigh"):U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle";
  if(U.moveT<.14)return U.speed<3.6?"walk":"run";
  if(U.stoppedT<.3&&U.speedPrev>9)return"runStop";
@@ -224,7 +224,7 @@ function tsFor(h,U){let R=1;
  else if(h==="seal1"||h==="seal2"||h==="seal3")R=1;
  return R}
 let y2=!1;
-function l(h,R=0){R=Math.min(Math.max(R,0),.05);if(!y2){y2=!0,console.log("[spiderman] v6 first update, dt="+R)}
+function l(h,R=0){R=Math.min(Math.max(R,0),.2);if(!y2){y2=!0,console.log("[spiderman] v6 first update, dt="+R)}
  if(!B.ready||!B.want)return;
  let N=h!=null&&h.assembly!=null&&h.assembly>=0;
  if(N!==B.cutscene&&(B.cutscene=N,P()),!B.cutscene&&(z=z+1&15)===0&&q(),B.cutscene||h&&h.statue){B.mixer&&B.mixer.update(R);return}
