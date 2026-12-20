@@ -157,16 +157,19 @@ function animMachine(U){
    sw.kind==="left"?"swStartL":sw.kind==="right"?"swStartR":sw.kind==="both"?"swBoth":
    sw.kind==="back"?"swBackSp":sw.kind==="para"?"swStartPara":
    sw.kind==="rh1"?"swRh1":sw.kind==="rh2"?"swRh2":sw.kind==="rh3"?"swRh3":sw.kind==="rh4"?"swRh4":"swStart";
-  if(U.swDown)return"swMoveDown";
+  if(U.swDown)return U.speed<7?"swIdleDown":"swMoveDown";
   if(U.swVert)return U.swVertAlt?"swVert2":"swVert1";
+  if(U.swRecT>0)return U.speed<7?"swMoveDown2Idle":"swHeadFix";
+  if(U.vy<-9&&(U.vyPrev||0)>2.5)return"swMoveUpToDown";
   if(U.speed<7)return"swIdle";
   let J=U.vy||0;
-  return J>2.6?"swUp":J<-9?"swDown":U.speed>27?"swHead":"swLoop"}
+  return J>2.6?(U.swVertAlt?"swUp2":"swUp"):J<-9?"swDown":U.speed>27?"swHead":"swLoop"}
  if(U.mode==="zip")return zp.endT>0?(zp.endK==="run"?"zip2Run":zp.endK==="crouch"?"zip2Cr":"zipLand"):zp.t<.3?(zp.kind==="twohands"?"zipCast2":zp.kind==="left"?"zipCastL":zp.kind==="right"?"zipCastR":zp.kind==="long"?"zipCastL2":"zipCast"):"zipFly";
  // wall states (crawl/run loops, catapult charge loop)
  if(wl&&wl.on){
   if(wl.charge>.04)return"catReady";
   if(wl.mode==="run")return"wallRun";
+  if(wl.climbT>0)return"climb"+(wl.climbN||1);
   return wl.mvT>0?"wallWalk":"wallIdle"}
  // timed combat states
  if(U.finT>0){
@@ -175,6 +178,7 @@ function animMachine(U){
   if(U.finT>.8)return"fin2";
   return"fin3"}
  if(U.ultT>0)return U.ultAlt?(U.ultT>3.35?"ultPre":U.ultT>2.55?"ult":U.ultT>1.9?"z1":U.ultT>1.3?"z1t2":U.ultT>.7?"z2":"z3"):U.ultT>3.35?"ultPre":"ult";
+ if(U.skillT>0){let s=U.skillT;return U.skillKind==="Heavy"?(s>1.05?"heavyA3t1":s>.62?"heavy1t2":"heavy"):U.skillKind==="Range"?(s>.8?"skillR":U.skillAlt?"range3":"skillR2"):U.skillKind==="Float"?(s>1.0?"launcherS":s>.4?"launcher":"skillF"):U.skillKind==="Rush"?(s>1.05?"skill1":s>.45?"skill2":U.skillAlt?"skill2c":"skill2b"):U.skillKind==="Twist"?"webTwist":U.skillKind==="Clap"?(s>.95?"clap1":"clap2"):"skillH"}
  if(U.ctrT>0)return U.ctrT>1.06?"preCt"+(U.ctrPre||"B"):"ctr"+(U.ctrDir||"F");
  if(U.sealT>0)return U.sealT>1.7?"seal1":U.sealT>1.1?"seal2":U.sealT>.4?"seal3":"sealHold";
  if(U.pullT>0)return U.pullT>.3?"wPull":"wPullLoop";
@@ -189,17 +193,18 @@ function animMachine(U){
     n===4?(U.chainB===2?"b23":U.chainB===3?"b24":"b2t3"):
     (U.chainB===2?"b42":U.chainB===3?"b43":"b33")}
   return"c"+n}
- if(U.shootT>0)return"shoot";
+ if(U.shootT>0)return U.shootT<.13?"shootEnd":"shoot";
  if(!U.grounded){
   if(U.dive||(-U.vy)>17)return"dive";
+  if(U.highJump&&(U.vy||0)>1)return U.airT<.16?"jumpHighStart":"jumpHigh";
   if(U.airT>.45&&(U.vy||0)>3)return U.speed>9?"jumpRise":"jumpIdleRise";
   if((-U.vy)>7.5)return"fall";
   return U.airT<.45?(U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle"):"fall"}
- if(U.landT>0)return U.landRoll?"roll":"landS";
- if(U.jumpT<.34)return U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle";
+ if(U.landT>0){if(U.landRoll)return"roll";if(U.highJump)return"jumpHiEnd";if(U.landDive)return"diveStraight";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
+ if(U.jumpT<.34)return U.highJump?(U.jumpT<.16?"jumpHighStart":"jumpHigh"):U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle";
  if(U.moveT<.14)return U.speed<3.6?"walk":"run";
  if(U.stoppedT<.3&&U.speedPrev>9)return"runStop";
- if(U.comboT<1.4&&U.attackT<=0)return U.moveT<.12&&U.speed>6.5?"gRun":"gFIdle";
+ if(U.comboT<1.4&&U.attackT<=0)return U.moveT<.12&&U.speed>6.5?"gRun":U.comboT>1.05&&U.speed<3.5?"gRun2I":"gFIdle";
  return"idle"}
 function tsFor(h,U){let R=1;
  if(h==="run")R=XA.clamp(.62+(U.speed||0)/24,.72,1.75);
@@ -266,7 +271,15 @@ var FADE={idle:.18,walk:.15,run:.13,runStop:.09,gFIdle:.16,
  swBackSp:.09,swHead2Out:.08,swStart2Head:.1,swStartPara:.1,swVert1:.16,swVert2:.16,
  jumpRise:.14,jumpIdleRise:.14,jumpHiEnd:.12,pkCar1:.08,pkCar2:.08,pkCar3:.08,pkRoof:.09,pkRoofStar:.09,runClimb:.08,
  zipGyroL:.12,zipGyroR:.12,zipRotL:.12,zipRotR:.12,zip2Cr:.1,zip2Run:.1,
- wRoofDnRun:.12,idle2Wall:.14,wPull:.08,wPullLoop:.1,wPullOK:.08,wPullFail:.1};
+ wRoofDnRun:.12,idle2Wall:.14,wPull:.08,wPullLoop:.1,wPullOK:.08,wPullFail:.1,
+ skill1:.07,skill2:.06,skill2b:.06,skill2c:.06,skill2d:.06,skillR:.07,skillR2:.07,skillF:.08,skillH:.08,
+ heavy:.08,heavyA3t1:.08,heavy1t2:.08,blow:.08,range3:.08,webTwist:.08,launcher:.08,launcherS:.09,
+ punchA1:.07,punchA1t2:.08,kickA2t3:.08,kickA3t4:.08,holdB:.12,
+ shootEnd:.09,jumpHighStart:.08,jumpEnd:.1,jumpIdleEnd:.1,
+ climb1:.1,climb2:.1,climb3:.1,climb3b:.1,wWalk2Run:.12,wRun2Walk:.12,
+ swUp2:.14,swHeadFix:.14,swIdleJump:.12,swIdleDown:.14,swMoveUpToDown:.12,swMoveDown2Idle:.16,
+ hopL:.08,zipStep:.1,zipHand:.1,ovAirDive:.08,ovOutP1:.09,ovOutP2:.09,ovOutP3:.09,ovOutP4:.09,ovOutDive:.09,ovOutBack:.09,
+ sign:.14};
 function L(h){if(B.want=!!h,!B.ready&&!B.failed&&!B.loading){B.loading=!0,D();return}P()}
 return typeof globalThis<"u"&&(globalThis.__spidey={dump(){let h=globalThis.__SPD?globalThis.__SPD():null;
   return{ready:B.ready,failed:B.failed,cutscene:B.cutscene,want:B.want,clip:I(),clipTime:B.current?.time??0,base:B.base,ov:B.ov,ovT:+B.ovT.toFixed(2),rotY:+(A.rotation.y.toFixed(3)),

@@ -1,0 +1,45 @@
+{
+  "pass": "v6.1 gap audit - clips wired vs deliberately left idle, and system bugs found/fixed",
+  "date": "2026-12-20",
+  "wired_in_v61": {
+    "skills_ground_gate": {
+      "KeyX": "Heavy: heavy_attack_a3toh1 -> h1toh2 -> special heavy d7, 1 pulse 88dmg",
+      "KeyU": "Range: e5 -> e6 (alt cast e7), pulse at 11m, 46dmg",
+      "KeyJ": "Float: launchers_start -> launchers -> f6, upward pulse 38dmg",
+      "KeyK": "Rush: d4 -> d5 -> d5_2/d5_3 alt, 2 pulses 34dmg + forward dash",
+      "KeyL": "Twist: web_twist a3tot1, web-tag pulse 52dmg",
+      "KeyT": "Clap: crouch webclap a4toa5 -> a5toa6, pulse 58dmg"
+    },
+    "combo_extras": ["punchA1 (entry alt)", "entKick (run-in entry alt)", "spFist2 (hit-4 3rd variant)", "kickA2t3 (hit-5)", "blow (hit-6)", "kickA3t4 (hit-7)"],
+    "landing_severity_tiers": ["roll (crouch roll: hSpd>11 | vy<-26)", "jumpHiEnd (high-jump landing)", "diveStraight (slow dive, hSpd<7)", "landB (hard vy<-17)", "jumpIdleEnd/jumpEnd (soft jump landings)", "landS (soft run landings)"],
+    "standing_high_jump": "jump_from_idle_high family: standing jump impulse 15.1 m/s, jumpHighStart->jumpHigh->jumpHiEnd",
+    "swing_transitions": ["swIdleDown (slow S)", "swMoveDown2Idle/swHeadFix (S release recovery)", "swMoveUpToDown (rise->fall)", "swUp2 (per-cast rise alt)", "swIdleJump (slow Space quit)", "ovAirDive (Space+S dive out)"],
+    "wall_system": ["climb1/2/3/3b cycle on upward crawl", "wWalk2Run: vertical wall + W switches to wall run (new mechanic)", "wRun2Walk: S in wall run slows to crawl, stays attached (was: drop off)"],
+    "quit_variants": ["ovOutP1-4 (rising release -> parachute band)", "ovOutDive (fast-fall E quit)", "ovOutBack (S release)", "swIdleJump"],
+    "misc": ["shootEnd tail (far_attack_to_idle)", "gRun2I combat-idle exit", "wPullOK success tail", "zip rotate tricks (zipRotL/R)", "3-cycle idle fidgets incl. sign", "hopL vault variant"]
+  },
+  "system_bugs_found_and_fixed": [
+    "BUG: terrain-clamp landings never set landVy -> landing severity read stale data on the most common surface (fixed: capture min(prevVy, k.y) at clamp)",
+    "BUG: terrain-clamp landings never set diveLand -> slow dive onto terrain played landB instead of diveStraight (fixed: capture on airborne->ground transition)",
+    "BUG: keys X/U/J/K/L/T were swallowed with no handler (fixed: wired to the six TASM2 skill attacks)",
+    "GAP: wall run S-press dropped the player off the wall entirely (fixed: slows to crawl, TASM2-accurate)",
+    "GAP: high-jump takeoff anim window was consumed on the takeoff frame itself (fixed: air branch owns the rise)"
+  ],
+  "deliberately_left_idle": {
+    "boss_sets": "Electro/Kraven/Rhino/Venom clip sets (43+) - need boss AI encounter states",
+    "float_fight": "37 clips - need floating air-combat enemies",
+    "rhino_chase": "21 clips - need the scripted chase minigame",
+    "missions_cinematics": "quest/mc clips - need mission scripting",
+    "holdB": "grab-hold variant - needs an enemy grab system",
+    "sealW1/W2": "wall web-seal - needs wall combat targets",
+    "swWallRunL/R": "swing-into-wall-run - needs swing->wall handoff tuning",
+    "wHop*": "wall-run obstacle hop - needs obstacle geometry probes on walls (riskier physics, deferred)",
+    "wRunRoofAir/Down/Land, wRoofDnRun": "roof-transition variants - need roof-edge detection",
+    "zipStep/zipHand": "ledge grapple step-over - needs ledge geometry",
+    "die/struggle/hurt set": "host has no damage channel into suit-#28 mode (the host handles health its own way)"
+  },
+  "tasm2_fact_fix_verification": {
+    "anchor": "VIRTUAL sky anchor 13.5m ahead of travel, 34.5m above eye - NO raycast, NO building attachment (v6, kept verbatim in v6.1)",
+    "tests": ["cast attaches (virtual sky anchor, no raycast)", "anchor is a virtual sky point 34.5 m above the eye", "anchor sits 13.5 m ahead of travel", "no swFail overlay in v6"]
+  }
+}

@@ -86,7 +86,7 @@ for (const [nm, val] of Object.entries(bridgeObjs)) globalThis[nm] = val;
 const exposed = ["SP", "__spActive", "__spCy", "__spCp", "__spLookMark", "__spCamYaw", "__spCamPitch", "__spCamSide",
   "__spOv", "__spDetach", "__spZipCancel", "__spZipCast", "__spWebShot", "__spComboHit", "__spFinisher", "__spFinPulse",
   "__spUltimate", "__spUltPulse", "__spDodge", "__spCounter", "__spWallOff", "__spWallBasis", "__spWallJump",
-  "__spCatapult", "__spVault", "__spKey", "__spKeyUp", "__spMouse", "__spStance", "__spState", "__spCamFov", "__spCamBoom", "__spStep"];
+  "__spCatapult", "__spVault", "__spKey", "__spKeyUp", "__spMouse", "__spStance", "__spState", "__spCamFov", "__spCamBoom", "__spStep", "__spOutOv", "__spSkill"];
 const wrapped = ctlSrc + "\nmodule.exports = {" + exposed.join(",") + "};";
 const m = new module.constructor("controller");
 m._compile(wrapped, "controller.js");
@@ -129,10 +129,12 @@ function resetState() {
   C.SP.dodgeT = 0; C.SP.ctrT = 0; C.SP.ctrCool = 0; C.SP.vaultCool = 0; C.SP.spDn = 0;
   C.SP.ov = null; C.SP.ovT = 0; C.SP.ovCool = 0; C.SP.shotEvt = []; C.SP.chainB = 0; C.SP.webCastT = 0;
   C.SP.sw.first = true; C.SP.sw.groundAlt = false; C.SP.sw.hasBot = false;
-  Object.assign(C.SP, { sealT: 0, finUsed: 0, pullT: 0, pullFailT: 0, landT: 0, landRoll: false,
+  Object.assign(C.SP, { sealT: 0, finUsed: 0, pullT: 0, pullFailT: 0, landT: 0, landRoll: false, landDive: false,
+    skillT: 0, skillKind: "", skillHits: [], skillCool: 0, skillAlt: false, highJump: false, swRecT: 0, fxN: 0,
     dodgeAlt: false, ultAlt: false, gfiSet: false, catAirQ: 0, idleFxT: 3, swVert: false, swVertAlt: false });
+  C.SP.speedPrev = 0; C.SP.prevVy = 0; C.SP.landVy = 0; C.SP.dive = false; C.SP.swDown = false; C.SP.diveLand = false;
   delete C.SP.zip.endK;
-  Object.assign(C.SP.wall, { on: false, mode: "crawl", runDir: 1, t: 0, cool: 0, charge: 0, mvT: 0, mantleT: 0 });
+  Object.assign(C.SP.wall, { on: false, mode: "crawl", runDir: 1, t: 0, cool: 0, charge: 0, mvT: 0, mantleT: 0, climbT: 0, climbN: 0 });
   C.SP.wall.n.set(0, 0, 0);
   KEYS.clear(); G.b = true; G.V = 0; G.BA = 0.02; G.T.set(0, 0, 0); G.k.set(0, 0, 0);
   G.sA = 0; G.areas.length = 0; G.hits.length = 0; G.sounds.length = 0; G.fx.length = 0; G.toasts.length = 0;
@@ -451,6 +453,181 @@ console.log("== v6 state exports ==");
   const st = C.__spState();
   check("state exports hSpd", Math.abs(st.hSpd - 5) < 1e-6, st.hSpd);
   check("state exports landT/landRoll/pullT", st.landT === 0 && st.landRoll === false && st.pullT === 0, [st.landT, st.landRoll, st.pullT]);
+}
+
+console.log("== v6.1: skill attacks (X/U/J/K/L/T) ==");
+{
+  const F = (o) => Object.assign({ mode: "ground", grounded: true, attackT: 0, combo: 0, comboT: 9, chainB: 0, finT: 0, ultT: 0, ctrT: 0, dodge: { t: 0 }, shootT: 0, skillT: 0, skillKind: "", skillAlt: false, sw: {}, zip: {}, wall: null, speed: 0, vy: 0, airT: 9, groundedT: 9, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speedPrev: 0 }, o);
+  check("Heavy stage 1 (a3toh1)", AM.animMachine(F({ skillT: 1.5, skillKind: "Heavy" })) === "heavyA3t1", AM.animMachine(F({ skillT: 1.5, skillKind: "Heavy" })));
+  check("Heavy stage 2 (h1toh2)", AM.animMachine(F({ skillT: .8, skillKind: "Heavy" })) === "heavy1t2");
+  check("Heavy stage 3 (d7)", AM.animMachine(F({ skillT: .4, skillKind: "Heavy" })) === "heavy");
+  check("Range stage 1 (e5)", AM.animMachine(F({ skillT: 1.2, skillKind: "Range" })) === "skillR");
+  check("Range stage 2 (e6)", AM.animMachine(F({ skillT: .7, skillKind: "Range" })) === "skillR2");
+  check("Range alt (e7)", AM.animMachine(F({ skillT: .7, skillKind: "Range", skillAlt: true })) === "range3");
+  check("Float stages launcherS->launcher->f6", AM.animMachine(F({ skillT: 1.2, skillKind: "Float" })) === "launcherS" && AM.animMachine(F({ skillT: .7, skillKind: "Float" })) === "launcher" && AM.animMachine(F({ skillT: .3, skillKind: "Float" })) === "skillF");
+  check("Rush stages d4->d5->d5_2/3", AM.animMachine(F({ skillT: 1.5, skillKind: "Rush" })) === "skill1" && AM.animMachine(F({ skillT: .8, skillKind: "Rush" })) === "skill2" && AM.animMachine(F({ skillT: .3, skillKind: "Rush" })) === "skill2b" && AM.animMachine(F({ skillT: .3, skillKind: "Rush", skillAlt: true })) === "skill2c");
+  check("Twist anim", AM.animMachine(F({ skillT: 1.0, skillKind: "Twist" })) === "webTwist");
+  check("Clap stages a4toa5->a5toa6", AM.animMachine(F({ skillT: 1.5, skillKind: "Clap" })) === "clap1" && AM.animMachine(F({ skillT: .8, skillKind: "Clap" })) === "clap2");
+
+  resetState(); G.b = true;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyX");
+  check("KeyX fires Heavy skill", C.SP.skillT > 1.5 && C.SP.skillKind === "Heavy", [C.SP.skillT, C.SP.skillKind]);
+  check("skill arms attackT", Math.abs(C.SP.attackT - C.SP.skillT) < 1e-9, C.SP.attackT);
+  check("stance shows the skill", C.__spStance().indexOf("Skill") === 0, C.__spStance());
+  const comboBefore = C.SP.combo;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
+  check("skill blocks combos", C.SP.combo === comboBefore && C.SP.combo === 0, C.SP.combo);
+  for (let i = 0; i < 200 && C.SP.skillT > -0.01; i++) step();
+  check("Heavy fires exactly one damage pulse", G.areas.length === 1, G.areas.length);
+  check("Heavy pulse is a big hit (>=80)", G.areas.length === 1 && G.areas[0][2] >= 80, G.areas[0] && G.areas[0][2]);
+
+  resetState(); G.b = true;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyK");
+  const cool0 = C.SP.skillCool;
+  C.SP.skillT = 0;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyK");
+  check("skill cooldown blocks re-fire", C.SP.skillT === 0 && cool0 > 4, [C.SP.skillT, cool0]);
+
+  resetState(); G.b = true;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyK");
+  for (let i = 0; i < 220 && C.SP.skillT > -0.01; i++) step();
+  check("Rush fires two damage pulses + dash", G.areas.length === 2, G.areas.length);
+
+  resetState(); G.b = false;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyX");
+  check("skills are grounded-only", C.SP.skillT === 0 && C.SP.skillKind === "", C.SP.skillKind);
+}
+
+console.log("== v6.1: landing severity tiers ==");
+{
+  const A = (o) => Object.assign({ mode: "ground", grounded: true, groundedT: .1, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speed: 0, speedPrev: 0, airT: 0, vy: 0, attackT: 0, comboT: 9, combo: 0, chainB: 0, diveLand: false, landT: 0, landRoll: false, landDive: false, highJump: false, sw: {}, zip: {}, wall: null }, o);
+  check("soft slow landing -> jumpIdleEnd", AM.animMachine(A({ landT: .4, landVy: -8.6, speedPrev: 2 })) === "jumpIdleEnd", AM.animMachine(A({ landT: .4, landVy: -8.6, speedPrev: 2 })));
+  check("soft run landing -> jumpEnd", AM.animMachine(A({ landT: .4, landVy: -8.6, speedPrev: 6 })) === "jumpEnd");
+  check("soft fast landing -> landS", AM.animMachine(A({ landT: .4, landVy: -8.6, speedPrev: 12 })) === "landS");
+  check("hard landing -> landB", AM.animMachine(A({ landT: .4, landVy: -19, speedPrev: 12 })) === "landB");
+  check("slow dive landing -> diveStraight", AM.animMachine(A({ landT: .4, landDive: true, landVy: -14, speedPrev: 4 })) === "diveStraight");
+  check("roll still wins the tier list", AM.animMachine(A({ landT: .4, landRoll: true, landVy: -30 })) === "roll");
+  check("high-jump landing -> jumpHiEnd", AM.animMachine(A({ landT: .4, highJump: true, landVy: -14, speedPrev: 1 })) === "jumpHiEnd");
+  check("landVy 0 (legacy default) -> landS", AM.animMachine(A({ landT: .4 })) === "landS");
+
+  resetState();
+  C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+  step();
+  check("standing jump is the high jump (15.1 m/s impulse)", Math.abs(G.k.y - (15.1 - 26 / 60)) < .01 && C.SP.highJump === true, [G.k.y, C.SP.highJump]);
+  check("high-jump takeoff anim = jumpHighStart", AM.animMachine(C.__spState()) === "jumpHighStart", AM.animMachine(C.__spState()));
+  resetState(); G.k.set(14, 0, 0);
+  C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+  step();
+  check("running jump stays 13.4, no highJump", Math.abs(G.k.y - (13.4 - 26 / 60)) < .01 && C.SP.highJump === false, [G.k.y, C.SP.highJump]);
+  check("running-jump takeoff anim = jumpDeep", AM.animMachine(C.__spState()) === "jumpDeep", AM.animMachine(C.__spState()));
+
+  resetState(); G.b = false; KEYS.add("KeyE"); G.T.set(0, 5, 0); G.k.set(2, -2, 0); C.SP.prevB = false;
+  for (let i = 0; i < 120 && !G.b; i++) step();
+  KEYS.delete("KeyE");
+  check("slow dive touchdown -> landDive, no roll", G.b === true && C.SP.landDive === true && C.SP.landRoll === false, [C.SP.landDive, C.SP.landRoll]);
+  check("slow dive landing anim = diveStraight", AM.animMachine(C.__spState()) === "diveStraight", AM.animMachine(C.__spState()));
+}
+
+console.log("== v6.1: swing idle transitions ==");
+{
+  const U = (o) => Object.assign({ mode: "swing", speed: 12, vy: 0, swDown: false, swRecT: 0, swVert: false, swVertAlt: false, vyPrev: 0, sw: { t: 1, quitT: 0, attached: true, kind: "basic" }, grounded: false }, o);
+  check("S while hanging slow -> swIdleDown", AM.animMachine(U({ speed: 4, swDown: true })) === "swIdleDown");
+  check("S while moving -> swMoveDown (unchanged)", AM.animMachine(U({ speed: 14, swDown: true })) === "swMoveDown");
+  check("recover slow -> swMoveDown2Idle", AM.animMachine(U({ speed: 4, swRecT: .3 })) === "swMoveDown2Idle");
+  check("recover fast -> swHeadFix", AM.animMachine(U({ speed: 14, swRecT: .3 })) === "swHeadFix");
+  check("rise->fall transition -> swMoveUpToDown", AM.animMachine(U({ vy: -11, vyPrev: 4 })) === "swMoveUpToDown");
+  check("rising alt -> swUp2", AM.animMachine(U({ vy: 4, swVertAlt: true })) === "swUp2");
+  check("rising default -> swUp", AM.animMachine(U({ vy: 4 })) === "swUp");
+
+  check("attach for S-release edge test", attachSwing(15), true);
+  KEYS.add("KeyS");
+  for (let i = 0; i < 10; i++) step();
+  check("S sets swDown", C.SP.swDown === true, C.SP.swDown);
+  KEYS.delete("KeyS"); step();
+  check("releasing S arms swRecT", C.SP.swRecT > .4, +C.SP.swRecT.toFixed(2));
+
+  resetState(); G.b = false; G.k.set(5, 0, 0);
+  C.SP.sw.attached = true; C.SP.sw.anchor.set(0, 18, 0); C.SP.sw.rope = 14;
+  C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+  check("slow hang Space-quit -> swIdleJump", C.SP.ov === "swIdleJump", C.SP.ov);
+  resetState(); G.b = false; G.k.set(5, 0, 0); KEYS.add("KeyS");
+  C.SP.sw.attached = true; C.SP.sw.anchor.set(0, 18, 0); C.SP.sw.rope = 14;
+  C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+  check("Space+S dives out (ovAirDive)", C.SP.ov === "ovAirDive" && G.k.y <= -6, [C.SP.ov, G.k.y]);
+}
+
+console.log("== v6.1: wall climb cycle + walk/run transitions ==");
+{
+  // climb cycle on a slanted wall (too slanted for the run switch)
+  resetState(); G.b = false;
+  C.SP.wall.on = true; C.SP.wall.mode = "crawl"; C.SP.wall.n.set(0, .3, .95).normalize(); C.SP.wall.cool = 0;
+  KEYS.add("KeyW");
+  let lastClimb = null;
+  for (let i = 0; i < 120; i++) { ray({ at: 1, normal: new V3(0, .3, .95).normalize() }); step(); }
+  check("wall stays crawl on a slanted wall", C.SP.wall.on && C.SP.wall.mode === "crawl", [C.SP.wall.on, C.SP.wall.mode]);
+  check("upward crawl cycles climbN >= 2", C.SP.wall.climbN >= 2, C.SP.wall.climbN);
+  lastClimb = AM.animMachine(C.__spState());
+  check("climb state maps to a climb clip", ["climb1", "climb2", "climb3", "climb3b"].indexOf(lastClimb) >= 0, lastClimb);
+
+  // walk -> run on a vertical wall (rays: stick probe, mantle probe, run probe)
+  resetState(); G.b = false; G.T.set(0, 5, 0);
+  C.SP.wall.on = true; C.SP.wall.mode = "crawl"; C.SP.wall.n.set(0, 0, 1); C.SP.wall.cool = 0; C.SP.wall.t = 1;
+  KEYS.add("KeyW");
+  ray({ at: 1, normal: new V3(0, 0, 1) }, { at: .8, normal: new V3(0, 0, 1) }, { at: .8, normal: new V3(0, 0, 1) });
+  step();
+  check("vertical wall + W switches to wall run", C.SP.wall.mode === "run" && C.SP.wall.t === 0, [C.SP.wall.mode, C.SP.wall.t]);
+  check("walk->run plays wWalk2Run", C.SP.ov === "wWalk2Run", C.SP.ov);
+
+  // run -> walk keeps the player attached (rays: stick probe, run probe)
+  resetState(); G.b = false; G.T.set(0, 5, 0);
+  C.SP.wall.on = true; C.SP.wall.mode = "run"; C.SP.wall.n.set(0, 0, 1); C.SP.wall.cool = 0; C.SP.wall.t = 0;
+  KEYS.add("KeyS");
+  ray({ at: 1, normal: new V3(0, 0, 1) }, { at: .8, normal: new V3(0, 0, 1) });
+  step();
+  check("S in wall run slows to crawl, stays attached", C.SP.wall.mode === "crawl" && C.SP.wall.on === true, [C.SP.wall.mode, C.SP.wall.on]);
+  check("run->walk plays wRun2Walk", C.SP.ov === "wRun2Walk", C.SP.ov);
+}
+
+console.log("== v6.1: exit variants + misc ==");
+{
+  resetState(); G.b = false; G.k.set(30, 0, 0);
+  check("quit band fast -> ovOut3", C.__spOutOv() === "ovOut3", C.__spOutOv());
+  G.k.set(25, 9, 0);
+  check("rising quit -> parachute band (ovOutP2)", C.__spOutOv() === "ovOutP2", C.__spOutOv());
+  KEYS.add("KeyS"); G.k.set(10, 0, 0);
+  check("backwards quit -> ovOutBack", C.__spOutOv() === "ovOutBack", C.__spOutOv());
+  KEYS.delete("KeyS");
+
+  resetState(); G.b = false; G.k.set(2, -9, 0);
+  C.SP.sw.attached = true; C.SP.sw.anchor.set(0, 10, 0); C.SP.sw.rope = 12;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyE");
+  check("fast-fall E-quit -> ovOutDive", C.SP.ov === "ovOutDive", C.SP.ov);
+
+  const F = (o) => Object.assign({ mode: "ground", grounded: true, attackT: 0, combo: 0, comboT: 9, chainB: 0, finT: 0, ultT: 0, ctrT: 0, dodge: { t: 0 }, shootT: 0, sw: {}, zip: {}, wall: null, speed: 0, vy: 0, airT: 9, groundedT: 9, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speedPrev: 0 }, o);
+  check("web-shot tail -> shootEnd", AM.animMachine(F({ shootT: .1 })) === "shootEnd", AM.animMachine(F({ shootT: .1 })));
+  check("web-shot main -> shoot", AM.animMachine(F({ shootT: .3 })) === "shoot");
+  check("combat idle exit -> gRun2I", AM.animMachine(F({ comboT: 1.2, speed: 2 })) === "gRun2I", AM.animMachine(F({ comboT: 1.2, speed: 2 })));
+
+  resetState();
+  const seen = new Set();
+  for (let n = 0; n < 60; n++) {
+    C.SP.zip.on = true; C.SP.zip.target.set(20, 0, 0); G.T.set(0, 0, 0); G.k.set(20, 0, 0);
+    C.SP.ovCool = 0; C.SP.ovT = 0; C.SP.zip.t = .6;
+    step();
+    if (C.SP.ov) seen.add(C.SP.ov);
+    C.SP.zip.on = false;
+  }
+  check("zip tricks include rotate variants", [...seen].some(v => v === "zipRotL" || v === "zipRotR"), [...seen]);
+
+  resetState(); G.b = true; G.k.set(4, 0, 0);
+  ray({ at: 10, normal: new V3(0, 0, 1) });
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyV");
+  for (let i = 0; i < 60 && C.SP.pullT > -0.01; i++) step();
+  check("successful pull ends with wPullOK", C.SP.ov === "wPullOK", C.SP.ov);
+
+  resetState(); G.k.set(3, -1, 4);
+  const st = C.__spState();
+  check("state exports v6.1 fields", ["landDive", "highJump", "skillT", "skillKind", "swRecT", "vyPrev"].every(f => f in st), Object.keys(st));
 }
 
 console.log("\nRESULT: " + pass + " passed, " + fail + " failed");

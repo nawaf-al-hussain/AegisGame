@@ -6092,16 +6092,19 @@ function animMachine(U){
    sw.kind==="left"?"swStartL":sw.kind==="right"?"swStartR":sw.kind==="both"?"swBoth":
    sw.kind==="back"?"swBackSp":sw.kind==="para"?"swStartPara":
    sw.kind==="rh1"?"swRh1":sw.kind==="rh2"?"swRh2":sw.kind==="rh3"?"swRh3":sw.kind==="rh4"?"swRh4":"swStart";
-  if(U.swDown)return"swMoveDown";
+  if(U.swDown)return U.speed<7?"swIdleDown":"swMoveDown";
   if(U.swVert)return U.swVertAlt?"swVert2":"swVert1";
+  if(U.swRecT>0)return U.speed<7?"swMoveDown2Idle":"swHeadFix";
+  if(U.vy<-9&&(U.vyPrev||0)>2.5)return"swMoveUpToDown";
   if(U.speed<7)return"swIdle";
   let J=U.vy||0;
-  return J>2.6?"swUp":J<-9?"swDown":U.speed>27?"swHead":"swLoop"}
+  return J>2.6?(U.swVertAlt?"swUp2":"swUp"):J<-9?"swDown":U.speed>27?"swHead":"swLoop"}
  if(U.mode==="zip")return zp.endT>0?(zp.endK==="run"?"zip2Run":zp.endK==="crouch"?"zip2Cr":"zipLand"):zp.t<.3?(zp.kind==="twohands"?"zipCast2":zp.kind==="left"?"zipCastL":zp.kind==="right"?"zipCastR":zp.kind==="long"?"zipCastL2":"zipCast"):"zipFly";
  // wall states (crawl/run loops, catapult charge loop)
  if(wl&&wl.on){
   if(wl.charge>.04)return"catReady";
   if(wl.mode==="run")return"wallRun";
+  if(wl.climbT>0)return"climb"+(wl.climbN||1);
   return wl.mvT>0?"wallWalk":"wallIdle"}
  // timed combat states
  if(U.finT>0){
@@ -6110,6 +6113,7 @@ function animMachine(U){
   if(U.finT>.8)return"fin2";
   return"fin3"}
  if(U.ultT>0)return U.ultAlt?(U.ultT>3.35?"ultPre":U.ultT>2.55?"ult":U.ultT>1.9?"z1":U.ultT>1.3?"z1t2":U.ultT>.7?"z2":"z3"):U.ultT>3.35?"ultPre":"ult";
+ if(U.skillT>0){let s=U.skillT;return U.skillKind==="Heavy"?(s>1.05?"heavyA3t1":s>.62?"heavy1t2":"heavy"):U.skillKind==="Range"?(s>.8?"skillR":U.skillAlt?"range3":"skillR2"):U.skillKind==="Float"?(s>1.0?"launcherS":s>.4?"launcher":"skillF"):U.skillKind==="Rush"?(s>1.05?"skill1":s>.45?"skill2":U.skillAlt?"skill2c":"skill2b"):U.skillKind==="Twist"?"webTwist":U.skillKind==="Clap"?(s>.95?"clap1":"clap2"):"skillH"}
  if(U.ctrT>0)return U.ctrT>1.06?"preCt"+(U.ctrPre||"B"):"ctr"+(U.ctrDir||"F");
  if(U.sealT>0)return U.sealT>1.7?"seal1":U.sealT>1.1?"seal2":U.sealT>.4?"seal3":"sealHold";
  if(U.pullT>0)return U.pullT>.3?"wPull":"wPullLoop";
@@ -6124,17 +6128,18 @@ function animMachine(U){
     n===4?(U.chainB===2?"b23":U.chainB===3?"b24":"b2t3"):
     (U.chainB===2?"b42":U.chainB===3?"b43":"b33")}
   return"c"+n}
- if(U.shootT>0)return"shoot";
+ if(U.shootT>0)return U.shootT<.13?"shootEnd":"shoot";
  if(!U.grounded){
   if(U.dive||(-U.vy)>17)return"dive";
+  if(U.highJump&&(U.vy||0)>1)return U.airT<.16?"jumpHighStart":"jumpHigh";
   if(U.airT>.45&&(U.vy||0)>3)return U.speed>9?"jumpRise":"jumpIdleRise";
   if((-U.vy)>7.5)return"fall";
   return U.airT<.45?(U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle"):"fall"}
- if(U.landT>0)return U.landRoll?"roll":"landS";
- if(U.jumpT<.34)return U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle";
+ if(U.landT>0){if(U.landRoll)return"roll";if(U.highJump)return"jumpHiEnd";if(U.landDive)return"diveStraight";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
+ if(U.jumpT<.34)return U.highJump?(U.jumpT<.16?"jumpHighStart":"jumpHigh"):U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle";
  if(U.moveT<.14)return U.speed<3.6?"walk":"run";
  if(U.stoppedT<.3&&U.speedPrev>9)return"runStop";
- if(U.comboT<1.4&&U.attackT<=0)return U.moveT<.12&&U.speed>6.5?"gRun":"gFIdle";
+ if(U.comboT<1.4&&U.attackT<=0)return U.moveT<.12&&U.speed>6.5?"gRun":U.comboT>1.05&&U.speed<3.5?"gRun2I":"gFIdle";
  return"idle"}
 function tsFor(h,U){let R=1;
  if(h==="run")R=XA.clamp(.62+(U.speed||0)/24,.72,1.75);
@@ -6201,7 +6206,15 @@ var FADE={idle:.18,walk:.15,run:.13,runStop:.09,gFIdle:.16,
  swBackSp:.09,swHead2Out:.08,swStart2Head:.1,swStartPara:.1,swVert1:.16,swVert2:.16,
  jumpRise:.14,jumpIdleRise:.14,jumpHiEnd:.12,pkCar1:.08,pkCar2:.08,pkCar3:.08,pkRoof:.09,pkRoofStar:.09,runClimb:.08,
  zipGyroL:.12,zipGyroR:.12,zipRotL:.12,zipRotR:.12,zip2Cr:.1,zip2Run:.1,
- wRoofDnRun:.12,idle2Wall:.14,wPull:.08,wPullLoop:.1,wPullOK:.08,wPullFail:.1};
+ wRoofDnRun:.12,idle2Wall:.14,wPull:.08,wPullLoop:.1,wPullOK:.08,wPullFail:.1,
+ skill1:.07,skill2:.06,skill2b:.06,skill2c:.06,skill2d:.06,skillR:.07,skillR2:.07,skillF:.08,skillH:.08,
+ heavy:.08,heavyA3t1:.08,heavy1t2:.08,blow:.08,range3:.08,webTwist:.08,launcher:.08,launcherS:.09,
+ punchA1:.07,punchA1t2:.08,kickA2t3:.08,kickA3t4:.08,holdB:.12,
+ shootEnd:.09,jumpHighStart:.08,jumpEnd:.1,jumpIdleEnd:.1,
+ climb1:.1,climb2:.1,climb3:.1,climb3b:.1,wWalk2Run:.12,wRun2Walk:.12,
+ swUp2:.14,swHeadFix:.14,swIdleJump:.12,swIdleDown:.14,swMoveUpToDown:.12,swMoveDown2Idle:.16,
+ hopL:.08,zipStep:.1,zipHand:.1,ovAirDive:.08,ovOutP1:.09,ovOutP2:.09,ovOutP3:.09,ovOutP4:.09,ovOutDive:.09,ovOutBack:.09,
+ sign:.14};
 function L(h){if(B.want=!!h,!B.ready&&!B.failed&&!B.loading){B.loading=!0,D();return}P()}
 return typeof globalThis<"u"&&(globalThis.__spidey={dump(){let h=globalThis.__SPD?globalThis.__SPD():null;
   return{ready:B.ready,failed:B.failed,cutscene:B.cutscene,want:B.want,clip:I(),clipTime:B.current?.time??0,base:B.base,ov:B.ov,ovT:+B.ovT.toFixed(2),rotY:+(A.rotation.y.toFixed(3)),
@@ -8047,7 +8060,15 @@ fragLocal=position;`),U.fragmentShader=`varying vec3 fragLocal;
        vec3 wash=driveLight*beam;
        float light=clamp(dot(wash,vec3(.3,.55,.15)),0.,1.);
        gl_FragColor=vec4(vec3(.005,.01,.025)+wash,rim*light*.72);
-     }`}));B.add(hQ),hQ.rotation.x=-Math.PI*.5;function tg(){let NA=Eg(T.clone().addScaledVector(QE,.17),C0,7.1,0,!0);if(hQ.visible=!!NA,!NA)return;hQ.position.copy(NA.point).addScaledVector(NA.normal,.032);let TA=Math.max(0,NA.distance-.17),QB=1-XA.smoothstep(TA,.32,4.6),JB=IA>0?XA.smoothstep(IA,.72,.95):0,zQ=QB*(p?.56+1.24*JB:Math.min(.95,CB*8+.082*d*MB*XA.smoothstep(wQ.spawnZ-T.z,12,23))),TQ=hQ.material.uniforms.driveLight.value,FQ=hQ.material.uniforms.ports.value;if(hQ.scale.set(1.37+TA*.51+zQ*.77,1.14+TA*.49+zQ*.86,1),hQ.quaternion.setFromUnitVectors(new gE(0,0,1),NA.normal),TQ.setRGB(0,0,0),zQ>.001){TQ.setHex(m===0&&p&&O<.4&&IA<.8?16755525:LA.color),m||TQ.lerp(new pA(2158079),Math.max(JB,Math.min(1,CB*9))),TQ.multiplyScalar(zQ),hQ.updateWorldMatrix(!0,!1);for(let sQ=0;sQ<2;sQ++){let Lg=hQ.worldToLocal(D.feet[sQ].getWorldPosition(new gE));FQ.setComponent(sQ*2,Lg.x),FQ.setComponent(sQ*2+1,Lg.y)}}hQ.visible=zQ>.001}let og=(NA,TA)=>new gE(-Math.sin(NA)*Math.cos(TA),Math.sin(TA),-Math.cos(NA)*Math.cos(TA));function uQ(){return T.clone().addScaledVector(QE,1.03)}function gQ(NA,TA=2){mB("status").textContent=NA,kA=TA}function WQ(NA,TA=!1){if(J!=="home")return;q(),TA||(e.init(),e.click(),R=1),m=(NA+$w.length)%$w.length,LA=$w[m],D.setSuit(m),F.select(m),i.tint(m?LA.color:null,LA),e.suit(m),mB("boostStat")&&(mB("boostStat").textContent=Math.round(LA.boost*3.6),mB("forceStat").textContent=LA.damage.toFixed(2),mB("timeStat").textContent=(1/LA.charge).toFixed(1)),mB("suitName").textContent=mB("suitHud").textContent=LA.title.toUpperCase(),mB("suitLabel").textContent=String(m+1).padStart(2,"0")+" / "+$w.length,mB("spec").textContent=LA.spec;let QB=mB("driveInfo");QB&&(QB.hidden=!LA.tip,QB.querySelector("dt").textContent=LA.spec,QB.querySelector("dd").textContent=LA.tip||"")}function Eg(NA,TA,QB,JB=0,zQ=!1,TQ=!1,FQ=!1){let sQ=E.ray(NA,TA,QB,JB);sQ=I.ray(NA,TA,sQ?.distance??QB,JB)??sQ;let Lg=C.ray?.(NA,TA,sQ?.distance??QB,JB,TQ);Lg&&(!sQ||Lg.distance<sQ.distance)&&(sQ=Lg);let LQ=w.ray(NA,TA,sQ?.distance??QB,JB);LQ&&(!sQ||LQ.distance<sQ.distance)&&(sQ=LQ);let pg=o.ray(NA,TA,sQ?.distance??QB,JB);pg&&(!sQ||pg.distance<sQ.distance)&&(sQ=pg);let cE=sQ?.distance??QB;if(FA&&NA.y+JB+cE*Math.max(0,TA.y)>=FA.root.position.y-165&&(sQ=FA.ray(NA,TA,cE,JB)??sQ),sQ=FA?.rubbleRay?.(NA,TA,sQ?.distance??QB,JB)??sQ,!FQ&&KA?.active&&(sQ=KA.ray(NA,TA,sQ?.distance??QB,JB,TQ)??sQ),zQ&&TA.y<-1e-4){let SC=Math.min(sQ?.distance??QB,(-10.2+JB-NA.y)/TA.y+.01),EQ=Math.max(0,(JB-NA.y)/TA.y);if(EQ<=SC){let EC=EE=>M.ground(NA.x+TA.x*EE,NA.z+TA.z*EE),aC=EQ;for(;aC<SC&&NA.y+TA.y*aC>EC(aC)+JB+1e-4;)aC=Math.min(SC,aC+.45);if(NA.y+TA.y*aC<=EC(aC)+JB+1e-4){let EE=Math.max(EQ,aC-.45);for(let NE=0;NE<9;NE++){let bC=(EE+aC)*.5;NA.y+TA.y*bC>EC(bC)+JB?EE=bC:aC=bC}sQ={distance:aC,point:NA.clone().addScaledVector(TA,aC),normal:QE.clone(),ground:!0}}}}return sQ}let PD=b4(B,ZA.aimTrace,(NA,TA,QB)=>{let JB=NA.point,zQ=NA.normal??QE;i.wave(JB,7),i.hit(JB,zQ,1.3),i.flash(JB,16755777,1.6,.105),ZA.incidents.area(JB,6,54*QB,TA,"pulse"),IC(JB,8.75*QB,TA)&&s.hit(JB,zQ,1.1),e.impact(!1,"salvo"),sA=Math.max(sA,.062*Math.min(1,45/Math.max(1,T.distanceTo(JB))))});FA=hP(B,{notify:gQ,ground:M.ground,lots:C.lots,roof:(NA,TA,QB)=>E.ray(NA,TA,QB),collapse:(NA,TA,QB,JB)=>{let zQ=E.damage(NA,TA,QB,{id:JB.id},!0);return zQ&&(iA+=zQ,A.shadow(),s.hit(NA,QE,1.3)),zQ},surface:(NA,TA,QB)=>{let JB=M.damage(NA,TA)+C.damage(NA,TA,QB);return JB&&(iA+=JB,A.shadow()),JB},impact:(NA,TA,QB)=>{s.hit(NA,QE,2),NA.distanceToSquared(T)<640**2&&e.impact(!0)},spark:(NA,TA)=>i.flash(NA,16750136,TA,.15)}),YA=xP(B,FA,{notify:gQ,dead:()=>ZA.dead,hurt:(NA,TA,QB)=>ZA.hurt(NA,QB??T.clone().sub(TA).normalize()),sound:NA=>e.combat(NA),spark:(NA,TA)=>i.flash(NA,TA,1,.1)}),KA=h4(B,{camera:Q,notify:gQ,ground:M.ground,quality:()=>g.video.preset,phone:()=>HA?.enabled??!1,block:(NA,TA,QB,JB)=>E.ray(NA,TA,QB,JB),support:(NA,TA,QB)=>E.ray(NA,TA,QB,0)??C.ray(NA,TA,QB,0,!0),impact:NA=>{NA.distanceToSquared(T)<430**2&&e.impact(!0)},wall:(NA,TA,QB,JB)=>Eg(NA,TA,QB,JB,!0,!0,!0),hurt:(NA,TA)=>ZA.hurt(NA,TA),crater:(NA,TA,QB)=>IC(NA,TA,QB,!0,"invasion"),touchdown:(NA,TA)=>{C.roadCut(NA,5.6),C.damage(NA,5.4,TA),c(NA,36)},boom:(NA,TA,QB)=>s.hit(NA,TA,QB),cue:NA=>e.combat(NA)});function IC(NA,TA,QB,JB=!1,zQ="",TQ=null){c(NA,27+TA);let FQ=(zQ==="carrier"?0:FA.damage(NA,TA,QB))+(zQ==="invasion"||!KA.active?0:KA.damage(NA,TA,QB,TQ))+(YA.active?YA.damage(NA,TA,QB):0),sQ=I.damage(NA,TA)+C.damage(NA,TA,QB)+w.damage(NA,TA,QB)+o.damage(NA,TA),Lg=sQ>0&&TA<8&&NA.y>.08?0:M.damage(NA,TA),LQ=E.damage(NA,TA,QB,null,JB)+sQ+Lg;return LQ&&(iA+=LQ,A.shadow()),LQ+FQ}function DA(){VB.reset(),mQ=hg=Xg=0,PA=!1,W=!1,d=IA=0,CB=NQ=_A=0,PB=-20,MB=IQ=FB=BQ=fQ=0,cB=RB=!1,T.copy(G),k.set(0,0,0),V=0,BA=-.066,x=0,S=0,O=0,p=!0,b=!1,KB=!1,uA=0,EA=0,nA=5,B.userData.sunAdapt=0,Y=_=aA=sA=UA=0,AQ=2,GA=rQ=oB=jA=0,qQ=1,WA=!1,tA=RA=OA=JA=VA=IB=vB=0,rB=sB=2,f.reset(),lB=0,OB=!1,i.clear(),kA=0,mB("status").textContent=""}function cA(NA=!0,TA=ZA.incidents.active,QB=KA.active){KA.active&&KA.reset(),bA=!1,document.body.classList.remove("encounter33"),dQ.flush(),PD.clear(),ZA.reset(),pB.clear(!0),DA(),QA=1,oA=!1,gA=rA=GB=0,zB=null,NA&&(QB?(ZA.clear(),r.clear(),KA.start(),eA=0,T.set(-35,153,262),V=.222,BA=-.045,kB=6,YQ=.58,WB.copy(og(V,BA)),dB.set(Math.cos(V),0,-Math.sin(V))):r.active?r.start(T):TA?(nB(),BA=-.075,ZA.start(V)):AB()),v==null&&A.dusk&&!W&&A.sunset(!1),dQ.anchor(),A.shadow()}function yA(){return bB=Z+1,yB=p3(E),yB}function xA(){if(!yA())return null;let NA=E.ray(new gE(wQ.x,wQ.top+2,wQ.spawnZ),C0,2.4);return NA&&!NA.moving&&NA.normal.y>=.85?NA.point:null}function AB(){if(tB)return nB();let NA=xA();if(NA)return dA(NA);nB(),gQ("Launch deck damaged   /   Starting at street level",3.3)}function SA(){if(ZA.busy||zB)return gQ(ZA.holding?"Release the vehicle first":"Finish your move first",1.2);let NA=xA();if(!NA)return gQ("Launch deck damaged   /   Pause and restore city to rebuild",3.3);dQ.flush(),fB(),pB.clear(),DA(),dA(NA),dQ.anchor(),r.active&&r.update(0,uQ(),Q)}function dA(NA){uA=0,W=!0,d=1,eA=0,mB("hints").style.opacity=0,T.copy(NA),T.y+=.018,k.setScalar(0),V=0,BA=.025,x=S=0,p=!1,b=!0,kB=3.21,YQ=0,WB.copy(og(V,BA)),dB.set(1,0,0),Q.fov=55,A.shadow(),v==null&&!A.dusk&&A.sunset(!0),gQ(gB(qA,vA,mA),3.4)}function nB(){W=!1,d=IA=0,T.set(0,.021,320),V=-.575,BA=.166,p=!1,b=!0,WB.copy(og(V,BA)),dB.set(Math.cos(V),0,-Math.sin(V)),kB=4.26,YQ=.82,A.shadow()}function fB(){HA?.clear(),uA=0,pB.release(!0),CB=0,U.clear(),j=X=cB=RB=!1}function BB(){if(!(N||HA?.enabled||document.body.dataset.input==="gamepad")&&document.pointerLockElement!==Qe)try{Qe.requestPointerLock?.()?.catch?.(()=>{})}catch{}}function $A(NA=!1,TA=!1,QB=!1,JB=!1,zQ=KA.active){J!=="boot"&&(DB.hide(),e.init(),e.click(),fB(),J==="home"&&(q(),CC(!1),B.add(D.root),Q.clearViewOffset(),Q.fov=61,D.setSuit(m),document.body.classList.remove("inspecting"),B.userData.speedLines=0,mB("flash").style.opacity=0,D.root.visible=!0,h=null),NA||QB||zQ?tB=!1:(J==="home"||TA&&JB)&&(tB=JB),(J==="home"||QB)&&(eA=12),TA&&(FA.reset(),YA.reset(),I.reset(),E.reset(),C.reset(),w.reset(),o.reset(),M.reset(),s.reset(),n.reset(),iA=0,yB=!0,r.clear(),cA(!0,QB||ZA.incidents.active,zQ)),NA?(ZA.clear(),cA(!1),r.start(T)):QB&&!ZA.incidents.active?(r.clear(),nB(),BA=-.075,ZA.start(V)):J==="home"&&!TA&&AB(),J==="home"&&u(v),J="play",document.body.dataset.mode=J,dQ.anchor(),document.activeElement instanceof HTMLElement&&document.activeElement.blur(),ZA.dead||BB())}function uB(){J==="play"&&(o.riding&&gw(),J="pause",document.body.dataset.mode=J,fB(),dQ.flush(),document.pointerLockElement===Qe&&document.exitPointerLock(),mB("meridian").disabled=FA.falling||FA.wrecked||ZA.dead,mB("meridian").querySelector("small").textContent=FA.falling||FA.wrecked?"Skyport down":"Visit the skyport",mB("restart").querySelector("span").textContent=KA.active?"Restart invasion":"Restore city",mB("start").firstElementChild.textContent="Resume",mB("start").querySelector("small").textContent="Continue playing",mB("course").querySelector("small").textContent=r.active?"Leave the course":"Race the clock",mB("course").querySelector("span").textContent=r.active?"Free flight":"Gate run",e.update(!1,0,0,!1))}function TB(){o.riding&&gw(),fB(),r.clear(),ZA.clear(),cA(!1),J="home",document.body.dataset.mode=J,DB.hide(),mB("start").firstElementChild.textContent="Free flight",mB("start").querySelector("small").textContent="Explore the city",mB("course").querySelector("small").textContent="Race the clock",mB("course").querySelector("span").textContent="Gate run",B.userData.speedLines=0,mB("flash").style.opacity=0,F.scene.add(D.root),D.root.visible=!0,mB("zoom").lastElementChild.textContent="Inspect suit",y=l=0,L=2.76,e.update(!1,0,0,!1)}let DB=E3({mode:()=>J,pause:uB,play:$A,click:()=>e.click(),alive:()=>!ZA.dead}),UB=A3(mB("gallery").parentNode,{onChange:({view:NA})=>{CC(NA==="list"),e.click()}}),tQ=_4(mB("full").parentNode,{onChange:async({expanded:NA})=>{try{NA?await document.documentElement.requestFullscreen():await document.exitFullscreen()}catch{iQ()}}});function iQ(){tQ.setExpanded(!!document.fullscreenElement)}document.addEventListener("fullscreenchange",iQ),iQ();function $Q(){let NA=e.toggle();kQ(NA),Ee.saveMute(!NA)}function kQ(NA){mB("sound").setAttribute("aria-pressed",String(NA)),mB("sound").title=NA?"Mute sound [M]":"Enable sound [M]",mB("waves").setAttribute("d",NA?"M15 8q4 4 0 8m3-11q7 7 0 14":"M16 9l6 6m0-6-6 6")}mB("start").onclick=()=>$A(),mB("pier").onclick=()=>{J==="home"&&($A(),oC())};function XQ(){return!ZA.dead&&!r.active&&!ZA.incidents.active&&!KA.active}function xQ(){if(FA.falling||FA.wrecked||ZA.dead)return gQ("Skyport down   /   Restore city",1.8);if(ZA.busy||zB)return gQ("Finish your move first",1.2);dQ.flush(),fB(),pB.clear(),DA();let NA=FA.deckAt(0,12);T.copy(FA.world(new gE(0,NA?.035:12,12))),p=!NA,b=NA,BA=-.08,kB=5,YQ=.55,WB.copy(og(V,BA)),dB.set(1,0,0),eA=0,dQ.anchor(),A.shadow(),v==null&&A.sunset(!1),r.active&&r.update(0,uQ(),Q)}mB("meridian").onclick=()=>{$A(),xQ()},mB("invasion").onclick=()=>$A(!1,!0,!1,!1,!0);function oC(){if(!XQ())return gQ("Northstar Pier   /   Switch to Free flight",2.1);if(ZA.busy||zB)return gQ("Finish your move first",1.2);dQ.flush(),fB(),pB.clear(),DA(),o.stop(),T.set(-208,4.15,-987),BA=.034,kB=5,YQ=.41,WB.copy(og(V,BA)),dB.set(1,0,0),eA=0,dQ.anchor(),A.shadow()}let OC=mB("ride"),VC=mB("rideChoice");function rC(){let NA=!o.riding&&XQ()&&o.offer(T),TA=o.riding?o.name+"   /   Exit ride":NA?"Ride "+o.title(NA):"";VC.hidden=!NA||!o.atGate(T),OC.hidden=!TA,TA&&OC.lastElementChild.textContent!==TA&&(OC.lastElementChild.textContent=TA)}function ge(){!XQ()||ZA.busy||zB||!o.start(o.offer(T))||(dQ.flush(),fB(),pB.clear(),DA(),dQ.anchor(),o.seat(0,Q),T.copy(Q.position),dQ.anchor(),D.root.visible=hQ.visible=!1,document.body.classList.add("riding"),mB("flash").style.opacity=0,B.userData.speedLines=0,rC(),e.click(),A.shadow())}function gw(){let[NA,TA]=o.gate(o.riding);o.stop(),fB(),DA(),Q.up.copy(QE),Q.fov=61,D.root.visible=!0,document.body.classList.remove("riding"),T.set(NA,2.4,TA),WB.copy(og(V,BA)),dB.set(1,0,0),kB=4,YQ=.48,BA=.1,rC(),dQ.anchor(),e.click(),A.shadow()}mB("patrol").onclick=()=>$A(!1,!1,!0),mB("retry").onclick=()=>$A(!1,!0),mB("course").onclick=()=>{r.active?(r.clear(),$A()):$A(!0)},mB("restart").onclick=()=>$A(!1,!0),mB("next").onclick=()=>WQ(m+1),mB("prev").onclick=()=>WQ(m-1),mB("hangar").onclick=TB;function m8(){J==="home"&&(F.isOverview&&CC(!1),l=1-l,mB("zoom").lastElementChild.textContent=l?"Full suit":"Inspect suit",document.body.classList.toggle("inspecting",!!l))}mB("zoom").onclick=m8,mB("assemble").onclick=z,mB("inspect").ondblclick=NA=>{(!F.isOverview||F.pick(NA.clientX,NA.clientY,Q)<0)&&m8()},mB("inspect").onpointerdown=NA=>{h=NA.clientX,DQ=0,NA.currentTarget.setPointerCapture(NA.pointerId)},mB("inspect").onpointermove=NA=>{h!==null&&(DQ+=Math.abs(NA.clientX-h),L+=(NA.clientX-h)*.012,h=NA.clientX)},mB("inspect").onpointerup=NA=>{if(h===null||DQ>5||J!=="home"||!F.isOverview)return;let TA=F.pick(NA.clientX,NA.clientY,Q);TA>=0&&m!==TA&&WQ(TA)},mB("inspect").onlostpointercapture=()=>h=null,mB("lightMode").onclick=()=>{u(v==null?!0:v?!1:null),e.click()};function eI(){J!=="home"||!F.isOverview||(CC(!1),e.click(),mB("start").focus({preventScroll:!0}))}mB("equipArmor").onclick=eI;function Cw(){let NA=A.weather,TA=NA.next(J!=="play"),QB=NA.label==="Auto"?"Weather":NA.label,JB=mB("weatherMode");JB.dataset.weather=TA,JB.querySelector("span").textContent=QB,JB.title="Weather [O] \xB7 "+NA.label,JB.setAttribute("aria-label","Weather \xB7 "+NA.label),J==="play"&&gQ("Weather \xB7 "+NA.label,1.4),J==="pause"&&A.render(Z,T,0,0,k),e.click()}mB("weatherMode").onclick=Cw,mB("sound").onclick=$Q,document.addEventListener("pointerlockchange",()=>{!document.pointerLockElement&&J==="play"&&!ZA.dead&&uB()}),addEventListener("blur",()=>{fB(),uB()}),addEventListener("contextmenu",NA=>NA.preventDefault()),addEventListener("keydown",NA=>{let TA=NA.code;if(Ee.visible){TA==="Escape"&&(NA.preventDefault(),Ee.close());return}if(TA==="Comma"&&!dQ.open&&!mB("guide").open&&!NA.repeat&&!NA.ctrlKey&&!NA.metaKey){NA.preventDefault(),Ee.open();return}if(TA==="F3"&&!NA.altKey&&!NA.ctrlKey&&!NA.metaKey){NA.preventDefault(),NA.repeat||(xE.hidden=!xE.hidden,Ee.saveMeter(!xE.hidden),xE.textContent="FPS",tI=mD=0);return}if(!dQ.open&&(["AltLeft","AltRight","Space","ArrowDown","ArrowUp","ArrowRight","ArrowLeft","Tab"].includes(TA)&&J==="play"&&NA.preventDefault(),!NA.repeat)){if(mB("guide").open){(TA==="KeyH"||TA==="Escape")&&(NA.preventDefault(),DB.dismiss(TA==="KeyH"));return}if(o.riding&&TA!=="KeyM"&&TA!=="KeyN"&&TA!=="KeyO"){TA==="Enter"||TA==="Escape"?(NA.preventDefault(),gw()):TA==="KeyP"&&uB();return}if(TA==="KeyH"){DB.open();return}if(TA==="KeyM"){$Q();return}if(TA==="KeyO"){NA.repeat||Cw();return}if(TA==="KeyN"){J==="play"?u(!A.dusk):mB("lightMode").click();return}if(J==="home"&&TA==="KeyY"){z();return}if(J==="home"&&(TA==="KeyG"||TA==="Escape"&&F.isOverview)){CC(!F.isOverview);return}if(J==="home"&&F.isOverview){if(/^Digit[1-9]$/.test(TA)){WQ(Number(TA.slice(-1))-1);return}if(TA==="ArrowLeft"||TA==="ArrowRight"){NA.preventDefault(),WQ(m+(TA==="ArrowRight"?1:-1));return}if(TA==="Enter"&&(!document.activeElement?.matches("button")||document.activeElement.matches("#next,#prev,#gallery"))){NA.preventDefault(),eI();return}}if(J!=="play"){TA==="Enter"&&document.activeElement.tagName!=="BUTTON"&&$A(),J==="pause"&&TA==="KeyP"&&$A();return}if(ZA.dead){TA==="KeyR"||TA==="Enter"?mB("retry").click():(TA==="Escape"||TA==="KeyP")&&uB();return}if(TA==="Digit7"&&!NA.altKey&&!NA.ctrlKey&&!NA.metaKey){xQ();return}if(TA==="KeyG"&&!NA.altKey&&!NA.ctrlKey&&!NA.metaKey){oC();return}if(TA==="KeyY"&&XQ()&&o.cycle(T)){rC(),e.click();return}if(TA==="Enter"){ge();return}if((TA==="KeyI"||TA==="Home")&&!NA.ctrlKey&&!NA.metaKey&&!NA.altKey){NA.preventDefault(),SA();return}if(U.add(TA),__spActive()&&__spKey(NA,TA))return;if(TA==="Digit5"){pB.shield();return}if(TA==="Digit6"){!ZA.holding&&!ZA.busy&&!KB&&!VB.name&&pB.attach()&&(!p&&b&&(i.wash(T,LA.color,.55,!1),T.y+=.045,k.y=Math.max(k.y,5)),p=!0,b=W=!1,CB=0);return}if(TA==="Space"&&!p&&b&&(CB=.001),["KeyJ","KeyK","KeyL","KeyT","Digit1","Digit2","Digit3","Digit4","Tab"].includes(TA)&&ZA.input(TA,V,b&&!p),!(ZA.state.action==="sweep"&&TA!=="KeyR"&&TA!=="KeyP"&&TA!=="Escape"&&TA!=="KeyH"&&TA!=="KeyM")&&!(ZA.state.action==="backroll"&&(TA==="KeyV"||TA==="KeyF"))){if(TA==="KeyV"&&b&&!p){let QB=H("KeyS")&&!ZA.busy&&f.spring(T,k,og(V,0));p=!0,b=!1,QB?(T.y+=.008,CB=0):(k.y=6,k.addScaledVector(og(V,0),12),T.y+=.09)}if(p&&!KB){TA==="Space"&&VB.arm();let QB=+H("KeyD")-H("KeyA");if(!ZA.busy&&!f.busy&&(TA==="KeyU"||TA==="KeyV"&&QB)){!VB.begin(TA,QB,k,V,T.y)&&VB.ceiling&&gQ("Too close to the flight ceiling",1.25);return}VB.name||f.key(TA,T,k,WB,dB)}if(TA==="KeyU"&&!p&&!DB.pinned&&gQ(gB(zA,lA,hA),1.25),TA==="KeyR"){KA.active?$A(!1,!0):cA();return}if(TA==="KeyX"&&GB<=0&&ZA.startAction("fracture")&&(zB={age:0,stage:0},GB=6,e.click()),TA==="KeyE"&&p&&(ZA.holding?ZA.input(TA,V):rA<=0&&ZA.state.action!=="airdrop"&&(KB=!0,k.y=-62)),(TA==="Escape"||TA==="KeyP")&&uB(),TA==="KeyF"&&(KB=!1,p=!p,p&&(b&&ht(0),b=!1,k.y=Math.max(k.y,11),T.y+=.12)),TA==="KeyQ"&&rA<=0&&ZA.startAction("shock")){let QB=uQ(),JB=17*LA.damage;IC(QB,JB,QE.clone())&&s.hit(QB,QE,1.3,!0),ZA.incidents.active&&ZA.incidents.area(QB,JB,55*LA.damage,QE,"shock"),i.wave(QB,JB),e.impact(!0),sA=.25,aA=.8,rA=3.6}}}}),addEventListener("keyup",NA=>{XI.down(NA.code)||HA?.down(NA.code)||(U.delete(NA.code),NA.code==="Digit6"&&pB.release()),__spActive()&&__spKeyUp(NA.code)}),addEventListener("mousemove",NA=>dE(NA.movementX,NA.movementY));function dE(NA,TA){if(J!=="play"||ZA.dead)return;if(o.riding){o.look(QD(NA,-160,160),QD(TA,-160,160));return}let QB=X?.00132:.00206,JB=QD(NA,-160,160);V-=JB*QB,x=QD(x-JB*.009,-.7,.7),BA=QD(BA-TA*QB,-1.43,1.43),__spLookMark&&__spLookMark()}function VI(NA,TA){TA&&(J!=="play"||ZA.dead||o.riding)||(NA===0&&(j=TA,TA&&ZA.canFire&&(RB=!0)),NA===2&&(X=TA))}Qe.addEventListener("mousedown",NA=>{J!=="play"||ZA.dead||o.riding||(__spActive()?__spMouse(NA.button,1):(BB(),VI(NA.button,!0)))}),addEventListener("mouseup",NA=>{__spActive()?__spMouse(NA.button,0):(NA.button===0&&(j=!1),NA.button===2&&(X=!1))});function ht(NA){mQ=.22,k.y=20,NA&&k.addScaledVector(og(V,0),NA*6.2),i.wash(T,LA.color,1,!1),sA=Math.max(sA,.081),aA=Math.max(aA,.094)}function CE(NA){VB.rebound(k,NA)&&(f.collide(),_A=.095,i.flash(uQ(),LA.color,2.1,.12),sA=Math.max(sA,.083))}/*SPIDER_SYSTEM_V6*//* ===== SPIDER-SYSTEM v6 :: TASM2-exact swing core + virtual-sky anchor + full clip wiring =====
+     }`}));B.add(hQ),hQ.rotation.x=-Math.PI*.5;function tg(){let NA=Eg(T.clone().addScaledVector(QE,.17),C0,7.1,0,!0);if(hQ.visible=!!NA,!NA)return;hQ.position.copy(NA.point).addScaledVector(NA.normal,.032);let TA=Math.max(0,NA.distance-.17),QB=1-XA.smoothstep(TA,.32,4.6),JB=IA>0?XA.smoothstep(IA,.72,.95):0,zQ=QB*(p?.56+1.24*JB:Math.min(.95,CB*8+.082*d*MB*XA.smoothstep(wQ.spawnZ-T.z,12,23))),TQ=hQ.material.uniforms.driveLight.value,FQ=hQ.material.uniforms.ports.value;if(hQ.scale.set(1.37+TA*.51+zQ*.77,1.14+TA*.49+zQ*.86,1),hQ.quaternion.setFromUnitVectors(new gE(0,0,1),NA.normal),TQ.setRGB(0,0,0),zQ>.001){TQ.setHex(m===0&&p&&O<.4&&IA<.8?16755525:LA.color),m||TQ.lerp(new pA(2158079),Math.max(JB,Math.min(1,CB*9))),TQ.multiplyScalar(zQ),hQ.updateWorldMatrix(!0,!1);for(let sQ=0;sQ<2;sQ++){let Lg=hQ.worldToLocal(D.feet[sQ].getWorldPosition(new gE));FQ.setComponent(sQ*2,Lg.x),FQ.setComponent(sQ*2+1,Lg.y)}}hQ.visible=zQ>.001}let og=(NA,TA)=>new gE(-Math.sin(NA)*Math.cos(TA),Math.sin(TA),-Math.cos(NA)*Math.cos(TA));function uQ(){return T.clone().addScaledVector(QE,1.03)}function gQ(NA,TA=2){mB("status").textContent=NA,kA=TA}function WQ(NA,TA=!1){if(J!=="home")return;q(),TA||(e.init(),e.click(),R=1),m=(NA+$w.length)%$w.length,LA=$w[m],D.setSuit(m),F.select(m),i.tint(m?LA.color:null,LA),e.suit(m),mB("boostStat")&&(mB("boostStat").textContent=Math.round(LA.boost*3.6),mB("forceStat").textContent=LA.damage.toFixed(2),mB("timeStat").textContent=(1/LA.charge).toFixed(1)),mB("suitName").textContent=mB("suitHud").textContent=LA.title.toUpperCase(),mB("suitLabel").textContent=String(m+1).padStart(2,"0")+" / "+$w.length,mB("spec").textContent=LA.spec;let QB=mB("driveInfo");QB&&(QB.hidden=!LA.tip,QB.querySelector("dt").textContent=LA.spec,QB.querySelector("dd").textContent=LA.tip||"")}function Eg(NA,TA,QB,JB=0,zQ=!1,TQ=!1,FQ=!1){let sQ=E.ray(NA,TA,QB,JB);sQ=I.ray(NA,TA,sQ?.distance??QB,JB)??sQ;let Lg=C.ray?.(NA,TA,sQ?.distance??QB,JB,TQ);Lg&&(!sQ||Lg.distance<sQ.distance)&&(sQ=Lg);let LQ=w.ray(NA,TA,sQ?.distance??QB,JB);LQ&&(!sQ||LQ.distance<sQ.distance)&&(sQ=LQ);let pg=o.ray(NA,TA,sQ?.distance??QB,JB);pg&&(!sQ||pg.distance<sQ.distance)&&(sQ=pg);let cE=sQ?.distance??QB;if(FA&&NA.y+JB+cE*Math.max(0,TA.y)>=FA.root.position.y-165&&(sQ=FA.ray(NA,TA,cE,JB)??sQ),sQ=FA?.rubbleRay?.(NA,TA,sQ?.distance??QB,JB)??sQ,!FQ&&KA?.active&&(sQ=KA.ray(NA,TA,sQ?.distance??QB,JB,TQ)??sQ),zQ&&TA.y<-1e-4){let SC=Math.min(sQ?.distance??QB,(-10.2+JB-NA.y)/TA.y+.01),EQ=Math.max(0,(JB-NA.y)/TA.y);if(EQ<=SC){let EC=EE=>M.ground(NA.x+TA.x*EE,NA.z+TA.z*EE),aC=EQ;for(;aC<SC&&NA.y+TA.y*aC>EC(aC)+JB+1e-4;)aC=Math.min(SC,aC+.45);if(NA.y+TA.y*aC<=EC(aC)+JB+1e-4){let EE=Math.max(EQ,aC-.45);for(let NE=0;NE<9;NE++){let bC=(EE+aC)*.5;NA.y+TA.y*bC>EC(bC)+JB?EE=bC:aC=bC}sQ={distance:aC,point:NA.clone().addScaledVector(TA,aC),normal:QE.clone(),ground:!0}}}}return sQ}let PD=b4(B,ZA.aimTrace,(NA,TA,QB)=>{let JB=NA.point,zQ=NA.normal??QE;i.wave(JB,7),i.hit(JB,zQ,1.3),i.flash(JB,16755777,1.6,.105),ZA.incidents.area(JB,6,54*QB,TA,"pulse"),IC(JB,8.75*QB,TA)&&s.hit(JB,zQ,1.1),e.impact(!1,"salvo"),sA=Math.max(sA,.062*Math.min(1,45/Math.max(1,T.distanceTo(JB))))});FA=hP(B,{notify:gQ,ground:M.ground,lots:C.lots,roof:(NA,TA,QB)=>E.ray(NA,TA,QB),collapse:(NA,TA,QB,JB)=>{let zQ=E.damage(NA,TA,QB,{id:JB.id},!0);return zQ&&(iA+=zQ,A.shadow(),s.hit(NA,QE,1.3)),zQ},surface:(NA,TA,QB)=>{let JB=M.damage(NA,TA)+C.damage(NA,TA,QB);return JB&&(iA+=JB,A.shadow()),JB},impact:(NA,TA,QB)=>{s.hit(NA,QE,2),NA.distanceToSquared(T)<640**2&&e.impact(!0)},spark:(NA,TA)=>i.flash(NA,16750136,TA,.15)}),YA=xP(B,FA,{notify:gQ,dead:()=>ZA.dead,hurt:(NA,TA,QB)=>ZA.hurt(NA,QB??T.clone().sub(TA).normalize()),sound:NA=>e.combat(NA),spark:(NA,TA)=>i.flash(NA,TA,1,.1)}),KA=h4(B,{camera:Q,notify:gQ,ground:M.ground,quality:()=>g.video.preset,phone:()=>HA?.enabled??!1,block:(NA,TA,QB,JB)=>E.ray(NA,TA,QB,JB),support:(NA,TA,QB)=>E.ray(NA,TA,QB,0)??C.ray(NA,TA,QB,0,!0),impact:NA=>{NA.distanceToSquared(T)<430**2&&e.impact(!0)},wall:(NA,TA,QB,JB)=>Eg(NA,TA,QB,JB,!0,!0,!0),hurt:(NA,TA)=>ZA.hurt(NA,TA),crater:(NA,TA,QB)=>IC(NA,TA,QB,!0,"invasion"),touchdown:(NA,TA)=>{C.roadCut(NA,5.6),C.damage(NA,5.4,TA),c(NA,36)},boom:(NA,TA,QB)=>s.hit(NA,TA,QB),cue:NA=>e.combat(NA)});function IC(NA,TA,QB,JB=!1,zQ="",TQ=null){c(NA,27+TA);let FQ=(zQ==="carrier"?0:FA.damage(NA,TA,QB))+(zQ==="invasion"||!KA.active?0:KA.damage(NA,TA,QB,TQ))+(YA.active?YA.damage(NA,TA,QB):0),sQ=I.damage(NA,TA)+C.damage(NA,TA,QB)+w.damage(NA,TA,QB)+o.damage(NA,TA),Lg=sQ>0&&TA<8&&NA.y>.08?0:M.damage(NA,TA),LQ=E.damage(NA,TA,QB,null,JB)+sQ+Lg;return LQ&&(iA+=LQ,A.shadow()),LQ+FQ}function DA(){VB.reset(),mQ=hg=Xg=0,PA=!1,W=!1,d=IA=0,CB=NQ=_A=0,PB=-20,MB=IQ=FB=BQ=fQ=0,cB=RB=!1,T.copy(G),k.set(0,0,0),V=0,BA=-.066,x=0,S=0,O=0,p=!0,b=!1,KB=!1,uA=0,EA=0,nA=5,B.userData.sunAdapt=0,Y=_=aA=sA=UA=0,AQ=2,GA=rQ=oB=jA=0,qQ=1,WA=!1,tA=RA=OA=JA=VA=IB=vB=0,rB=sB=2,f.reset(),lB=0,OB=!1,i.clear(),kA=0,mB("status").textContent=""}function cA(NA=!0,TA=ZA.incidents.active,QB=KA.active){KA.active&&KA.reset(),bA=!1,document.body.classList.remove("encounter33"),dQ.flush(),PD.clear(),ZA.reset(),pB.clear(!0),DA(),QA=1,oA=!1,gA=rA=GB=0,zB=null,NA&&(QB?(ZA.clear(),r.clear(),KA.start(),eA=0,T.set(-35,153,262),V=.222,BA=-.045,kB=6,YQ=.58,WB.copy(og(V,BA)),dB.set(Math.cos(V),0,-Math.sin(V))):r.active?r.start(T):TA?(nB(),BA=-.075,ZA.start(V)):AB()),v==null&&A.dusk&&!W&&A.sunset(!1),dQ.anchor(),A.shadow()}function yA(){return bB=Z+1,yB=p3(E),yB}function xA(){if(!yA())return null;let NA=E.ray(new gE(wQ.x,wQ.top+2,wQ.spawnZ),C0,2.4);return NA&&!NA.moving&&NA.normal.y>=.85?NA.point:null}function AB(){if(tB)return nB();let NA=xA();if(NA)return dA(NA);nB(),gQ("Launch deck damaged   /   Starting at street level",3.3)}function SA(){if(ZA.busy||zB)return gQ(ZA.holding?"Release the vehicle first":"Finish your move first",1.2);let NA=xA();if(!NA)return gQ("Launch deck damaged   /   Pause and restore city to rebuild",3.3);dQ.flush(),fB(),pB.clear(),DA(),dA(NA),dQ.anchor(),r.active&&r.update(0,uQ(),Q)}function dA(NA){uA=0,W=!0,d=1,eA=0,mB("hints").style.opacity=0,T.copy(NA),T.y+=.018,k.setScalar(0),V=0,BA=.025,x=S=0,p=!1,b=!0,kB=3.21,YQ=0,WB.copy(og(V,BA)),dB.set(1,0,0),Q.fov=55,A.shadow(),v==null&&!A.dusk&&A.sunset(!0),gQ(gB(qA,vA,mA),3.4)}function nB(){W=!1,d=IA=0,T.set(0,.021,320),V=-.575,BA=.166,p=!1,b=!0,WB.copy(og(V,BA)),dB.set(Math.cos(V),0,-Math.sin(V)),kB=4.26,YQ=.82,A.shadow()}function fB(){HA?.clear(),uA=0,pB.release(!0),CB=0,U.clear(),j=X=cB=RB=!1}function BB(){if(!(N||HA?.enabled||document.body.dataset.input==="gamepad")&&document.pointerLockElement!==Qe)try{Qe.requestPointerLock?.()?.catch?.(()=>{})}catch{}}function $A(NA=!1,TA=!1,QB=!1,JB=!1,zQ=KA.active){J!=="boot"&&(DB.hide(),e.init(),e.click(),fB(),J==="home"&&(q(),CC(!1),B.add(D.root),Q.clearViewOffset(),Q.fov=61,D.setSuit(m),document.body.classList.remove("inspecting"),B.userData.speedLines=0,mB("flash").style.opacity=0,D.root.visible=!0,h=null),NA||QB||zQ?tB=!1:(J==="home"||TA&&JB)&&(tB=JB),(J==="home"||QB)&&(eA=12),TA&&(FA.reset(),YA.reset(),I.reset(),E.reset(),C.reset(),w.reset(),o.reset(),M.reset(),s.reset(),n.reset(),iA=0,yB=!0,r.clear(),cA(!0,QB||ZA.incidents.active,zQ)),NA?(ZA.clear(),cA(!1),r.start(T)):QB&&!ZA.incidents.active?(r.clear(),nB(),BA=-.075,ZA.start(V)):J==="home"&&!TA&&AB(),J==="home"&&u(v),J="play",document.body.dataset.mode=J,dQ.anchor(),document.activeElement instanceof HTMLElement&&document.activeElement.blur(),ZA.dead||BB())}function uB(){J==="play"&&(o.riding&&gw(),J="pause",document.body.dataset.mode=J,fB(),dQ.flush(),document.pointerLockElement===Qe&&document.exitPointerLock(),mB("meridian").disabled=FA.falling||FA.wrecked||ZA.dead,mB("meridian").querySelector("small").textContent=FA.falling||FA.wrecked?"Skyport down":"Visit the skyport",mB("restart").querySelector("span").textContent=KA.active?"Restart invasion":"Restore city",mB("start").firstElementChild.textContent="Resume",mB("start").querySelector("small").textContent="Continue playing",mB("course").querySelector("small").textContent=r.active?"Leave the course":"Race the clock",mB("course").querySelector("span").textContent=r.active?"Free flight":"Gate run",e.update(!1,0,0,!1))}function TB(){o.riding&&gw(),fB(),r.clear(),ZA.clear(),cA(!1),J="home",document.body.dataset.mode=J,DB.hide(),mB("start").firstElementChild.textContent="Free flight",mB("start").querySelector("small").textContent="Explore the city",mB("course").querySelector("small").textContent="Race the clock",mB("course").querySelector("span").textContent="Gate run",B.userData.speedLines=0,mB("flash").style.opacity=0,F.scene.add(D.root),D.root.visible=!0,mB("zoom").lastElementChild.textContent="Inspect suit",y=l=0,L=2.76,e.update(!1,0,0,!1)}let DB=E3({mode:()=>J,pause:uB,play:$A,click:()=>e.click(),alive:()=>!ZA.dead}),UB=A3(mB("gallery").parentNode,{onChange:({view:NA})=>{CC(NA==="list"),e.click()}}),tQ=_4(mB("full").parentNode,{onChange:async({expanded:NA})=>{try{NA?await document.documentElement.requestFullscreen():await document.exitFullscreen()}catch{iQ()}}});function iQ(){tQ.setExpanded(!!document.fullscreenElement)}document.addEventListener("fullscreenchange",iQ),iQ();function $Q(){let NA=e.toggle();kQ(NA),Ee.saveMute(!NA)}function kQ(NA){mB("sound").setAttribute("aria-pressed",String(NA)),mB("sound").title=NA?"Mute sound [M]":"Enable sound [M]",mB("waves").setAttribute("d",NA?"M15 8q4 4 0 8m3-11q7 7 0 14":"M16 9l6 6m0-6-6 6")}mB("start").onclick=()=>$A(),mB("pier").onclick=()=>{J==="home"&&($A(),oC())};function XQ(){return!ZA.dead&&!r.active&&!ZA.incidents.active&&!KA.active}function xQ(){if(FA.falling||FA.wrecked||ZA.dead)return gQ("Skyport down   /   Restore city",1.8);if(ZA.busy||zB)return gQ("Finish your move first",1.2);dQ.flush(),fB(),pB.clear(),DA();let NA=FA.deckAt(0,12);T.copy(FA.world(new gE(0,NA?.035:12,12))),p=!NA,b=NA,BA=-.08,kB=5,YQ=.55,WB.copy(og(V,BA)),dB.set(1,0,0),eA=0,dQ.anchor(),A.shadow(),v==null&&A.sunset(!1),r.active&&r.update(0,uQ(),Q)}mB("meridian").onclick=()=>{$A(),xQ()},mB("invasion").onclick=()=>$A(!1,!0,!1,!1,!0);function oC(){if(!XQ())return gQ("Northstar Pier   /   Switch to Free flight",2.1);if(ZA.busy||zB)return gQ("Finish your move first",1.2);dQ.flush(),fB(),pB.clear(),DA(),o.stop(),T.set(-208,4.15,-987),BA=.034,kB=5,YQ=.41,WB.copy(og(V,BA)),dB.set(1,0,0),eA=0,dQ.anchor(),A.shadow()}let OC=mB("ride"),VC=mB("rideChoice");function rC(){let NA=!o.riding&&XQ()&&o.offer(T),TA=o.riding?o.name+"   /   Exit ride":NA?"Ride "+o.title(NA):"";VC.hidden=!NA||!o.atGate(T),OC.hidden=!TA,TA&&OC.lastElementChild.textContent!==TA&&(OC.lastElementChild.textContent=TA)}function ge(){!XQ()||ZA.busy||zB||!o.start(o.offer(T))||(dQ.flush(),fB(),pB.clear(),DA(),dQ.anchor(),o.seat(0,Q),T.copy(Q.position),dQ.anchor(),D.root.visible=hQ.visible=!1,document.body.classList.add("riding"),mB("flash").style.opacity=0,B.userData.speedLines=0,rC(),e.click(),A.shadow())}function gw(){let[NA,TA]=o.gate(o.riding);o.stop(),fB(),DA(),Q.up.copy(QE),Q.fov=61,D.root.visible=!0,document.body.classList.remove("riding"),T.set(NA,2.4,TA),WB.copy(og(V,BA)),dB.set(1,0,0),kB=4,YQ=.48,BA=.1,rC(),dQ.anchor(),e.click(),A.shadow()}mB("patrol").onclick=()=>$A(!1,!1,!0),mB("retry").onclick=()=>$A(!1,!0),mB("course").onclick=()=>{r.active?(r.clear(),$A()):$A(!0)},mB("restart").onclick=()=>$A(!1,!0),mB("next").onclick=()=>WQ(m+1),mB("prev").onclick=()=>WQ(m-1),mB("hangar").onclick=TB;function m8(){J==="home"&&(F.isOverview&&CC(!1),l=1-l,mB("zoom").lastElementChild.textContent=l?"Full suit":"Inspect suit",document.body.classList.toggle("inspecting",!!l))}mB("zoom").onclick=m8,mB("assemble").onclick=z,mB("inspect").ondblclick=NA=>{(!F.isOverview||F.pick(NA.clientX,NA.clientY,Q)<0)&&m8()},mB("inspect").onpointerdown=NA=>{h=NA.clientX,DQ=0,NA.currentTarget.setPointerCapture(NA.pointerId)},mB("inspect").onpointermove=NA=>{h!==null&&(DQ+=Math.abs(NA.clientX-h),L+=(NA.clientX-h)*.012,h=NA.clientX)},mB("inspect").onpointerup=NA=>{if(h===null||DQ>5||J!=="home"||!F.isOverview)return;let TA=F.pick(NA.clientX,NA.clientY,Q);TA>=0&&m!==TA&&WQ(TA)},mB("inspect").onlostpointercapture=()=>h=null,mB("lightMode").onclick=()=>{u(v==null?!0:v?!1:null),e.click()};function eI(){J!=="home"||!F.isOverview||(CC(!1),e.click(),mB("start").focus({preventScroll:!0}))}mB("equipArmor").onclick=eI;function Cw(){let NA=A.weather,TA=NA.next(J!=="play"),QB=NA.label==="Auto"?"Weather":NA.label,JB=mB("weatherMode");JB.dataset.weather=TA,JB.querySelector("span").textContent=QB,JB.title="Weather [O] \xB7 "+NA.label,JB.setAttribute("aria-label","Weather \xB7 "+NA.label),J==="play"&&gQ("Weather \xB7 "+NA.label,1.4),J==="pause"&&A.render(Z,T,0,0,k),e.click()}mB("weatherMode").onclick=Cw,mB("sound").onclick=$Q,document.addEventListener("pointerlockchange",()=>{!document.pointerLockElement&&J==="play"&&!ZA.dead&&uB()}),addEventListener("blur",()=>{fB(),uB()}),addEventListener("contextmenu",NA=>NA.preventDefault()),addEventListener("keydown",NA=>{let TA=NA.code;if(Ee.visible){TA==="Escape"&&(NA.preventDefault(),Ee.close());return}if(TA==="Comma"&&!dQ.open&&!mB("guide").open&&!NA.repeat&&!NA.ctrlKey&&!NA.metaKey){NA.preventDefault(),Ee.open();return}if(TA==="F3"&&!NA.altKey&&!NA.ctrlKey&&!NA.metaKey){NA.preventDefault(),NA.repeat||(xE.hidden=!xE.hidden,Ee.saveMeter(!xE.hidden),xE.textContent="FPS",tI=mD=0);return}if(!dQ.open&&(["AltLeft","AltRight","Space","ArrowDown","ArrowUp","ArrowRight","ArrowLeft","Tab"].includes(TA)&&J==="play"&&NA.preventDefault(),!NA.repeat)){if(mB("guide").open){(TA==="KeyH"||TA==="Escape")&&(NA.preventDefault(),DB.dismiss(TA==="KeyH"));return}if(o.riding&&TA!=="KeyM"&&TA!=="KeyN"&&TA!=="KeyO"){TA==="Enter"||TA==="Escape"?(NA.preventDefault(),gw()):TA==="KeyP"&&uB();return}if(TA==="KeyH"){DB.open();return}if(TA==="KeyM"){$Q();return}if(TA==="KeyO"){NA.repeat||Cw();return}if(TA==="KeyN"){J==="play"?u(!A.dusk):mB("lightMode").click();return}if(J==="home"&&TA==="KeyY"){z();return}if(J==="home"&&(TA==="KeyG"||TA==="Escape"&&F.isOverview)){CC(!F.isOverview);return}if(J==="home"&&F.isOverview){if(/^Digit[1-9]$/.test(TA)){WQ(Number(TA.slice(-1))-1);return}if(TA==="ArrowLeft"||TA==="ArrowRight"){NA.preventDefault(),WQ(m+(TA==="ArrowRight"?1:-1));return}if(TA==="Enter"&&(!document.activeElement?.matches("button")||document.activeElement.matches("#next,#prev,#gallery"))){NA.preventDefault(),eI();return}}if(J!=="play"){TA==="Enter"&&document.activeElement.tagName!=="BUTTON"&&$A(),J==="pause"&&TA==="KeyP"&&$A();return}if(ZA.dead){TA==="KeyR"||TA==="Enter"?mB("retry").click():(TA==="Escape"||TA==="KeyP")&&uB();return}if(TA==="Digit7"&&!NA.altKey&&!NA.ctrlKey&&!NA.metaKey){xQ();return}if(TA==="KeyG"&&!NA.altKey&&!NA.ctrlKey&&!NA.metaKey){oC();return}if(TA==="KeyY"&&XQ()&&o.cycle(T)){rC(),e.click();return}if(TA==="Enter"){ge();return}if((TA==="KeyI"||TA==="Home")&&!NA.ctrlKey&&!NA.metaKey&&!NA.altKey){NA.preventDefault(),SA();return}if(U.add(TA),__spActive()&&__spKey(NA,TA))return;if(TA==="Digit5"){pB.shield();return}if(TA==="Digit6"){!ZA.holding&&!ZA.busy&&!KB&&!VB.name&&pB.attach()&&(!p&&b&&(i.wash(T,LA.color,.55,!1),T.y+=.045,k.y=Math.max(k.y,5)),p=!0,b=W=!1,CB=0);return}if(TA==="Space"&&!p&&b&&(CB=.001),["KeyJ","KeyK","KeyL","KeyT","Digit1","Digit2","Digit3","Digit4","Tab"].includes(TA)&&ZA.input(TA,V,b&&!p),!(ZA.state.action==="sweep"&&TA!=="KeyR"&&TA!=="KeyP"&&TA!=="Escape"&&TA!=="KeyH"&&TA!=="KeyM")&&!(ZA.state.action==="backroll"&&(TA==="KeyV"||TA==="KeyF"))){if(TA==="KeyV"&&b&&!p){let QB=H("KeyS")&&!ZA.busy&&f.spring(T,k,og(V,0));p=!0,b=!1,QB?(T.y+=.008,CB=0):(k.y=6,k.addScaledVector(og(V,0),12),T.y+=.09)}if(p&&!KB){TA==="Space"&&VB.arm();let QB=+H("KeyD")-H("KeyA");if(!ZA.busy&&!f.busy&&(TA==="KeyU"||TA==="KeyV"&&QB)){!VB.begin(TA,QB,k,V,T.y)&&VB.ceiling&&gQ("Too close to the flight ceiling",1.25);return}VB.name||f.key(TA,T,k,WB,dB)}if(TA==="KeyU"&&!p&&!DB.pinned&&gQ(gB(zA,lA,hA),1.25),TA==="KeyR"){KA.active?$A(!1,!0):cA();return}if(TA==="KeyX"&&GB<=0&&ZA.startAction("fracture")&&(zB={age:0,stage:0},GB=6,e.click()),TA==="KeyE"&&p&&(ZA.holding?ZA.input(TA,V):rA<=0&&ZA.state.action!=="airdrop"&&(KB=!0,k.y=-62)),(TA==="Escape"||TA==="KeyP")&&uB(),TA==="KeyF"&&(KB=!1,p=!p,p&&(b&&ht(0),b=!1,k.y=Math.max(k.y,11),T.y+=.12)),TA==="KeyQ"&&rA<=0&&ZA.startAction("shock")){let QB=uQ(),JB=17*LA.damage;IC(QB,JB,QE.clone())&&s.hit(QB,QE,1.3,!0),ZA.incidents.active&&ZA.incidents.area(QB,JB,55*LA.damage,QE,"shock"),i.wave(QB,JB),e.impact(!0),sA=.25,aA=.8,rA=3.6}}}}),addEventListener("keyup",NA=>{XI.down(NA.code)||HA?.down(NA.code)||(U.delete(NA.code),NA.code==="Digit6"&&pB.release()),__spActive()&&__spKeyUp(NA.code)}),addEventListener("mousemove",NA=>dE(NA.movementX,NA.movementY));function dE(NA,TA){if(J!=="play"||ZA.dead)return;if(o.riding){o.look(QD(NA,-160,160),QD(TA,-160,160));return}let QB=X?.00132:.00206,JB=QD(NA,-160,160);V-=JB*QB,x=QD(x-JB*.009,-.7,.7),BA=QD(BA-TA*QB,-1.43,1.43),__spLookMark&&__spLookMark()}function VI(NA,TA){TA&&(J!=="play"||ZA.dead||o.riding)||(NA===0&&(j=TA,TA&&ZA.canFire&&(RB=!0)),NA===2&&(X=TA))}Qe.addEventListener("mousedown",NA=>{J!=="play"||ZA.dead||o.riding||(__spActive()?__spMouse(NA.button,1):(BB(),VI(NA.button,!0)))}),addEventListener("mouseup",NA=>{__spActive()?__spMouse(NA.button,0):(NA.button===0&&(j=!1),NA.button===2&&(X=!1))});function ht(NA){mQ=.22,k.y=20,NA&&k.addScaledVector(og(V,0),NA*6.2),i.wash(T,LA.color,1,!1),sA=Math.max(sA,.081),aA=Math.max(aA,.094)}function CE(NA){VB.rebound(k,NA)&&(f.collide(),_A=.095,i.flash(uQ(),LA.color,2.1,.12),sA=Math.max(sA,.083))}/*SPIDER_SYSTEM_V6*//* ===== SPIDER-SYSTEM v6.1 :: skill attacks, landing tiers, wall transitions ====
+   v6.1 gap pass: skills on X/U/J/K/L/T (heavy d7 chain, range e5/e6+e7, float
+   launcherS->launcher->f6, rush d4->d5 x2 + dash, web twist, web clap), punch/
+   kick/blow combo extras, landing severity (jumpEnd/jumpIdleEnd/landS/landB/
+   diveStraight/roll/jumpHiEnd), standing high jump (jump_from_idle_high),
+   swing idle transitions (swIdleDown/swMoveDown2Idle/swHeadFix/swUp2/
+   swMoveUpToDown/swIdleJump), wall climb cycle + walk<->run, quit variants
+   (ovOutP1-4/ovOutDive/ovOutBack/ovAirDive), shootEnd, gRun2I, wPullOK,
+   zip rotate tricks, 3-cycle idle fidgets (sign), hopL, entKick, spFist2 =====
    v4 kept: swingverse camera (drawn yaw/pitch, free coast, shoulder lead),
    wall crawl/run/mantle/jump, catapult, parkour vaults/hurdles, combat.
 
@@ -8073,11 +8094,11 @@ var SP={mode:"ground",myaw:null,cy:null,cp:null,idleT:9,lean:0,leanPrev:null,
  lmb:!1,rmb:!1,lmbT:0,shotCool:0,combo:0,comboT:9,attackT:0,shootT:0,chainB:0,
  finT:0,finPrev:9,finCool:0,ultT:0,ultCool:0,ultHits:[0,0,0],
  dodgeT:0,dodgeDir:"B",dodgeAlt:!1,dodgeV:new gE,ctrT:0,ctrDir:"F",ctrPre:"B",ctrCool:0,
- sealT:0,finUsed:0,pullT:0,pullFailT:0,pullOK:!1,pullDir:new gE,idleFxT:3,fxAlt:!1,gfiSet:!1,ultAlt:!1,catAirQ:0,landT:0,landRoll:!1,swVert:!1,swVertAlt:!1,
+ sealT:0,finUsed:0,pullT:0,pullFailT:0,pullOK:!1,pullDir:new gE,idleFxT:3,fxAlt:!1,gfiSet:!1,ultAlt:!1,catAirQ:0,landT:0,landRoll:!1,landDive:!1,swVert:!1,swVertAlt:!1,skillT:0,skillKind:"",skillHits:[],skillCool:0,skillAlt:!1,highJump:!1,swRecT:0,fxN:0,
  jumpBuf:0,jumpT:9,airT:9,groundedT:9,landVy:0,dive:!1,diveLand:!1,swDown:!1,
  moveT:9,stoppedT:9,speedPrev:0,ov:null,ovT:0,ovCool:0,ovTs:1,shotEvt:[],prevB:!0,prevVy:0,webCastT:0,
  spDn:0,vaultCool:0,
- wall:{on:!1,mode:"crawl",n:new gE,up:new gE,right:new gE,runDir:1,t:0,cool:0,charge:0,mvT:0,mantleT:0,top:new gE}};
+ wall:{on:!1,mode:"crawl",n:new gE,up:new gE,right:new gE,runDir:1,t:0,cool:0,charge:0,mvT:0,mantleT:0,climbT:0,climbN:0,top:new gE}};
 function __spActive(){return m===27&&J==="play"&&!ZA.dead}
 function __spCy(){return SP.cy==null?V:SP.cy}
 function __spCp(){return SP.cp==null?BA:SP.cp}
@@ -8090,7 +8111,7 @@ function __spDetach(QA){let TA=SP;if(!TA.sw.attached)return;
  TA.sw.attached=!1,TA.sw.quitT=.42,TA.sw.cool=.26;
  if(QA&&!b){let JB=new gE().copy(T).addScaledVector(QE,1.05).sub(TA.sw.anchor).normalize();
   JB.y<0?(k.multiplyScalar(1.09),k.y+=3.4):k.y+=1.2}}
-function __spOutOv(){let QA=k.length();return QA<18?"ovOut1":QA<26?"ovOut2":QA<34?"ovOut3":Math.random()<.5?"swHead2Out":"ovOut4"}
+function __spOutOv(){let QA=k.length();return +H("KeyS")&&!+H("KeyW")&&QA>4?"ovOutBack":k.y>7?(QA<22?"ovOutP1":QA<30?"ovOutP2":QA<38?"ovOutP3":"ovOutP4"):QA<18?"ovOut1":QA<26?"ovOut2":QA<34?"ovOut3":Math.random()<.5?"swHead2Out":"ovOut4"}
 function __spZipCancel(){let QA=SP;QA.zip.endK=Math.hypot(k.x,k.z)>7.5?"run":"crouch",QA.zip.on=!1,QA.zip.cool=.35}
 function __spZipKind(QA,TA){let JB=QA.x*Math.cos(__spCy())-QA.z*Math.sin(__spCy());
  if(QA.y>.55)return"twohands";if(JB>.45)return"right";if(JB<-.45)return"left";return TA<20?"short":"long"}
@@ -8157,20 +8178,28 @@ function __spVault(){let TA=SP,cy=__spCy(),GD=og(cy,0);
  k.y=QD(Math.sqrt(68*(De+.35)),6.2,10.8),b=!1,TA.airT=0,TA.vaultCool=.8,TA.moveT=0,e.click();
  let br=+H("KeyD")-H("KeyA");
  De>.95?__spOv(["pkCar1","pkCar2","pkCar3"][Math.random()*3|0],.8,1.35):
-  De<.75?__spOv(br>0?"hurdleR":br<0?"hurdleL":"hop",.62,1.7):
+  De<.75?__spOv(br>0?"hurdleR":br<0?"hurdleL":Math.random()<.5?"hop":"hopL",.62,1.7):
   __spOv(Math.random()<.5?"vault":"runClimb",.85,1.15)}
+function __spSkill(QA){let TA=SP;
+ if(!b||TA.skillT>0||TA.attackT>0||TA.finT>0||TA.ultT>0||TA.ctrT>0||TA.dodgeT>0||TA.skillCool>0||TA.sw.attached||TA.zip.on||TA.wall.on)return;
+ TA.skillAlt=!TA.skillAlt,
+ TA.skillKind=QA==="KeyX"?"Heavy":QA==="KeyU"?"Range":QA==="KeyJ"?"Float":QA==="KeyK"?"Rush":QA==="KeyL"?"Twist":"Clap",
+ TA.skillT=TA.skillKind==="Heavy"?1.62:TA.skillKind==="Range"?1.5:TA.skillKind==="Float"?1.35:TA.skillKind==="Rush"?1.9:TA.skillKind==="Twist"?1.55:1.9,
+ TA.skillHits=TA.skillKind==="Heavy"?[.62]:TA.skillKind==="Range"?[.72]:TA.skillKind==="Float"?[.68]:TA.skillKind==="Rush"?[1.05,.45]:TA.skillKind==="Twist"?[.78]:[.95],
+ TA.skillCool=TA.skillT+2.2,TA.attackT=TA.skillT,TA.moveT=0,TA.combo=0,TA.comboT=0,
+ gQ("Skill   /   "+TA.skillKind,.7),e.click()}
 function __spKey(QA,TA){
  if(TA==="Space"){QA.preventDefault();
   let JB=SP;
   if(JB.wall.on){QA.repeat||(JB.spDn=1e-4);return !0}
-  if(JB.sw.attached){__spDetach(!0),k.length()>16&&__spOv("ovAirJump",.5);return !0}
+  if(JB.sw.attached){H("KeyS")?(__spDetach(!1),__spOv("ovAirDive",.5,1),k.y=Math.min(k.y,-6)):(__spDetach(!0),k.length()>16?__spOv("ovAirJump",.5):k.length()<7&&__spOv("swIdleJump",.6,1.1));return !0}
   if(b)JB.jumpBuf=.3;
   return !0}
  if(TA==="KeyE"){let JB=SP;
   if(JB.wall.on){__spWallOff(),k.copy(JB.wall.n).multiplyScalar(-1.6),__spOv("wLeaveT",.4,1.2);return !0}
   if(JB.sw.attached){__spDetach(!1),JB.dive=!0;
    let zQ=+H("KeyD")-H("KeyA");
-   __spOv(zQ>0?"ovQuitFR":zQ<0?"ovQuitFL":"ovQuit",zQ?.55:.4)}
+   __spOv(zQ>0?"ovQuitFR":zQ<0?"ovQuitFL":k.y<-3?"ovOutDive":"ovQuit",zQ?.55:.4)}
   return !0}
  if(TA==="KeyC"){let JB=SP;
   if(!QA.repeat&&JB.attackT<=0&&!JB.sw.attached&&!JB.zip.on&&!JB.wall.on&&JB.finT<=0&&JB.ultT<=0&&JB.ctrT<=0){
@@ -8187,10 +8216,13 @@ function __spKey(QA,TA){
  if(TA==="KeyF"){let JB=SP;
   if(b&&JB.attackT<=0&&JB.zip.on===!1&&JB.sw.attached===!1&&JB.finT<=0&&JB.ultT<=0&&JB.dodgeT<=0&&JB.ctrT<=0&&JB.wall.on===!1){
    if(JB.combo>=7&&JB.comboT<1.4&&JB.finCool<=0)__spFinisher();
-   else{JB.combo===1&&Math.hypot(k.x,k.z)>7&&__spOv((+H("KeyD")-H("KeyA"))>0?"sw2AtkR":(+H("KeyD")-H("KeyA"))<0?"sw2AtkL":"sw2AtkB",.45,1.2),
-    JB.combo===1&&Math.hypot(k.x,k.z)<=3&&__spOv("entStart",.45,1.15),
+   else{JB.combo===1&&Math.hypot(k.x,k.z)>7&&__spOv(Math.random()<.45?"entKick":(+H("KeyD")-H("KeyA"))>0?"sw2AtkR":(+H("KeyD")-H("KeyA"))<0?"sw2AtkL":"sw2AtkB",.45,1.2),
+    JB.combo===1&&Math.hypot(k.x,k.z)<=3&&__spOv(Math.random()<.4?"punchA1":"entStart",.45,1.15),
     JB.combo=JB.combo>=(JB.chainB>0?5:7)?1:JB.combo+1,
-    JB.combo===4&&Math.random()<.5&&__spOv(Math.random()<.5?"spFist":"spShield",.55,1.1),
+    JB.combo===4&&Math.random()<.6&&__spOv(["spFist","spShield","spFist2"][Math.random()*3|0],.55,1.1),
+    JB.combo===5&&Math.random()<.45&&__spOv("kickA2t3",.55,1.1),
+    JB.combo===6&&Math.random()<.35&&__spOv("blow",.6,1.1),
+    JB.combo===7&&Math.random()<.45&&__spOv("kickA3t4",.6,1.05),
     JB.attackT=(JB.chainB>0?[.75,.5,.5,.5,.9]:[.8,.82,.66,.79,.63,.73,.97])[JB.combo-1],
     JB.comboT=0,__spComboHit(JB.combo,JB.chainB>0?"b":"a")}}
   return !0}
@@ -8201,7 +8233,8 @@ function __spKey(QA,TA){
     k.addScaledVector(JB.pullDir,JB.pullOK?12:2),b&&(k.y=Math.max(k.y,4.5),b=!1,TA.airT=0)}
    else JB.pullFailT=.62}
   return !0}
- if(TA==="Digit5"||TA==="Digit6"||TA==="KeyX"||TA==="KeyU"||TA==="KeyJ"||TA==="KeyK"||TA==="KeyL"||TA==="KeyT"||TA==="Tab")return !0;
+ if(TA==="KeyX"||TA==="KeyU"||TA==="KeyJ"||TA==="KeyK"||TA==="KeyL"||TA==="KeyT"){__spSkill(TA);return !0}
+ if(TA==="Digit5"||TA==="Digit6"||TA==="Tab")return !0;
  return !1}
 function __spKeyUp(QA){let TA=SP;
  if(QA==="Space"&&TA.spDn>0){TA.spDn=0;
@@ -8215,7 +8248,7 @@ function __spMouse(QA,TA){
 function __spStance(){let QA=SP;
  return QA.wall.on?(QA.wall.charge>.04?"Catapult":QA.wall.mode==="run"?"Wall run":"Wall crawl"):
   QA.ultT>0?"Ultimate":QA.finT>0?"Finisher":QA.ctrT>0?"Counter":QA.dodgeT>0?"Dodge":
-  QA.sw.attached?"Web swing":QA.zip.on?"Web zip":QA.attackT>0?"Combo":!b?QA.dive?"Dive":"Airborne":H("ShiftLeft","ShiftRight")?"Sprint":"Ground"}
+  QA.skillT>0?"Skill   /   "+QA.skillKind:QA.sw.attached?"Web swing":QA.zip.on?"Web zip":QA.attackT>0?"Combo":!b?QA.dive?"Dive":"Airborne":H("ShiftLeft","ShiftRight")?"Sprint":"Ground"}
 function __spState(){let QA=SP,TA=QA.shotEvt;QA.shotEvt=[];
  return{pos:T,vel:k,anchor:QA.sw.anchor,side:QA.sw.side,ropeOn:QA.sw.attached,
   mode:QA.mode,sw:{t:QA.sw.t,fromGround:QA.sw.fromGround,quitT:QA.sw.quitT,attached:QA.sw.attached,kind:QA.sw.kind},
@@ -8223,10 +8256,10 @@ function __spState(){let QA=SP,TA=QA.shotEvt;QA.shotEvt=[];
   jumpT:QA.jumpT,airT:QA.airT,groundedT:QA.groundedT,landVy:QA.landVy,
   moveT:QA.moveT,stoppedT:QA.stoppedT,speedPrev:QA.speedPrev,
   attackT:QA.attackT,combo:QA.combo,comboT:QA.comboT,chainB:QA.chainB,shootT:QA.shootT,ov:QA.ov,ovT:QA.ovT,ovTs:QA.ovTs,
-  wall:{on:QA.wall.on,mode:QA.wall.mode,charge:+QA.wall.charge.toFixed(2),mvT:QA.wall.mvT,mantleT:QA.wall.mantleT,
+  wall:{on:QA.wall.on,mode:QA.wall.mode,charge:+QA.wall.charge.toFixed(2),mvT:QA.wall.mvT,mantleT:QA.wall.mantleT,climbT:+QA.wall.climbT.toFixed(2),climbN:QA.wall.climbN,
    n:{x:+QA.wall.n.x.toFixed(2),y:+QA.wall.n.y.toFixed(2),z:+QA.wall.n.z.toFixed(2)}},
   dodge:{t:QA.dodgeT,dir:QA.dodgeDir,alt:QA.dodgeDir==="A"},ctrT:QA.ctrT,ctrDir:QA.ctrDir,ctrPre:QA.ctrPre,finT:QA.finT,ultT:QA.ultT,ultAlt:QA.ultAlt,
- sealT:QA.sealT,landT:QA.landT,landRoll:QA.landRoll,pullT:QA.pullT,pullFailT:QA.pullFailT,hSpd:Math.hypot(k.x,k.z),swVert:QA.swVert,swVertAlt:QA.swVertAlt,
+ sealT:QA.sealT,landT:QA.landT,landRoll:QA.landRoll,landDive:QA.landDive,highJump:QA.highJump,skillT:QA.skillT,skillKind:QA.skillKind,skillAlt:QA.skillAlt,swRecT:+QA.swRecT.toFixed(2),vyPrev:+QA.prevVy.toFixed(2),pullT:QA.pullT,pullFailT:QA.pullFailT,hSpd:Math.hypot(k.x,k.z),swVert:QA.swVert,swVertAlt:QA.swVertAlt,
   grounded:b,vy:k.y,speed:k.length(),yaw:V,myaw:QA.myaw,shotEvt:TA}}
 /* --- Spider-Man camera tuning, consumed by the shared boom in Ce() --- */
 function __spCamFov(){let QA=SP,TA=k.length(),JB=55.5+Math.min(13,TA*.16);
@@ -8263,16 +8296,17 @@ function __spStep(QA){
  // camera boom basis follows the DRAWN view exactly
  WB.copy(og(__spCy(),__spCp())),dB.set(Math.cos(__spCy()),0,-Math.sin(__spCy()));
  TA.sw.cool-=QA,TA.zip.cool-=QA,TA.shotCool-=QA,TA.attackT-=QA,TA.shootT-=QA,TA.jumpBuf-=QA,TA.jumpT+=QA,TA.airT+=QA,TA.groundedT+=QA,TA.lmbT+=QA,TA.sw.quitT-=QA,TA.zip.endT-=QA,TA.webCastT-=QA,TA.comboT+=QA,TA.ovT-=QA,TA.ovCool-=QA,
- TA.finT-=QA,TA.finCool-=QA,TA.ultT-=QA,TA.ultCool-=QA,TA.dodgeT-=QA,TA.ctrT-=QA,TA.ctrCool-=QA,TA.vaultCool-=QA,
+ TA.finT-=QA,TA.finCool-=QA,TA.ultT-=QA,TA.ultCool-=QA,TA.dodgeT-=QA,TA.ctrT-=QA,TA.ctrCool-=QA,TA.vaultCool-=QA,TA.skillT-=QA,TA.skillCool-=QA,
  TA.landT-=QA,TA.sealT-=QA,TA.pullT-=QA,TA.pullFailT-=QA,TA.catAirQ-=QA;
  TA.finT<=0&&TA.finT>-QA&&TA.finUsed&&(TA.finUsed=0,TA.sealT=2.05,TA.attackT=2.05,TA.moveT=0);
  TA.catAirQ>0&&TA.catAirQ-QA<=0&&__spOv("catAir",.5,1);
+ TA.pullT<=0&&TA.pullT>-QA&&TA.pullOK&&(TA.pullOK=!1,__spOv("wPullOK",.4,1));
  TA.comboT>1.1&&(TA.combo=0);
  TA.dive=JB;
  let WA=TA.wall;
  WA.cool-=QA;
  // --- wall system ---------------------------------------------------------
- if(WA.on){TA.mode="wall",WA.t+=QA,WA.mvT-=QA;
+ if(WA.on){TA.mode="wall",WA.t+=QA,WA.mvT-=QA,WA.climbT-=QA;
   if(WA.mantleT>0){WA.mantleT-=QA,k.set(0,0,0),
    T.lerp(WA.top,1-Math.exp(-QA*6.5)),
    WA.mantleT<=0&&(b=!0,TA.groundedT=0,TA.landVy=-1,WA.cool=.7)}
@@ -8287,18 +8321,19 @@ function __spStep(QA){
       let ww=Eg(De,C0,2.8,.3,!1,!0);
       ww&&ww.normal.y>.65&&(WA.top.copy(ww.point).addScaledVector(WA.n,.55),WA.mantleT=1.05,__spOv("wallRoof",1.05,1))}}
     if(WA.mantleT<=0){
+     fwIn>0&&WA.mode==="crawl"&&WA.n.y<.18&&WA.t>.6&&TA.spDn<=0&&(WA.mode="run",WA.t=0,WA.runDir=og(__spCy(),0).dot(WA.right)>=0?1:-1,TA.ovCool<=0&&__spOv("wWalk2Run",.5,1));
      if(WA.mode==="run"){
       let GD=Math.max(Math.min(Math.hypot(k.x,k.z)||11,15.5)-QA*2,9.5);
       k.copy(WA.right).multiplyScalar(WA.runDir*GD),k.y=Math.max(-2.5,k.y-8*QA);
       let Xr=Eg(T.clone().addScaledVector(QE,1),k.clone().normalize(),1.5,.34,!1,!0);
       (!Xr||WA.t>3)?(k.copy(WA.right).multiplyScalar(WA.runDir*10.5).addScaledVector(WA.n,4.5).addScaledVector(QE,7.5),
        b=!1,__spWallOff(),__spOv("wOut",.5,1)):
-       fwIn<0&&(__spWallOff(),k.set(0,0,0))
+       fwIn<0&&(WA.mode="crawl",TA.ovCool<=0&&__spOv("wRun2Walk",.5,1),k.set(0,0,0))
      }else{
       let GD=WA.up.clone().multiplyScalar(fwIn).addScaledVector(WA.right,sdIn);
       if(GD.lengthSq()>.03&&TA.spDn<=0){GD.normalize();
        let Xr=zQ?7.4:4.8,De=Eg(T.clone().addScaledVector(QE,1.05),GD,Xr*QA+.06,.34,!1,!0);
-       T.addScaledVector(GD,De?Math.max(0,De.distance-.035):Xr*QA),WA.mvT=.14}
+       T.addScaledVector(GD,De?Math.max(0,De.distance-.035):Xr*QA),WA.mvT=.14,GD.y>0&&WA.climbT<=0&&(WA.climbT=.92,WA.climbN=(WA.climbN||0)%4+1)}
       k.set(0,0,0)}}}}}
  // --- wall attach probe ----------------------------------------------------
  else if(!TA.sw.attached&&!TA.zip.on&&WA.cool<=0&&TA.attackT<=0&&TA.finT<=0&&TA.ultT<=0&&TA.dodgeT<=0&&TA.ovT<=0){
@@ -8317,7 +8352,7 @@ function __spStep(QA){
     __spOv(b?"idle2Wall":"toWall",.42,1.1),i.scuff(T.clone(),WA.n),b=!1}}}}
  // jump is consumed FIRST so a pending jump is never pre-empted by the swing cast
  if(TA.jumpBuf>0&&b&&!TA.sw.attached&&!TA.zip.on&&!TA.wall.on&&TA.attackT<=0&&TA.finT<=0&&TA.ultT<=0&&TA.dodgeT<=0){
-  k.y=13.4,TA.jumpBuf=0,TA.jumpT=0,b=!1,TA.airT=0,sA=Math.max(sA,.012),i.scuff(T.clone(),dB)}
+  k.y=Math.hypot(k.x,k.z)<3?15.1:13.4,TA.highJump=Math.hypot(k.x,k.z)<3,TA.jumpBuf=0,TA.jumpT=0,b=!1,TA.airT=0,sA=Math.max(sA,.012),i.scuff(T.clone(),dB)}
  let FQ=fwIn||sdIn;
  // --- swing cast (LMB held): TASM2 fact fix - the web NEVER attaches to a
  //     building; it fires to a VIRTUAL anchor in the sky ahead of travel ---
@@ -8338,7 +8373,7 @@ function __spStep(QA){
     k.addScaledVector(vt,(9-ts)*.9)}}}
  // --- swing pendulum: TASM2 rope constraint (conservative) -----------------
  if(TA.sw.attached){TA.sw.t+=QA,TA.mode="swing";
-  TA.swDown=H("KeyS");
+  {let _sd=H("KeyS");TA.swRecT-=QA,!_sd&&TA.swDown&&(TA.swRecT=.55),TA.swDown=_sd}
   TA.sw.t>.34&&TA.sw.t-QA<=.34&&TA.ovCool<=0&&__spOv("swStart2Head",.5,1);
   k.y-=20.5*QA;
   let GD=new gE().copy(T).addScaledVector(QE,1.05).sub(TA.sw.anchor),Xr=GD.length();
@@ -8373,7 +8408,7 @@ function __spStep(QA){
   TA.sw.t>12&&k.lengthSq()<9&&__spDetach(!1)}
  // --- zip grapple physics ---
  else if(TA.zip.on){TA.zip.t+=QA,TA.mode="zip";
-  TA.zip.t>.55&&TA.ovCool<=0&&Math.random()<.35&&__spOv(Math.random()<.5?"zipGyroL":"zipGyroR",.7,1.1);
+  TA.zip.t>.55&&TA.ovCool<=0&&Math.random()<.35&&__spOv(["zipGyroL","zipGyroR","zipRotL","zipRotR"][Math.random()*4|0],.7,1.1);
   let GD=new gE().copy(TA.zip.dir).multiplyScalar(Math.min(37,11+T.distanceTo(TA.zip.target)*.55));
   k.lerp(GD,1-Math.exp(-QA*8.5)),k.lengthSq()>1849&&k.setLength(43);
   let Xr=uQ().distanceTo(TA.zip.target);
@@ -8392,7 +8427,7 @@ function __spStep(QA){
     TA.comboT<1.4&&FQ&&TA.stoppedT<.02&&TA.ovCool<=0&&__spOv("idle2Run",.4,1.2);
     k.x=Og(k.x,GD.x*Xr,17,QA),k.z=Og(k.z,GD.z*Xr,17,QA),k.y=Math.max(-34,k.y-34*QA);
     TA.landT>0&&!TA.landRoll&&(k.x=Og(k.x,0,10,QA),k.z=Og(k.z,0,10,QA));
-    if(TA.jumpBuf>0){k.y=13.4,TA.jumpBuf=0,TA.jumpT=0,b=!1,TA.airT=0,sA=Math.max(sA,.012),i.scuff(T.clone(),dB)}
+    if(TA.jumpBuf>0){k.y=Math.hypot(k.x,k.z)<3?15.1:13.4,TA.highJump=Math.hypot(k.x,k.z)<3,TA.jumpBuf=0,TA.jumpT=0,b=!1,TA.airT=0,sA=Math.max(sA,.012),i.scuff(T.clone(),dB)}
     else TA.vaultCool<=0&&TA.attackT<=0&&TA.dodgeT<=0&&k.length()>7.5&&__spVault()}}
   else{TA.airT+=0;
    TA.airT<.22&&TA.speedPrev>11&&k.y<1.5&&TA.ovCool<=0&&__spOv(Math.random()<.3?"pkRoofStar":"pkRoof",.7,1.15);
@@ -8403,6 +8438,13 @@ function __spStep(QA){
  if(TA.finT>0){if(TA.finPrev>1.75&&TA.finT<=1.75)__spFinPulse();TA.finPrev=TA.finT}
  if(TA.ultT>0){for(let pi=0;pi<3;pi++)TA.ultHits[pi]>0&&(TA.ultHits[pi]-=QA,TA.ultHits[pi]<=0&&__spUltPulse(pi));
   k.x=Og(k.x,0,20,QA),k.z=Og(k.z,0,20,QA),k.y=Math.max(-8,k.y-12*QA)}
+ if(TA.skillT>0)for(let pi=0;pi<TA.skillHits.length;pi++){let ht=TA.skillHits[pi];
+  if(ht>0){TA.skillHits[pi]=ht-QA;
+   if(TA.skillHits[pi]<=0){let JB=og(__spCy(),0),zQ=new gE().copy(T).addScaledVector(JB,TA.skillKind==="Range"?11:2.2),
+    DMG=TA.skillKind==="Heavy"?88:TA.skillKind==="Range"?46:TA.skillKind==="Float"?38:TA.skillKind==="Rush"?34:TA.skillKind==="Twist"?52:58;
+    ZA.incidents&&ZA.incidents.area(zQ,TA.skillKind==="Range"?3.4:3.1,DMG*LA.damage,TA.skillKind==="Float"?new gE(0,1,0):JB,TA.skillKind==="Twist"?"web":"melee"),
+    s.hit(zQ,JB,1.6,!0),e.combat("hit"),sA=Math.max(sA,.09),
+    TA.skillKind==="Rush"&&pi===0&&(k.addScaledVector(JB,8.5),TA.moveT=0)}}}
  // --- integrate + capsule sweep (shared world colliders) ---
  mQ=Math.max(0,mQ-QA),TA.prevB=b;
  let GD2=k.clone().multiplyScalar(QA);
@@ -8426,6 +8468,7 @@ function __spStep(QA){
  // --- terrain clamp / water / city limits / ceiling ---
  let Mc=M.ground(T.x,T.z);
  if(T.y<=Mc+.025){
+  TA.landVy=Math.min(TA.prevVy,k.y),!TA.prevB&&TA.dive&&(TA.diveLand=!0,TA.dive=!1),
   T.y=Mc+.021,k.y=Math.max(0,k.y);
   if(M.ground.isWater(T.x,T.z))T.y=Math.max(T.y,Mc+.2);
   b=!0}
@@ -8460,11 +8503,12 @@ function __spStep(QA){
  TA.comboT>1.4&&(TA.gfiSet=!1);
  if(b&&TA.attackT<=0&&TA.finT<=0&&TA.ctrT<=0&&TA.dodgeT<=0&&!TA.sw.attached&&!TA.zip.on&&!TA.wall.on){
   FQ?TA.idleFxT=0:TA.idleFxT+=QA;
-  TA.idleFxT>7&&TA.speed<2&&(TA.fxAlt=!TA.fxAlt,__spOv(TA.fxAlt?"idleTricky":"idle2I",1.4,1),TA.idleFxT=0)}
+  TA.idleFxT>7&&TA.speed<2&&(TA.fxN=((TA.fxN||0)+1)%3,__spOv(TA.fxN===2?"sign":TA.fxN===1?"idleTricky":"idle2I",1.4,1),TA.idleFxT=0)}
  // --- landing bookkeeping ---
  if(!TA.prevB&&b&&TA.prevVy<-8){
   i.scuff(T.clone(),dB),TA.prevVy<-17&&(e.impact(),sA=Math.max(sA,.085));
-  TA.landT=.62,TA.landRoll=Math.hypot(k.x,k.z)>11||TA.prevVy<-26||TA.diveLand,TA.diveLand=!1;
+  {let lr=Math.hypot(k.x,k.z)>11||TA.prevVy<-26;
+   TA.landT=.62,TA.landRoll=lr,TA.landDive=TA.diveLand&&!lr&&Math.hypot(k.x,k.z)<7,TA.diveLand=!1,TA.highJump=!1}
   TA.sw.quitT>0&&(TA.sw.quitT=0)}
  TA.speedPrev=k.length(),TA.prevVy=k.y}
 if(typeof globalThis<"u")globalThis.__SPD=()=>({mode:SP.mode,swing:SP.sw.attached,rope:+SP.sw.rope.toFixed(1),zip:SP.zip.on,grounded:b,fly:p,suit:m,jsMode:J,
