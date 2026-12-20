@@ -27,8 +27,14 @@
     "file": "mod-spiderman/public/index.html",
     "bytes": 19913354,
     "sha256": "9fb5b01aa73afe4e75d585d323e759eeef4a451dc26f0442abfd06f5be4f6f8b",
-    "parent_v62": {"bytes": 19913183, "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b"},
-    "parent_v61c": {"bytes": 19906420, "sha256": "20f952254cc3ecb4bed6e89cf0c737a35609d3fb594fb93532932dc2ce089f09"},
+    "parent_v62": {
+      "bytes": 19913183,
+      "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b"
+    },
+    "parent_v61c": {
+      "bytes": 19906420,
+      "sha256": "20f952254cc3ecb4bed6e89cf0c737a35609d3fb594fb93532932dc2ce089f09"
+    },
     "builder": "scripts/build_spider_v62.py (module y3-region swap + controller marker-region swap + node --check on module/controller/full main script + regression probes)"
   },
   "tests": {
@@ -62,17 +68,59 @@
     "status": "BLOCKED - CREDENTIAL",
     "date": "2026-12-20",
     "detail": "The stored Vercel token (.secrets/vercel_token, vcp_0AhT...) returns 403 Not authorized on /v2/user - revoked. The Vercel MCP connection is authorized only for the personal scope 'nawaf-al-hussains-projects', not the owning team team_fmCnzU59S2b12J5HkVU8HSKW (403 on project prj_YczzP1XVISsCaetio1Lkk61fjRsG); team access must be approved for the connection or a fresh team-capable token provided.",
-    "pending_bytes": {"index_html": {"bytes": 19913354, "sha256": "9fb5b01aa73afe4e75d585d323e759eeef4a451dc26f0442abfd06f5be4f6f8b"}},
+    "pending_bytes": {
+      "index_html": {
+        "bytes": 19913354,
+        "sha256": "9fb5b01aa73afe4e75d585d323e759eeef4a451dc26f0442abfd06f5be4f6f8b"
+      }
+    },
     "live_at_report_time": {
       "url": "https://aegisgame-spiderman.vercel.app",
-      "index_html": {"bytes": 19913183, "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b"},
+      "index_html": {
+        "bytes": 19913183,
+        "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b"
+      },
       "note": "still the pre-fix v6.2 build; previous deployment dpl_5AoqiCRep9TB9HkyJdRGhgxkm6ew"
     },
     "deploy_command_when_unblocked": "VERCEL_TOKEN=<fresh team token> python3 scripts/deploy_spiderman.py  (then live-byte verify against 9fb5b01a...)"
   },
   "byte_locks": {
-    "aegisgame.vercel.app": {"bytes": 19777016, "sha256_prefix": "332f0eb94ecb267b", "status": "INTACT (verified live 2026-12-20 during this pass)"},
-    "repo_lock_copies": {"reference/index.html": "332f0eb9...", "prototype/public/index.html": "332f0eb9...", "status": "INTACT in commit tree"}
+    "aegisgame.vercel.app": {
+      "bytes": 19777016,
+      "sha256_prefix": "332f0eb94ecb267b",
+      "status": "INTACT (re-verified live 2026-12-21 after v6.2b deploy: 19,777,016 B / 332f0eb9...)"
+    },
+    "repo_lock_copies": {
+      "reference/index.html": "332f0eb9...",
+      "prototype/public/index.html": "332f0eb9...",
+      "status": "INTACT in commit tree"
+    }
   },
-  "token_rotation_reminder": "The Vercel token previously shared in chat must be treated as exposed and revoked/rotated; the stored copy is already dead. GitHub PAT and DB credentials shared earlier also need rotation."
+  "token_rotation_reminder": "The Vercel token previously shared in chat must be treated as exposed and revoked/rotated; the stored copy is already dead. GitHub PAT and DB credentials shared earlier also need rotation.",
+  "deployment": {
+    "deployment_id": "dpl_23v5iCB1spFrhrmhhyyTKmracN2u",
+    "url": "https://aegisgame-spiderman.vercel.app",
+    "state": "READY",
+    "date": "2026-12-21",
+    "live_index_html": {
+      "bytes": 19913354,
+      "sha256": "9fb5b01aa73afe4e75d585d323e759eeef4a451dc26f0442abfd06f5be4f6f8b"
+    },
+    "assets_verified": {
+      "spiderman-animations.gltf": {
+        "bytes": 17262945,
+        "sha256_prefix": "bb92f0f15d88117d"
+      },
+      "spiderman-animations.bin": {
+        "bytes": 13832292,
+        "sha256_prefix": "9f02b0d4995e6943"
+      },
+      "spiderman_d.png": {
+        "bytes": 1828837,
+        "sha256_prefix": "1a76c43d3f580aca"
+      }
+    },
+    "note": "DEPLOYED. v6.2b glitch-fix build (D1 landing-priority inversion, D2 mixer dt desync, D3 SPDUR scope crash) is live; three-way byte match local == deployed == production alias; gates: node --check OK, 171/171 unittest, 0-error boot gate."
+  },
+  "status": "DEPLOYED"
 }
