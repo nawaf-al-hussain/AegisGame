@@ -94,13 +94,14 @@ const C = m.exports;
 
 /* ---------------- module v5: animMachine + tsFor + CL ---------------------- */
 const modSrc = fs.readFileSync("/home/z/my-project/AegisGame/scripts/spider_module_v6.js", "utf8");
+const SPDUR_TEST = (() => { const mch = ctlSrc.match(/var SPDUR=(\{.*?\});/s); return mch ? JSON.parse(mch[1]) : {}; })();
 const AM = (() => {
   const s = modSrc;
   const a0 = s.indexOf("function animMachine(U){");
   const a2 = s.indexOf("let y2=!1;");
   const code = s.slice(a0, a2) + "\nmodule.exports={animMachine,tsFor};";
   const mm = new module.constructor("am");
-  mm._compile("const XA={clamp:(v,a,b)=>Math.max(a,Math.min(b,v))};\n" + code, "am.js");
+  mm._compile("const SPDUR=" + JSON.stringify(SPDUR_TEST) + ";\nconst XA={clamp:(v,a,b)=>Math.max(a,Math.min(b,v))};\n" + code, "am.js");
   return mm.exports;
 })();
 // CL map straight from the module source
@@ -271,11 +272,11 @@ console.log("== v6 animMachine: combat sequences ==");
   check("chain B hit 2 = transition clip", AM.animMachine(F({ combo: 2, chainB: 1 })) === "b1t2");
   check("chain B chain2 hit 2", AM.animMachine(F({ combo: 2, chainB: 2 })) === "b2t2");
   check("chain B chain3 hit 3", AM.animMachine(F({ combo: 3, chainB: 3 })) === "b33b");
-  check("finisher part 1", AM.animMachine(F({ attackT: 0, finT: 2.8 })) === "fin1");
-  check("finisher transition", AM.animMachine(F({ attackT: 0, finT: 1.8 })) === "fin1t2");
+  check("finisher part 1", AM.animMachine(F({ attackT: 0, finT: 9 })) === "fin1");
+  check("finisher transition", AM.animMachine(F({ attackT: 0, finT: 5 })) === "fin1t2");
   check("finisher part 3", AM.animMachine(F({ attackT: 0, finT: .5 })) === "fin3");
-  check("ult pre window", AM.animMachine(F({ attackT: 0, finT: 0, ultT: 3.7 })) === "ultPre");
-  check("ult main", AM.animMachine(F({ attackT: 0, finT: 0, ultT: 2.5 })) === "ult");
+  check("ult pre window", AM.animMachine(F({ attackT: 0, finT: 0, ultT: 8.5 })) === "ultPre");
+  check("ult main", AM.animMachine(F({ attackT: 0, finT: 0, ultT: 5 })) === "ult");
   check("combat stance after chain", AM.animMachine(F({ attackT: 0, comboT: .8, moveT: 9, stoppedT: 9, speed: 0, speedPrev: 0, jumpT: 9, groundedT: 9, landVy: 0 })) === "gFIdle");
   check("counter front", AM.animMachine(F({ attackT: 0, comboT: 9, ctrT: .8, ctrDir: "F" })) === "ctrF");
 }
@@ -290,8 +291,8 @@ console.log("== v5 bank integrity: every emittable state has a clip ==");
       for (const vy of [-14, -6, 0, 4]) {
         for (const combo of [0, 1, 3, 5, 7]) {
           for (const chainB of [0, 1, 2, 3]) {
-            for (const finT of [0, 2.8, 1.8, .5]) {
-              for (const ultT of [0, 3.7, 2.5]) {
+            for (const finT of [0, 9, 5, 2.5, .5]) {
+              for (const ultT of [0, 8.5, 5, 3.5, 2.5, 2.0, 1.0]) {
                 for (const kind of ["first", "basic", "ground", "groundUp", "left", "right", "both", "rh1", "rh2", "rh3", "rh4"]) {
                   const U = {
                     mode, speed, vy, combo, chainB, finT, ultT,
@@ -404,7 +405,7 @@ console.log("== v6 combat: seal finisher chain ==");
   resetState(); G.b = true;
   C.__spFinisher();
   check("finisher arms the seal chain", C.SP.finUsed === 1, C.SP.finUsed);
-  for (let i = 0; i < 200 && C.SP.finT > 0; i++) step();
+  for (let i = 0; i < 800 && C.SP.finT > 0; i++) step();
   check("seal chain starts when the finisher ends", C.SP.sealT > 1.9, +C.SP.sealT.toFixed(2));
   check("seal part 1 state", AM.animMachine(C.__spState()) === "seal1", AM.animMachine(C.__spState()));
 }
@@ -415,7 +416,7 @@ console.log("== v6 combat: ultimate energy z-chain alt ==");
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyZ");
   const alt0 = C.SP.ultAlt;
   check("ultimate fires", C.SP.ultT > 3, C.SP.ultT);
-  check("z-chain on alt cast", AM.animMachine(Object.assign(C.__spState(), { ultT: 2.0 })) === (alt0 ? "z1" : "ult"), AM.animMachine(Object.assign(C.__spState(), { ultT: 2.0 })));
+  check("z-chain runs on every ult (unified, no frozen master hold)", AM.animMachine(Object.assign(C.__spState(), { ultT: 2.0 })) === "z2", AM.animMachine(Object.assign(C.__spState(), { ultT: 2.0 })));
 }
 
 console.log("== v6 movement: air dodge / web pull / zip landing ==");
@@ -458,14 +459,14 @@ console.log("== v6 state exports ==");
 console.log("== v6.1: skill attacks (X/U/J/K/L/T) ==");
 {
   const F = (o) => Object.assign({ mode: "ground", grounded: true, attackT: 0, combo: 0, comboT: 9, chainB: 0, finT: 0, ultT: 0, ctrT: 0, dodge: { t: 0 }, shootT: 0, skillT: 0, skillKind: "", skillAlt: false, sw: {}, zip: {}, wall: null, speed: 0, vy: 0, airT: 9, groundedT: 9, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speedPrev: 0 }, o);
-  check("Heavy stage 1 (a3toh1)", AM.animMachine(F({ skillT: 1.5, skillKind: "Heavy" })) === "heavyA3t1", AM.animMachine(F({ skillT: 1.5, skillKind: "Heavy" })));
-  check("Heavy stage 2 (h1toh2)", AM.animMachine(F({ skillT: .8, skillKind: "Heavy" })) === "heavy1t2");
-  check("Heavy stage 3 (d7)", AM.animMachine(F({ skillT: .4, skillKind: "Heavy" })) === "heavy");
-  check("Range stage 1 (e5)", AM.animMachine(F({ skillT: 1.2, skillKind: "Range" })) === "skillR");
-  check("Range stage 2 (e6)", AM.animMachine(F({ skillT: .7, skillKind: "Range" })) === "skillR2");
-  check("Range alt (e7)", AM.animMachine(F({ skillT: .7, skillKind: "Range", skillAlt: true })) === "range3");
-  check("Float stages launcherS->launcher->f6", AM.animMachine(F({ skillT: 1.2, skillKind: "Float" })) === "launcherS" && AM.animMachine(F({ skillT: .7, skillKind: "Float" })) === "launcher" && AM.animMachine(F({ skillT: .3, skillKind: "Float" })) === "skillF");
-  check("Rush stages d4->d5->d5_2/3", AM.animMachine(F({ skillT: 1.5, skillKind: "Rush" })) === "skill1" && AM.animMachine(F({ skillT: .8, skillKind: "Rush" })) === "skill2" && AM.animMachine(F({ skillT: .3, skillKind: "Rush" })) === "skill2b" && AM.animMachine(F({ skillT: .3, skillKind: "Rush", skillAlt: true })) === "skill2c");
+  check("Heavy stage 1 (a3toh1)", AM.animMachine(F({ skillT: 5, skillKind: "Heavy" })) === "heavyA3t1", AM.animMachine(F({ skillT: 5, skillKind: "Heavy" })));
+  check("Heavy stage 2 (h1toh2)", AM.animMachine(F({ skillT: 3, skillKind: "Heavy" })) === "heavy1t2");
+  check("Heavy stage 3 (d7)", AM.animMachine(F({ skillT: 1.5, skillKind: "Heavy" })) === "heavy");
+  check("Range stage 1 (e5)", AM.animMachine(F({ skillT: 1.8, skillKind: "Range" })) === "skillR");
+  check("Range stage 2 (e6)", AM.animMachine(F({ skillT: 1.0, skillKind: "Range" })) === "skillR2");
+  check("Range alt (e7)", AM.animMachine(F({ skillT: 1.0, skillKind: "Range", skillAlt: true })) === "range3");
+  check("Float stages launcherS->launcher->f6", AM.animMachine(F({ skillT: 4.5, skillKind: "Float" })) === "launcherS" && AM.animMachine(F({ skillT: 2.5, skillKind: "Float" })) === "launcher" && AM.animMachine(F({ skillT: 1.5, skillKind: "Float" })) === "skillF");
+  check("Rush stages d4->d5->d5_2/3", AM.animMachine(F({ skillT: 3.0, skillKind: "Rush" })) === "skill1" && AM.animMachine(F({ skillT: 1.0, skillKind: "Rush" })) === "skill2" && AM.animMachine(F({ skillT: .3, skillKind: "Rush" })) === "skill2b" && AM.animMachine(F({ skillT: .3, skillKind: "Rush", skillAlt: true })) === "skill2c");
   check("Twist anim", AM.animMachine(F({ skillT: 1.0, skillKind: "Twist" })) === "webTwist");
   check("Clap stages a4toa5->a5toa6", AM.animMachine(F({ skillT: 1.5, skillKind: "Clap" })) === "clap1" && AM.animMachine(F({ skillT: .8, skillKind: "Clap" })) === "clap2");
 
@@ -477,7 +478,7 @@ console.log("== v6.1: skill attacks (X/U/J/K/L/T) ==");
   const comboBefore = C.SP.combo;
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
   check("skill blocks combos", C.SP.combo === comboBefore && C.SP.combo === 0, C.SP.combo);
-  for (let i = 0; i < 200 && C.SP.skillT > -0.01; i++) step();
+  for (let i = 0; i < 500 && C.SP.skillT > -0.01; i++) step();
   check("Heavy fires exactly one damage pulse", G.areas.length === 1, G.areas.length);
   check("Heavy pulse is a big hit (>=80)", G.areas.length === 1 && G.areas[0][2] >= 80, G.areas[0] && G.areas[0][2]);
 
@@ -605,7 +606,7 @@ console.log("== v6.1: exit variants + misc ==");
 
   const F = (o) => Object.assign({ mode: "ground", grounded: true, attackT: 0, combo: 0, comboT: 9, chainB: 0, finT: 0, ultT: 0, ctrT: 0, dodge: { t: 0 }, shootT: 0, sw: {}, zip: {}, wall: null, speed: 0, vy: 0, airT: 9, groundedT: 9, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speedPrev: 0 }, o);
   check("web-shot tail -> shootEnd", AM.animMachine(F({ shootT: .1 })) === "shootEnd", AM.animMachine(F({ shootT: .1 })));
-  check("web-shot main -> shoot", AM.animMachine(F({ shootT: .3 })) === "shoot");
+  check("web-shot main -> shoot", AM.animMachine(F({ shootT: .7 })) === "shoot");
   check("combat idle exit -> gRun2I", AM.animMachine(F({ comboT: 1.2, speed: 2 })) === "gRun2I", AM.animMachine(F({ comboT: 1.2, speed: 2 })));
 
   resetState();
@@ -627,7 +628,33 @@ console.log("== v6.1: exit variants + misc ==");
 
   resetState(); G.k.set(3, -1, 4);
   const st = C.__spState();
-  check("state exports v6.1 fields", ["landDive", "highJump", "skillT", "skillKind", "swRecT", "vyPrev"].every(f => f in st), Object.keys(st));
+  check("state exports v6.1 fields", ["landDive", "highJump", "skillT", "skillKind", "swRecT", "vyPrev", "swDownT", "ctrPreD"].every(f => f in st), Object.keys(st));
+}
+
+console.log("== v6.2: duration-aligned windows ==");
+{
+  const SPD = (() => { const mch = ctlSrc.match(/var SPDUR=(\{.*?\});/s); return mch ? JSON.parse(mch[1]) : null; })();
+  check("SPDUR bank extracted from controller source", !!SPD && Object.keys(SPD).length >= 250, SPD && Object.keys(SPD).length);
+  const missCL = Object.keys(CL).filter(n => !(n in SPD));
+  check("every CL clip has a real glTF duration", missCL.length === 0, missCL.slice(0, 5));
+  check("g7 master clip is fully covered (4.83 s)", SPD.ult > 4.5, SPD.ult);
+  check("roll clip runs its full second", Math.abs(SPD.roll - 1) < .05, SPD.roll);
+
+  resetState();
+  C.__spOv("turnL", .42);
+  check("overlay durations come from SPDUR (turnL .233 s)", Math.abs(C.SP.ovT - 0.2333) < .01, +C.SP.ovT.toFixed(4));
+  resetState();
+  C.__spOv("farIn", .3, 1.4);
+  check("overlay durations are time-scale aware", Math.abs(C.SP.ovT - 0.5 / 1.4) < .01, +C.SP.ovT.toFixed(4));
+
+  check("climbN=4 maps to climb3b (was a dead state)", AM.animMachine({ mode: "ground", grounded: true, wall: { on: true, charge: 0, mvT: 0, mantleT: 0, climbT: 1, climbN: 4 }, sw: {}, zip: {} }) === "climb3b");
+  check("slow S-hang switches to swMoveDown after the swIdleDown clip", AM.animMachine({ mode: "swing", speed: 4, vy: 0, swDown: true, swDownT: 1.0, sw: { t: 1, quitT: 0, attached: true, kind: "basic" }, grounded: false }) === "swMoveDown");
+  check("counter boundary honors ctrPreD", AM.animMachine({ ctrT: .5, ctrPreD: .5333, ctrPre: "BL", ctrDir: "L" }) === "ctrL" && AM.animMachine({ ctrT: .6, ctrPreD: .5333, ctrPre: "BL", ctrDir: "L" }) === "preCtBL");
+
+  resetState();
+  G.b = false; G.T.set(0, 2, 0); G.k.set(2, -30, 0); C.SP.prevB = false; C.SP.prevVy = -30;
+  for (let i = 0; i < 12 && !G.b; i++) step();
+  check("roll landing lock equals the roll clip length", G.b && C.SP.landRoll && Math.abs(C.SP.landT - SPD.roll) < .01, [G.b, +C.SP.landT.toFixed(3)]);
 }
 
 console.log("\nRESULT: " + pass + " passed, " + fail + " failed");

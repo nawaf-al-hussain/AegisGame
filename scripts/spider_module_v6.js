@@ -111,7 +111,7 @@ var CL={
  wRoofDnRun:"wall_run_to_roof_down_run",idle2Wall:"idle_to_wall_idle",
  wPull:"extra_web_pull",wPullLoop:"extra_web_pull_loop",wPullOK:"extra_web_pull_success",wPullFail:"extra_web_pull_fail"};
 var LOOP=new Set(["idle","walk","run","gFIdle","swUp","swLoop","swDown","swHead","swHeadDown","swIdle","swMoveDown",
- "dive","fall","zipFly","wallIdle","wallWalk","wallRun","catReady","hold","holdB","gRun","swVert1","swVert2","wPullLoop","struggle"]);
+ "dive","fall","zipFly","wallIdle","wallWalk","wallRun","catReady","hold","holdB","gRun","swVert1","swVert2","wPullLoop","struggle","sealHold"]);
 function D(){let h=performance.now(),R=N=>console.log("[spiderman] +"+(performance.now()-h|0)+"ms "+N);
  R("load start"),fetch(P3+"spiderman-animations.gltf").then(N=>{if(!N.ok)throw new Error("gltf HTTP "+N.status);return N.json()}).then(N=>{return R("json fetched "+N.animations.length+" clips - parsing ALL (v6 full bank)"),new Promise((H,G)=>new Xf().parse(N,P3,T=>{R("gltf parsed"),H(T)},G))}).then(N=>{R("binding"),w(N),R("bound, ready")}).catch(N=>{B.failed=!0,console.warn("[spiderman] load failed:",N)})}
 function w(h){let R=h.scene;B.model=R;
@@ -131,8 +131,8 @@ function w(h){let R=h.scene;B.model=R;
 function I(){for(let[h,R]of B.actions)if(R===B.current)return h;return null}
 function M(h,R=.14,N=1){let U=B.actions.get(h);if(!U)return;
  if(B.current===U){U.timeScale=N;return}
- U.reset(),U.enabled=!0,U.timeScale=N,B.current&&B.current!==U&&B.current.isRunning()&&U.crossFadeFrom(B.current,R,!0),U.play(),B.current=U,LOOP.has(h)&&(B.base=h)}
-function t(h,R=.08,N=1){let U=B.actions.get(h);U&&(B.current===U&&U.isRunning()||M(h,R,N))}
+ U.reset(),U.enabled=!0,U.timeScale=N,B.current&&B.current!==U&&U.crossFadeFrom(B.current,R,!1),U.play(),B.current=U,LOOP.has(h)&&(B.base=h)}
+function t(h,R=.08,N=1){let U=B.actions.get(h);(!U||B.current===U)||M(h,R,N)}
 function ropeShow(){if(!B.line){let U=new iB;U.setAttribute("position",new qB(new Float32Array(6),3)),B.line=new IM(U,new ne({color:15922943,transparent:!0,opacity:.94,depthWrite:!1})),B.line.frustumCulled=!1,B.dot=new wB(new _g(.11,8,8),new SB({color:16777215,depthWrite:!1})),B.dot.frustumCulled=!1}
  let U=g.root.parent;U&&B.line.parent!==U&&(U.add(B.line),U.add(B.dot)),B.line.visible=B.dot.visible=!0}
 function ropeHide(){B.line&&(B.line.visible=B.dot.visible=!1)}
@@ -153,11 +153,11 @@ function animMachine(U){
  let sw=U.sw||{},zp=U.zip||{},wl=U.wall||null;
  if(U.mode==="swing"){
   if(sw.quitT>0)return"swEnd";
-  if(sw.t<.34)return sw.kind==="first"?"swFirst":sw.kind==="ground"?"swStartG":sw.kind==="groundUp"?"swStartGUp":
+  if(sw.t<(U.swStartD||.34))return sw.kind==="first"?"swFirst":sw.kind==="ground"?"swStartG":sw.kind==="groundUp"?"swStartGUp":
    sw.kind==="left"?"swStartL":sw.kind==="right"?"swStartR":sw.kind==="both"?"swBoth":
    sw.kind==="back"?"swBackSp":sw.kind==="para"?"swStartPara":
    sw.kind==="rh1"?"swRh1":sw.kind==="rh2"?"swRh2":sw.kind==="rh3"?"swRh3":sw.kind==="rh4"?"swRh4":"swStart";
-  if(U.swDown)return U.speed<7?"swIdleDown":"swMoveDown";
+  if(U.swDown)return U.speed<7&&(U.swDownT||0)<(SPDUR.swIdleDown||.8333)?"swIdleDown":"swMoveDown";
   if(U.swVert)return U.swVertAlt?"swVert2":"swVert1";
   if(U.swRecT>0)return U.speed<7?"swMoveDown2Idle":"swHeadFix";
   if(U.vy<-9&&(U.vyPrev||0)>2.5)return"swMoveUpToDown";
@@ -169,18 +169,15 @@ function animMachine(U){
  if(wl&&wl.on){
   if(wl.charge>.04)return"catReady";
   if(wl.mode==="run")return"wallRun";
-  if(wl.climbT>0)return"climb"+(wl.climbN||1);
+  if(wl.climbT>0)return wl.climbN===4?"climb3b":"climb"+(wl.climbN||1);
   return wl.mvT>0?"wallWalk":"wallIdle"}
  // timed combat states
- if(U.finT>0){
-  if(U.finT>2.1)return"fin1";
-  if(U.finT>1.6)return"fin1t2";
-  if(U.finT>.8)return"fin2";
-  return"fin3"}
- if(U.ultT>0)return U.ultAlt?(U.ultT>3.35?"ultPre":U.ultT>2.55?"ult":U.ultT>1.9?"z1":U.ultT>1.3?"z1t2":U.ultT>.7?"z2":"z3"):U.ultT>3.35?"ultPre":"ult";
- if(U.skillT>0){let s=U.skillT;return U.skillKind==="Heavy"?(s>1.05?"heavyA3t1":s>.62?"heavy1t2":"heavy"):U.skillKind==="Range"?(s>.8?"skillR":U.skillAlt?"range3":"skillR2"):U.skillKind==="Float"?(s>1.0?"launcherS":s>.4?"launcher":"skillF"):U.skillKind==="Rush"?(s>1.05?"skill1":s>.45?"skill2":U.skillAlt?"skill2c":"skill2b"):U.skillKind==="Twist"?"webTwist":U.skillKind==="Clap"?(s>.95?"clap1":"clap2"):"skillH"}
- if(U.ctrT>0)return U.ctrT>1.06?"preCt"+(U.ctrPre||"B"):"ctr"+(U.ctrDir||"F");
- if(U.sealT>0)return U.sealT>1.7?"seal1":U.sealT>1.1?"seal2":U.sealT>.4?"seal3":"sealHold";
+ if(U.finT>0){let s=U.finT,f=.95,D=SPDUR||{};return s>((D.fin1t2||3.4)+(D.fin2||2.17)+(D.fin3||1.87))/f?"fin1":s>((D.fin2||2.17)+(D.fin3||1.87))/f?"fin1t2":s>(D.fin3||1.87)/f?"fin2":"fin3"}
+ if(U.ultT>0){let s=U.ultT,D=SPDUR||{},dz=k=>(D[k]||1.13)/1.12,du=(D.ult||4.83)/1.24,dz4=(D.z3||1.37)/1.12,dz3=(D.z2||1.13)/1.12,dz2=(D.z1t2||1.13)/1.12,dz1=(D.z1||1.13)/1.12;
+  return s>dz1+dz2+dz3+dz4+du?"ultPre":s>dz1+dz2+dz3+dz4?"ult":s>dz2+dz3+dz4?"z1":s>dz3+dz4?"z1t2":s>dz4?"z2":"z3"}
+ if(U.skillT>0){let s=U.skillT,D=SPDUR||{};return U.skillKind==="Heavy"?s>((D.heavy1t2||1.87)+(D.heavy||2.23))?"heavyA3t1":s>(D.heavy||2.23)?"heavy1t2":"heavy":U.skillKind==="Range"?s>(D.skillR2||1.33)?"skillR":U.skillAlt?"range3":"skillR2":U.skillKind==="Float"?s>((D.launcher||1.5)+(D.skillF||2.17))?"launcherS":s>(D.skillF||2.17)?"launcher":"skillF":U.skillKind==="Rush"?s>((D.skill2||2)+(D.skill2b||.37))?"skill1":s>(D.skill2b||.37)?"skill2":U.skillAlt?"skill2c":"skill2b":U.skillKind==="Twist"?"webTwist":U.skillKind==="Clap"?s>(D.clap2||1.37)?"clap1":"clap2":"skillH"}
+ if(U.ctrT>0)return U.ctrT>(U.ctrPreD||1.06)?"preCt"+(U.ctrPre||"B"):"ctr"+(U.ctrDir||"F");
+ if(U.sealT>0){let s=U.sealT,D=SPDUR||{};return s>((D.seal2||.93)+(D.seal3||.83)+(D.sealHold||1.37))?"seal1":s>((D.seal3||.83)+(D.sealHold||1.37))?"seal2":s>(D.sealHold||1.37)?"seal3":"sealHold"}
  if(U.pullT>0)return U.pullT>.3?"wPull":"wPullLoop";
  if(U.pullFailT>0)return"wPullFail";
  if(U.dodge&&U.dodge.t>0){let d=U.dodge.dir||"B";return d==="QL"?"qtRollL":d==="QR"?"qtRollR":d==="A"?"avoid":"dodge"+d}
@@ -193,7 +190,7 @@ function animMachine(U){
     n===4?(U.chainB===2?"b23":U.chainB===3?"b24":"b2t3"):
     (U.chainB===2?"b42":U.chainB===3?"b43":"b33")}
   return"c"+n}
- if(U.shootT>0)return U.shootT<.13?"shootEnd":"shoot";
+ if(U.shootT>0)return U.shootT<(SPDUR.shootEnd||.13)?"shootEnd":"shoot";
  if(!U.grounded){
   if(U.dive||(-U.vy)>17)return"dive";
   if(U.highJump&&(U.vy||0)>1)return U.airT<.16?"jumpHighStart":"jumpHigh";
@@ -227,8 +224,7 @@ function tsFor(h,U){let R=1;
  else if(h==="seal1"||h==="seal2"||h==="seal3")R=1;
  return R}
 let y2=!1;
-function l(h,R=0){
- if(!y2){y2=!0,console.log("[spiderman] v5 first update, dt="+R)}
+function l(h,R=0){R=Math.min(Math.max(R,0),.05);if(!y2){y2=!0,console.log("[spiderman] v6 first update, dt="+R)}
  if(!B.ready||!B.want)return;
  let N=h!=null&&h.assembly!=null&&h.assembly>=0;
  if(N!==B.cutscene&&(B.cutscene=N,P()),!B.cutscene&&(z=z+1&15)===0&&q(),B.cutscene||h&&h.statue){B.mixer&&B.mixer.update(R);return}
@@ -279,7 +275,9 @@ var FADE={idle:.18,walk:.15,run:.13,runStop:.09,gFIdle:.16,
  climb1:.1,climb2:.1,climb3:.1,climb3b:.1,wWalk2Run:.12,wRun2Walk:.12,
  swUp2:.14,swHeadFix:.14,swIdleJump:.12,swIdleDown:.14,swMoveUpToDown:.12,swMoveDown2Idle:.16,
  hopL:.08,zipStep:.1,zipHand:.1,ovAirDive:.08,ovOutP1:.09,ovOutP2:.09,ovOutP3:.09,ovOutP4:.09,ovOutDive:.09,ovOutBack:.09,
- sign:.14};
+ sign:.14,b1t2:.06,b22:.06,b2t3:.06,b2t2:.06,b32:.06,b23:.06,b24:.06,b33:.06,b3t2:.06,b33b:.06,b42:.06,b43:.06,
+ ultHit1:.07,ultHit2:.07,ultHit3:.07,ultHit4:.07,ultHit5:.07,ultHit6:.07,catShoot:.08,catAir:.1,wJump:.08,wLeaveT:.08,wOut:.08,wGround:.08,
+ swHedgehop:.1,ovQuit:.1,ovQuitFL:.09,ovQuitFR:.09,ovOut1:.09,ovOut2:.09,ovOut3:.09,ovOut4:.09,ovAirJump:.09,toWall:.1,hop:.08};
 function L(h){if(B.want=!!h,!B.ready&&!B.failed&&!B.loading){B.loading=!0,D();return}P()}
 return typeof globalThis<"u"&&(globalThis.__spidey={dump(){let h=globalThis.__SPD?globalThis.__SPD():null;
   return{ready:B.ready,failed:B.failed,cutscene:B.cutscene,want:B.want,clip:I(),clipTime:B.current?.time??0,base:B.base,ov:B.ov,ovT:+B.ovT.toFixed(2),rotY:+(A.rotation.y.toFixed(3)),

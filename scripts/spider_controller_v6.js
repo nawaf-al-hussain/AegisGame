@@ -20,12 +20,13 @@
      passive slack; min 9 / max 55
    - release converts arc speed to a projectile: bottom half of the arc gives
      x1.09 + up pop, rising half keeps velocity + small lift
-   - anchor hunt: steep -> shallow -> near-up cones, 62 m, anchor must clear
-     the head by 8 m (real arcs, no ledge yo-yo); empty cast plays swFail
+   - anchor: VIRTUAL sky point 13.5 m ahead of travel, 34.5 m above the
+     eye (TASM2 fact fix: the web NEVER attaches to a building, no raycast)
    - hedgehop: chest-high obstacle under the arc plays swing_basic_hedgehop
    - speed cap 39 (was 47 with pump -> tetherball orbits)
    - landing severity: roll / landB / landS / dive-straight; deep jump flag
    - dodge->F switches to the TASM2 b-chain (normalattack0X_b1..b5)            */
+var SPDUR={"airDodL":0.7333,"airDodR":0.7333,"avoid":1.0,"b11":1.0,"b1t2":1.0,"b21":1.0,"b22":1.0,"b23":1.0,"b24":0.8,"b2t2":0.8,"b2t3":0.7667,"b31":0.9,"b32":1.2333,"b33":1.5,"b33b":1.2,"b3t2":0.9,"b42":1.5667,"b43":1.1667,"blow":1.6333,"c1":0.9333,"c2":0.9667,"c3":0.7333,"c4":0.9,"c5":0.7,"c6":0.8333,"c7":1.1667,"catAir":0.6667,"catReady":0.4,"catShoot":0.6667,"clap1":1.1,"clap2":1.3667,"climb1":0.8333,"climb2":0.8,"climb3":0.5333,"climb3b":0.6333,"ctrB":1.1667,"ctrBk":3.0,"ctrBkFr":1.2667,"ctrBkRg":1.5,"ctrF":1.6667,"ctrFr":1.3,"ctrFrRg":1.6333,"ctrL":1.1667,"ctrLRg":1.5,"ctrR":0.8667,"ctrRRg":1.5,"die":2.0,"die2FI":2.6,"dive":0.9333,"diveStraight":1.6667,"dodgeB":0.8667,"dodgeF":0.8667,"dodgeL":0.8667,"dodgeR":0.8667,"entKick":0.2667,"entStart":0.4,"fall":0.5333,"farIn":0.5,"fin1":3.2667,"fin1t2":3.4,"fin2":2.1667,"fin3":1.8667,"finFinal":4.9,"floatHurt":1.0,"gFIdle":1.0,"gRun":0.6,"gRun2I":0.3333,"heavy":2.2333,"heavy1t2":1.8667,"heavyA3t1":2.2667,"hold":1.8333,"holdB":2.0,"hop":1.1333,"hopL":1.0333,"hurdleL":0.9,"hurdleR":0.7667,"hurt":0.7333,"idle":1.3333,"idle2I":0.6667,"idle2NI":0.6667,"idle2Run":0.5,"idle2Wall":0.3333,"idleTricky":3.0,"jump":0.5667,"jumpBetween":1.0,"jumpDeep":1.3333,"jumpEnd":0.8667,"jumpHiEnd":0.6667,"jumpHigh":0.6667,"jumpHighDive":0.6667,"jumpHighStart":0.6,"jumpIdle":0.2,"jumpIdleEnd":0.6667,"jumpIdleRise":0.4,"jumpRise":0.2,"kickA2t3":1.5667,"kickA3t4":1.0,"landB":0.7333,"landS":0.7333,"launcher":1.5,"launcherS":1.1333,"ovAirDive":0.4667,"ovAirJump":0.9333,"ovOut1":1.3333,"ovOut2":1.3333,"ovOut3":1.3333,"ovOut4":1.3333,"ovOutBack":0.2667,"ovOutDive":0.8667,"ovOutP1":0.6667,"ovOutP2":0.6667,"ovOutP3":0.6667,"ovOutP4":0.6667,"ovOutParaDive":0.3333,"ovQuit":1.4333,"ovQuitFL":1.3333,"ovQuitFR":1.3333,"pkCar1":0.1667,"pkCar2":0.1,"pkCar3":0.5667,"pkJump":0.4667,"pkJumpBal":0.7667,"pkJumpCar":0.9,"pkRoof":2.8667,"pkRoofStar":0.1333,"preCtB":0.5333,"preCtBL":0.5333,"preCtBR":0.5333,"punchA1":1.0,"punchA1t2":0.9333,"qtRoll":1.1667,"qtRollL":1.1333,"qtRollR":1.1667,"range3":1.8,"roll":1.0,"run":0.6,"runClimb":0.8333,"runStop":0.4,"seal1":0.5,"seal2":0.9333,"seal3":0.8333,"sealHold":1.3667,"sealW1":0.7667,"sealW2":1.0667,"shoot":1.1667,"shootEnd":0.5,"sign":3.3333,"skill1":1.2,"skill2":2.0,"skill2b":0.3667,"skill2c":0.3,"skill2d":0.6667,"skillF":2.1667,"skillH":1.7333,"skillR":0.9667,"skillR2":1.3333,"spFist":2.3,"spFist2":2.3333,"spShield":1.3,"struggle":2.0,"struggleUp":2.0,"sw2AtkB":1.0667,"sw2AtkL":0.9333,"sw2AtkR":1.0,"swBackSp":2.5667,"swBoth":1.0667,"swDown":0.1333,"swEnd":1.4333,"swFail":1.0,"swFirst":1.1667,"swHead":0.6667,"swHead2Out":0.2667,"swHeadDown":1.0,"swHeadFix":1.3,"swHedgehop":1.3333,"swIdle":0.6667,"swIdleDown":0.8333,"swIdleJump":0.6,"swLoop":1.3333,"swMoveDown":0.6667,"swMoveDown2Idle":1.0,"swMoveUpToDown":0.6667,"swRh1":0.6667,"swRh2":0.6667,"swRh3":0.6667,"swRh4":0.6667,"swStart":0.7333,"swStart2Head":0.2667,"swStartG":0.6667,"swStartGUp":1.2,"swStartL":1.0,"swStartPara":0.6667,"swStartR":1.0,"swUp":1.0,"swUp2":1.3333,"swVert1":0.7667,"swVert2":0.7667,"swWallRunL":0.5333,"swWallRunR":0.5333,"toWall":0.6333,"turnL":0.2333,"turnR":0.2333,"ult":4.8333,"ultFinal":2.0,"ultHit1":0.0667,"ultHit2":0.0667,"ultHit3":0.0667,"ultHit4":0.0667,"ultHit5":0.0667,"ultHit6":0.0667,"ultPre":0.6667,"vault":1.0,"wGround":0.6,"wHopEnd":0.4,"wHopEndLoop":0.2,"wHopStart":0.2333,"wJump":0.6667,"wJumpEnter":0.2667,"wLeave":1.0,"wLeaveT":0.7667,"wOut":0.7667,"wPull":0.8,"wPullFail":0.3333,"wPullLoop":0.3333,"wPullOK":1.2,"wRoofDnRun":0.9333,"wRun2Walk":0.4333,"wRunRoofAir":0.9,"wRunRoofDown":0.5,"wRunRoofLand":0.7667,"wWalk2Run":0.6,"walk":1.0667,"wallIdle":2.0,"wallRoof":1.1333,"wallRun":0.5333,"wallWalk":0.8,"webTwist":0.9333,"z1":1.1333,"z1t2":1.1333,"z2":1.1333,"z3":1.3667,"zip2Cr":0.8667,"zip2Run":1.0333,"zipCast":0.7333,"zipCast2":0.2,"zipCastL":0.2,"zipCastL2":1.1333,"zipCastR":0.2,"zipFly":0.6667,"zipGyroL":0.7333,"zipGyroR":0.7333,"zipHand":1.7,"zipLand":0.7333,"zipRotL":0.7333,"zipRotR":0.7333,"zipStep":2.1333};
 var SP={mode:"ground",myaw:null,cy:null,cp:null,idleT:9,lean:0,leanPrev:null,
  sw:{attached:!1,anchor:new gE,rope:0,t:0,quitT:0,cool:0,fromGround:!1,side:0,kind:"basic",first:!0,groundAlt:!1,rhN:0},
  zip:{on:!1,target:new gE,dir:new gE,t:0,endT:0,cool:0,kind:"short"},
@@ -44,9 +45,9 @@ function __spLookMark(){SP.idleT=0}
 function __spCamYaw(){return __spCy()}
 function __spCamPitch(){return __spCp()}
 function __spCamSide(){return .52+QD(SP.lean,-1,1)*.3}
-function __spOv(QA,TA,UA){let JB=SP;JB.ov=QA,JB.ovT=TA,JB.ovTs=UA||1,JB.ovCool=TA+.28}
+function __spOv(QA,TA,UA){let JB=SP,TS=UA||1;JB.ov=QA,JB.ovT=(SPDUR[QA]||TA||.5)/TS,JB.ovCool=JB.ovT+.28}
 function __spDetach(QA){let TA=SP;if(!TA.sw.attached)return;
- TA.sw.attached=!1,TA.sw.quitT=.42,TA.sw.cool=.26;
+ TA.sw.attached=!1,TA.sw.quitT=SPDUR.swEnd||.42,TA.sw.cool=.26;
  if(QA&&!b){let JB=new gE().copy(T).addScaledVector(QE,1.05).sub(TA.sw.anchor).normalize();
   JB.y<0?(k.multiplyScalar(1.09),k.y+=3.4):k.y+=1.2}}
 function __spOutOv(){let QA=k.length();return +H("KeyS")&&!+H("KeyW")&&QA>4?"ovOutBack":k.y>7?(QA<22?"ovOutP1":QA<30?"ovOutP2":QA<38?"ovOutP3":"ovOutP4"):QA<18?"ovOut1":QA<26?"ovOut2":QA<34?"ovOut3":Math.random()<.5?"swHead2Out":"ovOut4"}
@@ -58,7 +59,7 @@ function __spZipCast(){let QA=SP;if(QA.zip.cool>0||QA.sw.attached||QA.zip.on)ret
  let TA=uQ(),JB=og(__spCy(),__spCp()),zQ=Eg(TA,JB,62,.3,!1,!0);
  if(zQ&&zQ.point.y>TA.y-30){QA.zip.on=!0,QA.zip.t=0,QA.zip.endT=0,QA.zip.target.copy(zQ.point),QA.zip.dir.copy(zQ.point).sub(TA).normalize(),QA.zip.kind=__spZipKind(QA.zip.dir,TA.distanceTo(zQ.point)),QA.sw.quitT=0,gQ("Web zip",.7)}
  else QA.zip.cool=.3}
-function __spWebShot(){let QA=SP;if(QA.shotCool>0)return;QA.shotCool=.42,QA.shootT=.46,b&&QA.attackT<=0&&QA.ovCool<=0&&__spOv("farIn",.3,1.4);
+function __spWebShot(){let QA=SP;if(QA.shotCool>0)return;QA.shotCool=.42,QA.shootT=(SPDUR.shoot||1.1667)+(SPDUR.shootEnd||.5),b&&QA.attackT<=0&&QA.ovCool<=0&&__spOv("farIn",.3,1.4);
  let TA=uQ(),JB=og(__spCy(),__spCp()),zQ=Eg(TA,JB,46,.5,!1,!0);
  let FQ=zQ?zQ.point:new gE().copy(TA).addScaledVector(JB,46);
  QA.shotEvt.push({from:TA.clone().addScaledVector(JB,.55),to:FQ.clone(),stick:!!zQ});
@@ -69,13 +70,12 @@ function __spComboHit(QA,TA){let JB=og(__spCy(),0),zQ=new gE().copy(uQ()).addSca
  let FQ=(QA||1)>=mx?3.05:2.35;
  let LQ=DMG[Math.min(mx,Math.max(1,QA||1))-1]*LA.damage;
  ZA.incidents&&ZA.incidents.area(zQ,FQ,LQ,JB,"melee"),s.hit(zQ,JB,1.3,!0),e.combat("hit"),sA=Math.max(sA,(QA||1)>=mx-1?.11:.045)}
-function __spFinisher(){let TA=SP;TA.finT=3.1,TA.finPrev=9,TA.finCool=6,TA.combo=0,TA.attackT=3.1,TA.moveT=0,TA.finUsed=1,gQ("Finisher",.9)}
+function __spFinisher(){let TA=SP,D=SPDUR||{};TA.finT=((D.fin1||3.27)+(D.fin1t2||3.4)+(D.fin2||2.17)+(D.fin3||1.87))/.95,TA.finPrev=9,TA.finCool=6,TA.combo=0,TA.attackT=TA.finT,TA.moveT=0,TA.finUsed=1,gQ("Finisher",.9)}
 function __spFinPulse(){let QA=SP,TA=og(__spCy(),0),JB=new gE().copy(T).addScaledVector(TA,2.3);
  ZA.incidents&&ZA.incidents.area(JB,3.5,96*LA.damage,TA,"finisher"),s.hit(JB,TA,1.8,!0),
  i.wave(JB,4.4),e.impact(!1),sA=Math.max(sA,.13),QA.combo=0}
-function __spUltimate(){let TA=SP;TA.ultT=3.9,TA.ultCool=15,TA.attackT=3.9,TA.ultHits=[.85,1.85,2.85],TA.moveT=0,TA.ultAlt=!TA.ultAlt,gQ("Ultimate web-strike",1.1),e.click()}
+function __spUltimate(){let TA=SP,D=SPDUR||{},dz4=(D.z3||1.37)/1.12,dz3=(D.z2||1.13)/1.12,dz2=(D.z1t2||1.13)/1.12,dz1=(D.z1||1.13)/1.12,du=(D.ult||4.83)/1.24,dp=(D.ultPre||.67)/1.24;TA.ultT=dp+du+dz1+dz2+dz3+dz4,TA.ultCool=15,TA.attackT=TA.ultT,TA.ultHits=[dz4,dz3+dz4,dz2+dz3+dz4],TA.moveT=0,TA.ultAlt=!TA.ultAlt,gQ("Ultimate web-strike",1.1),e.click()}
 function __spUltPulse(QA){let TA=SP,JB=og(__spCy(),0),zQ=new gE().copy(T).addScaledVector(JB,3.4);
- TA.ultAlt||__spOv("ultHit"+(Math.min(3,(QA||0)+1)),.42,1.15),
  ZA.incidents&&ZA.incidents.area(zQ,4.4,47*LA.damage,JB,"ultimate"),s.hit(zQ,JB,1.9,!0),
  i.wave(zQ,4.2),e.combat("hit"),sA=Math.max(sA,.09);
  for(let FQ=0;FQ<4;FQ++){let LQ=FQ*1.5708+QA*.8,Lt=zQ.clone().add(new gE(Math.cos(LQ)*3.2,1.7+Math.sin(LQ*2)*.9,Math.sin(LQ)*3.2));
@@ -89,9 +89,10 @@ function __spDodge(){let TA=SP,fw=+H("KeyW")-H("KeyS"),sd=+H("KeyD")-H("KeyA"),c
  TA.chainB=(TA.chainB%3)+1,
  k.x=GD.x*9.6,k.z=GD.z*9.6,k.y=Math.max(k.y,1.3),TA.moveT=0,TA.stoppedT=0}
 function __spCounter(){let TA=SP,JB=og(__spCy(),0),zQ=new gE().copy(T).addScaledVector(JB,1.9);
- TA.ctrT=1.48,TA.ctrPre=TA.dodgeDir==="L"?"BL":TA.dodgeDir==="R"?"BR":"B",
+ TA.ctrPre=TA.dodgeDir==="L"?"BL":TA.dodgeDir==="R"?"BR":"B",
  TA.ctrDir=Math.random()<.35?(TA.dodgeDir==="L"?"LRg":TA.dodgeDir==="R"?"RRg":TA.dodgeDir==="F"?"FrRg":"BkRg"):TA.dodgeDir,
- TA.dodgeT=0,TA.ctrCool=1.3,TA.attackT=1.48,TA.combo=0,TA.moveT=0;
+ TA.ctrPreD=SPDUR["preCt"+TA.ctrPre]||.53,TA.ctrT=TA.ctrPreD+(SPDUR["ctr"+TA.ctrDir]||1.1),
+ TA.dodgeT=0,TA.ctrCool=1.3,TA.attackT=TA.ctrT,TA.combo=0,TA.moveT=0;
  ZA.incidents&&ZA.incidents.area(zQ,2.9,54*LA.damage,JB,"counter"),s.hit(zQ,JB,1.5,!0),
  e.combat("hit"),sA=Math.max(sA,.08),gQ("Counter",.7)}
 function __spWallOff(){let TA=SP;TA.wall.on=!1,TA.wall.cool=.42,TA.wall.charge=0,TA.wall.mvT=0,TA.spDn=0}
@@ -121,9 +122,10 @@ function __spVault(){let TA=SP,cy=__spCy(),GD=og(cy,0);
 function __spSkill(QA){let TA=SP;
  if(!b||TA.skillT>0||TA.attackT>0||TA.finT>0||TA.ultT>0||TA.ctrT>0||TA.dodgeT>0||TA.skillCool>0||TA.sw.attached||TA.zip.on||TA.wall.on)return;
  TA.skillAlt=!TA.skillAlt,
- TA.skillKind=QA==="KeyX"?"Heavy":QA==="KeyU"?"Range":QA==="KeyJ"?"Float":QA==="KeyK"?"Rush":QA==="KeyL"?"Twist":"Clap",
- TA.skillT=TA.skillKind==="Heavy"?1.62:TA.skillKind==="Range"?1.5:TA.skillKind==="Float"?1.35:TA.skillKind==="Rush"?1.9:TA.skillKind==="Twist"?1.55:1.9,
- TA.skillHits=TA.skillKind==="Heavy"?[.62]:TA.skillKind==="Range"?[.72]:TA.skillKind==="Float"?[.68]:TA.skillKind==="Rush"?[1.05,.45]:TA.skillKind==="Twist"?[.78]:[.95],
+ TA.skillKind=QA==="KeyX"?"Heavy":QA==="KeyU"?"Range":QA==="KeyJ"?"Float":QA==="KeyK"?"Rush":QA==="KeyL"?"Twist":"Clap";
+ {let D=SPDUR||{},L2=TA.skillKind==="Heavy"?[D.heavyA3t1||2.27,D.heavy1t2||1.87,D.heavy||2.23]:TA.skillKind==="Range"?[D.skillR||.97,TA.skillAlt?D.range3||1.8:D.skillR2||1.33]:TA.skillKind==="Float"?[D.launcherS||1.13,D.launcher||1.5,D.skillF||2.17]:TA.skillKind==="Rush"?[D.skill1||1.2,D.skill2||2,TA.skillAlt?D.skill2c||.3:D.skill2b||.37]:TA.skillKind==="Twist"?[D.webTwist||.93]:[D.clap1||1.1,D.clap2||1.37];
+  TA.skillT=L2.reduce((a,c)=>a+c,0),
+  TA.skillHits=TA.skillKind==="Twist"?[L2[0]*.45]:TA.skillKind==="Rush"?[L2[1]+L2[2],L2[2]]:[L2[L2.length-1]]}
  TA.skillCool=TA.skillT+2.2,TA.attackT=TA.skillT,TA.moveT=0,TA.combo=0,TA.comboT=0,
  gQ("Skill   /   "+TA.skillKind,.7),e.click()}
 function __spKey(QA,TA){
@@ -143,7 +145,7 @@ function __spKey(QA,TA){
   if(!QA.repeat&&JB.attackT<=0&&!JB.sw.attached&&!JB.zip.on&&!JB.wall.on&&JB.finT<=0&&JB.ultT<=0&&JB.ctrT<=0){
    if(b){JB.dodgeT>0&&JB.dodgeT<.46&&JB.ctrCool<=0?__spCounter():JB.dodgeT<=0&&__spDodge()}
    else if(JB.dodgeT<=0&&!JB.sw.attached){let zQ2=+H("KeyD")-H("KeyA");
-    JB.dodgeT=.5,JB.dodgeDir="A",__spOv(zQ2>0?"airDodR":zQ2<0?"airDodL":"airDodR",.5,1),
+    JB.dodgeT=.5,JB.dodgeDir="A",JB.dodgeT=SPDUR[zQ2<0?"airDodL":"airDodR"]||.5,__spOv(zQ2>0?"airDodR":zQ2<0?"airDodL":"airDodR",.5,1),
     k.x+=dB.x*(zQ2>=0?8.5:-8.5),k.z+=dB.z*(zQ2>=0?8.5:-8.5),k.y=Math.max(k.y,2.2)}}
   return !0}
  if(TA==="KeyZ"){let JB=SP;
@@ -167,9 +169,9 @@ function __spKey(QA,TA){
  if(TA==="KeyV"){let JB=SP;
   if(!QA.repeat&&JB.pullT<=0&&JB.pullFailT<=0&&!JB.sw.attached&&!JB.zip.on&&!JB.wall.on&&JB.finT<=0&&JB.ultT<=0&&JB.attackT<=0&&JB.ctrT<=0&&JB.dodgeT<=0){
    let pg=uQ(),GD=og(__spCy(),__spCp()),Xr=Eg(pg,GD,26,.5,!1,!0);
-   if(Xr){JB.pullT=.62,JB.pullDir.copy(Xr.point).sub(pg).normalize(),JB.pullOK=Xr.distance>4.5,
+   if(Xr){JB.pullT=SPDUR.wPull||.8,JB.pullDir.copy(Xr.point).sub(pg).normalize(),JB.pullOK=Xr.distance>4.5,
     k.addScaledVector(JB.pullDir,JB.pullOK?12:2),b&&(k.y=Math.max(k.y,4.5),b=!1,TA.airT=0)}
-   else JB.pullFailT=.62}
+   else JB.pullFailT=SPDUR.wPullFail||.33}
   return !0}
  if(TA==="KeyX"||TA==="KeyU"||TA==="KeyJ"||TA==="KeyK"||TA==="KeyL"||TA==="KeyT"){__spSkill(TA);return !0}
  if(TA==="Digit5"||TA==="Digit6"||TA==="Tab")return !0;
@@ -189,7 +191,7 @@ function __spStance(){let QA=SP;
   QA.skillT>0?"Skill   /   "+QA.skillKind:QA.sw.attached?"Web swing":QA.zip.on?"Web zip":QA.attackT>0?"Combo":!b?QA.dive?"Dive":"Airborne":H("ShiftLeft","ShiftRight")?"Sprint":"Ground"}
 function __spState(){let QA=SP,TA=QA.shotEvt;QA.shotEvt=[];
  return{pos:T,vel:k,anchor:QA.sw.anchor,side:QA.sw.side,ropeOn:QA.sw.attached,
-  mode:QA.mode,sw:{t:QA.sw.t,fromGround:QA.sw.fromGround,quitT:QA.sw.quitT,attached:QA.sw.attached,kind:QA.sw.kind},
+  mode:QA.mode,sw:{t:QA.sw.t,fromGround:QA.sw.fromGround,quitT:QA.sw.quitT,attached:QA.sw.attached,kind:QA.sw.kind,startD:+(QA.sw.startD||0).toFixed(3)},
   zip:{t:QA.zip.t,endT:QA.zip.endT,on:QA.zip.on,kind:QA.zip.kind,endK:QA.zip.endK},dive:QA.dive,diveLand:QA.diveLand,swDown:QA.swDown,
   jumpT:QA.jumpT,airT:QA.airT,groundedT:QA.groundedT,landVy:QA.landVy,
   moveT:QA.moveT,stoppedT:QA.stoppedT,speedPrev:QA.speedPrev,
@@ -197,7 +199,7 @@ function __spState(){let QA=SP,TA=QA.shotEvt;QA.shotEvt=[];
   wall:{on:QA.wall.on,mode:QA.wall.mode,charge:+QA.wall.charge.toFixed(2),mvT:QA.wall.mvT,mantleT:QA.wall.mantleT,climbT:+QA.wall.climbT.toFixed(2),climbN:QA.wall.climbN,
    n:{x:+QA.wall.n.x.toFixed(2),y:+QA.wall.n.y.toFixed(2),z:+QA.wall.n.z.toFixed(2)}},
   dodge:{t:QA.dodgeT,dir:QA.dodgeDir,alt:QA.dodgeDir==="A"},ctrT:QA.ctrT,ctrDir:QA.ctrDir,ctrPre:QA.ctrPre,finT:QA.finT,ultT:QA.ultT,ultAlt:QA.ultAlt,
- sealT:QA.sealT,landT:QA.landT,landRoll:QA.landRoll,landDive:QA.landDive,highJump:QA.highJump,skillT:QA.skillT,skillKind:QA.skillKind,skillAlt:QA.skillAlt,swRecT:+QA.swRecT.toFixed(2),vyPrev:+QA.prevVy.toFixed(2),pullT:QA.pullT,pullFailT:QA.pullFailT,hSpd:Math.hypot(k.x,k.z),swVert:QA.swVert,swVertAlt:QA.swVertAlt,
+ sealT:QA.sealT,landT:+QA.landT.toFixed(3),landRoll:QA.landRoll,landDive:QA.landDive,highJump:QA.highJump,skillT:QA.skillT,skillKind:QA.skillKind,skillAlt:QA.skillAlt,swRecT:+QA.swRecT.toFixed(2),vyPrev:+QA.prevVy.toFixed(2),pullT:QA.pullT,pullFailT:QA.pullFailT,hSpd:Math.hypot(k.x,k.z),swVert:QA.swVert,swVertAlt:QA.swVertAlt,swDownT:+(QA.swDownT||0).toFixed(2),ctrPreD:+(QA.ctrPreD||0).toFixed(3),
   grounded:b,vy:k.y,speed:k.length(),yaw:V,myaw:QA.myaw,shotEvt:TA}}
 /* --- Spider-Man camera tuning, consumed by the shared boom in Ce() --- */
 function __spCamFov(){let QA=SP,TA=k.length(),JB=55.5+Math.min(13,TA*.16);
@@ -212,7 +214,7 @@ function __spCamBoom(){let QA=SP,TA=k.length();
  if(QA.zip.on)return 4.15;
  if(!b)return QA.dive?5.25:4.4;
  return (H("ShiftLeft","ShiftRight")?4.05:3.6)+Math.min(.4,TA*.02)}
-function __spStep(QA){
+function __spStep(QA){QA=Math.min(Math.max(QA,0),.05);
  let TA=SP,fwIn=HA.forward||XI.forward||+H("KeyW")-H("KeyS"),sdIn=HA.side||XI.side||+H("KeyD")-H("KeyA"),JB=H("KeyE"),zQ=H("ShiftLeft","ShiftRight");
  // --- swingverse camera: the drawn basis (cy/cp) eases toward the mouse
  //     intent (V/BA); keys never write the intent, movement/aim are drawn ---
@@ -236,7 +238,7 @@ function __spStep(QA){
  TA.sw.cool-=QA,TA.zip.cool-=QA,TA.shotCool-=QA,TA.attackT-=QA,TA.shootT-=QA,TA.jumpBuf-=QA,TA.jumpT+=QA,TA.airT+=QA,TA.groundedT+=QA,TA.lmbT+=QA,TA.sw.quitT-=QA,TA.zip.endT-=QA,TA.webCastT-=QA,TA.comboT+=QA,TA.ovT-=QA,TA.ovCool-=QA,
  TA.finT-=QA,TA.finCool-=QA,TA.ultT-=QA,TA.ultCool-=QA,TA.dodgeT-=QA,TA.ctrT-=QA,TA.ctrCool-=QA,TA.vaultCool-=QA,TA.skillT-=QA,TA.skillCool-=QA,
  TA.landT-=QA,TA.sealT-=QA,TA.pullT-=QA,TA.pullFailT-=QA,TA.catAirQ-=QA;
- TA.finT<=0&&TA.finT>-QA&&TA.finUsed&&(TA.finUsed=0,TA.sealT=2.05,TA.attackT=2.05,TA.moveT=0);
+ TA.finT<=0&&TA.finT>-QA&&TA.finUsed&&(TA.finUsed=0,TA.sealT=(SPDUR.seal1||.5)+(SPDUR.seal2||.93)+(SPDUR.seal3||.83)+(SPDUR.sealHold||1.37),TA.attackT=TA.sealT,TA.moveT=0);
  TA.catAirQ>0&&TA.catAirQ-QA<=0&&__spOv("catAir",.5,1);
  TA.pullT<=0&&TA.pullT>-QA&&TA.pullOK&&(TA.pullOK=!1,__spOv("wPullOK",.4,1));
  TA.comboT>1.1&&(TA.combo=0);
@@ -271,7 +273,7 @@ function __spStep(QA){
       let GD=WA.up.clone().multiplyScalar(fwIn).addScaledVector(WA.right,sdIn);
       if(GD.lengthSq()>.03&&TA.spDn<=0){GD.normalize();
        let Xr=zQ?7.4:4.8,De=Eg(T.clone().addScaledVector(QE,1.05),GD,Xr*QA+.06,.34,!1,!0);
-       T.addScaledVector(GD,De?Math.max(0,De.distance-.035):Xr*QA),WA.mvT=.14,GD.y>0&&WA.climbT<=0&&(WA.climbT=.92,WA.climbN=(WA.climbN||0)%4+1)}
+       T.addScaledVector(GD,De?Math.max(0,De.distance-.035):Xr*QA),WA.mvT=.14,GD.y>0&&WA.climbT<=0&&(WA.climbN=(WA.climbN||0)%4+1,WA.climbT=SPDUR[WA.climbN===4?"climb3b":"climb"+WA.climbN]||.92)}
       k.set(0,0,0)}}}}}
  // --- wall attach probe ----------------------------------------------------
  else if(!TA.sw.attached&&!TA.zip.on&&WA.cool<=0&&TA.attackT<=0&&TA.finT<=0&&TA.ultT<=0&&TA.dodgeT<=0&&TA.ovT<=0){
@@ -302,7 +304,7 @@ function __spStep(QA){
   TA.sw.attached=!0,TA.sw.t=0,TA.sw.quitT=0,TA.sw.hasBot=!1,TA.sw.anchor.copy(hit),TA.sw.rope=QD(pg.distanceTo(hit),12,58),TA.sw.side=TA.sw.side^1,TA.sw.fromGround=b;
   TA.sw.kind=TA.sw.first?"first":b?(TA.sw.groundAlt=!TA.sw.groundAlt,"ground"+(TA.sw.groundAlt?"Up":"")):
    fwIn<0?"back":k.y<-13?"para":sdIn>0?"right":sdIn<0?"left":("rh"+((TA.sw.rhN++%4)+1));
-  TA.sw.first=!1,TA.swVertAlt=!TA.swVertAlt;
+  TA.sw.first=!1,TA.sw.startD=SPDUR[TA.sw.kind==="first"?"swFirst":TA.sw.kind==="ground"?"swStartG":TA.sw.kind==="groundUp"?"swStartGUp":TA.sw.kind==="left"?"swStartL":TA.sw.kind==="right"?"swStartR":TA.sw.kind==="both"?"swBoth":TA.sw.kind==="back"?"swBackSp":TA.sw.kind==="para"?"swStartPara":TA.sw.kind==="rh1"?"swRh1":TA.sw.kind==="rh2"?"swRh2":TA.sw.kind==="rh3"?"swRh3":TA.sw.kind==="rh4"?"swRh4":"swStart"]||.34,TA.swVertAlt=!TA.swVertAlt;
   b?(k.addScaledVector(dB,6.8),k.y=Math.max(k.y,7.8),b=!1):k.addScaledVector(dB,2.4);
   // entry energy: make sure the arc carries a real tangential component
   {let GD2=new gE().copy(T).addScaledVector(QE,1.05).sub(TA.sw.anchor).normalize(),
@@ -311,8 +313,8 @@ function __spStep(QA){
     k.addScaledVector(vt,(9-ts)*.9)}}}
  // --- swing pendulum: TASM2 rope constraint (conservative) -----------------
  if(TA.sw.attached){TA.sw.t+=QA,TA.mode="swing";
-  {let _sd=H("KeyS");TA.swRecT-=QA,!_sd&&TA.swDown&&(TA.swRecT=.55),TA.swDown=_sd}
-  TA.sw.t>.34&&TA.sw.t-QA<=.34&&TA.ovCool<=0&&__spOv("swStart2Head",.5,1);
+  {let _sd=H("KeyS");TA.swRecT-=QA,!_sd&&TA.swDown&&(TA.swRecT=(k.length()<7?SPDUR.swMoveDown2Idle:SPDUR.swHeadFix)||.55),TA.swDownT=_sd?(TA.swDownT||0)+QA:0,TA.swDown=_sd}
+  TA.sw.t>TA.sw.startD&&TA.sw.t-QA<=TA.sw.startD&&TA.ovCool<=0&&__spOv("swStart2Head",.5,1);
   k.y-=20.5*QA;
   let GD=new gE().copy(T).addScaledVector(QE,1.05).sub(TA.sw.anchor),Xr=GD.length();
   GD.divideScalar(Xr||1);
@@ -351,7 +353,7 @@ function __spStep(QA){
   k.lerp(GD,1-Math.exp(-QA*8.5)),k.lengthSq()>1849&&k.setLength(43);
   let Xr=uQ().distanceTo(TA.zip.target);
   (Xr<4.6||TA.zip.t>3)&&__spZipCancel();
-  TA.zip.on===!1&&(k.multiplyScalar(.32),k.y=Math.max(k.y,4.6),TA.zip.endT=.5)}
+  TA.zip.on===!1&&(k.multiplyScalar(.32),k.y=Math.max(k.y,4.6),TA.zip.endT=SPDUR[TA.zip.endK==="run"?"zip2Run":TA.zip.endK==="crouch"?"zip2Cr":"zipLand"]||.5)}
  // --- ground locomotion / airborne ---
  else if(!TA.wall.on){TA.mode=b?"ground":"air";
   if(b){TA.airT=0;
@@ -373,7 +375,7 @@ function __spStep(QA){
    GD.lengthSq()>0&&(GD.normalize(),k.x+=GD.x*10.5*QA,k.z+=GD.z*10.5*QA);
    k.y=Math.max(JB?-46:-53,k.y-(JB?40:26)*QA)}}
  // finisher / ultimate pulses + lock
- if(TA.finT>0){if(TA.finPrev>1.75&&TA.finT<=1.75)__spFinPulse();TA.finPrev=TA.finT}
+ if(TA.finT>0){let _fb=(SPDUR.fin3||1.87)/.95;if(TA.finPrev>_fb&&TA.finT<=_fb)__spFinPulse();TA.finPrev=TA.finT}
  if(TA.ultT>0){for(let pi=0;pi<3;pi++)TA.ultHits[pi]>0&&(TA.ultHits[pi]-=QA,TA.ultHits[pi]<=0&&__spUltPulse(pi));
   k.x=Og(k.x,0,20,QA),k.z=Og(k.z,0,20,QA),k.y=Math.max(-8,k.y-12*QA)}
  if(TA.skillT>0)for(let pi=0;pi<TA.skillHits.length;pi++){let ht=TA.skillHits[pi];
@@ -445,8 +447,10 @@ function __spStep(QA){
  // --- landing bookkeeping ---
  if(!TA.prevB&&b&&TA.prevVy<-8){
   i.scuff(T.clone(),dB),TA.prevVy<-17&&(e.impact(),sA=Math.max(sA,.085));
-  {let lr=Math.hypot(k.x,k.z)>11||TA.prevVy<-26;
-   TA.landT=.62,TA.landRoll=lr,TA.landDive=TA.diveLand&&!lr&&Math.hypot(k.x,k.z)<7,TA.diveLand=!1,TA.highJump=!1}
+  {let lr=Math.hypot(k.x,k.z)>11||TA.prevVy<-26,hs=Math.hypot(k.x,k.z);
+   TA.landRoll=lr,TA.landDive=TA.diveLand&&!lr&&hs<7,
+   TA.landT=lr?SPDUR.roll||1:TA.highJump?SPDUR.jumpHiEnd||.67:TA.landDive?SPDUR.diveStraight||1.67:TA.landVy<-17?SPDUR.landB||.73:TA.landVy<=-8.2&&TA.speedPrev<9?(TA.speedPrev<3?SPDUR.jumpIdleEnd:SPDUR.jumpEnd)||.73:SPDUR.landS||.73,
+   TA.diveLand=!1,TA.highJump=!1}
   TA.sw.quitT>0&&(TA.sw.quitT=0)}
  TA.speedPrev=k.length(),TA.prevVy=k.y}
 if(typeof globalThis<"u")globalThis.__SPD=()=>({mode:SP.mode,swing:SP.sw.attached,rope:+SP.sw.rope.toFixed(1),zip:SP.zip.on,grounded:b,fly:p,suit:m,jsMode:J,
