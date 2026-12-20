@@ -101,7 +101,7 @@ const AM = (() => {
   const a2 = s.indexOf("let y2=!1;");
   const code = s.slice(a0, a2) + "\nmodule.exports={animMachine,tsFor};";
   const mm = new module.constructor("am");
-  mm._compile("const SPDUR=" + JSON.stringify(SPDUR_TEST) + ";\nconst XA={clamp:(v,a,b)=>Math.max(a,Math.min(b,v))};\n" + code, "am.js");
+  mm._compile("globalThis.__SPDUR=" + JSON.stringify(SPDUR_TEST) + ";\nconst XA={clamp:(v,a,b)=>Math.max(a,Math.min(b,v))};\n" + code, "am.js");
   return mm.exports;
 })();
 // CL map straight from the module source
@@ -527,6 +527,35 @@ console.log("== v6.1: landing severity tiers ==");
   KEYS.delete("KeyE");
   check("slow dive touchdown -> landDive, no roll", G.b === true && C.SP.landDive === true && C.SP.landRoll === false, [C.SP.landDive, C.SP.landRoll]);
   check("slow dive landing anim = diveStraight", AM.animMachine(C.__spState()) === "diveStraight", AM.animMachine(C.__spState()));
+}
+
+console.log("== v6.2: dive-from-jump landing consistency ==");
+{
+  const A = (o) => Object.assign({ mode: "ground", grounded: true, groundedT: .1, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speed: 0, speedPrev: 0, airT: 0, vy: 0, attackT: 0, comboT: 9, combo: 0, chainB: 0, diveLand: false, landT: 0, landRoll: false, landDive: false, highJump: false, sw: {}, zip: {}, wall: null }, o);
+  check("module mixer dt cap matches the main-loop cap (.2, was .05 -> low-fps truncation)", /function l\(h,R=0\)\{R=Math\.min\(Math\.max\(R,0\),\.2\)/.test(modSrc));
+  check("module has NO bare SPDUR refs (built-page scope bridge - bare refs crash the loop)", !/(^|[^.\w])SPDUR(?![\w])/.test(modSrc));
+  check("controller publishes SPDUR on globalThis for the module bridge", /globalThis\.__SPDUR=SPDUR/.test(ctlSrc));
+  check("dive-land outranks jumpHiEnd even with highJump set", AM.animMachine(A({ landT: .4, highJump: true, landDive: true, landVy: -14, speedPrev: 1 })) === "diveStraight");
+  check("roll still wins over dive-land", AM.animMachine(A({ landT: .4, landRoll: true, landDive: true, landVy: -30 })) === "roll");
+  check("plain high-jump landing still jumpHiEnd", AM.animMachine(A({ landT: .4, highJump: true, landVy: -14, speedPrev: 1 })) === "jumpHiEnd");
+
+  resetState(); G.b = false; KEYS.add("KeyE"); G.T.set(0, 5, 0); G.k.set(0, -2, 0);
+  C.SP.prevB = false; C.SP.prevVy = -2; C.SP.highJump = true; C.SP.jumpT = 1;
+  for (let i = 0; i < 120 && !G.b; i++) step();
+  KEYS.delete("KeyE");
+  check("dive from a high jump locks the full diveStraight clip (was jumpHiEnd 0.67)", G.b && C.SP.landDive && Math.abs(C.SP.landT - SPDUR_TEST.diveStraight) < .01, [+C.SP.landT.toFixed(3), SPDUR_TEST.diveStraight]);
+  check("landing anim after jump-dive = diveStraight", AM.animMachine(C.__spState()) === "diveStraight", AM.animMachine(C.__spState()));
+  check("highJump survives the landing step (lock window still sees it)", C.SP.highJump === true);
+  for (let i = 0; i < 200 && C.SP.landT > 0; i++) step();
+  check("highJump clears at lock expiry (no stale flag on later landings)", C.SP.landT <= 0 && C.SP.highJump === false, [+C.SP.landT.toFixed(3), C.SP.highJump]);
+
+  resetState();
+  C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+  step();
+  G.b = false; G.T.set(0, 5, 0); G.k.set(0, -2, 0); C.SP.prevB = false; C.SP.prevVy = -2;
+  for (let i = 0; i < 120 && !G.b; i++) step();
+  check("plain high-jump landing locks jumpHiEnd length", G.b && !C.SP.landDive && Math.abs(C.SP.landT - SPDUR_TEST.jumpHiEnd) < .01, [+C.SP.landT.toFixed(3), SPDUR_TEST.jumpHiEnd]);
+  check("plain high-jump landing anim = jumpHiEnd", AM.animMachine(C.__spState()) === "jumpHiEnd", AM.animMachine(C.__spState()));
 }
 
 console.log("== v6.1: swing idle transitions ==");
