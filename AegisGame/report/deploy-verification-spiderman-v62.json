@@ -1,0 +1,58 @@
+{
+  "version": "Spider-System v6.2",
+  "date": "2026-12-20",
+  "directive": "User report: 'The animation has so many glitches' - full animation-engine audit (module + controller + bundled three.js + real glTF clip durations) and fix pass.",
+  "defect_classes_found_and_fixed": {
+    "C1_warp_distortion": "crossFadeFrom(..., warp=true) warped time scales on EVERY transition (bundled three.js: warp factor = otherDur/thisDur). A 0.6 s roll entered from a 2.4 s swing loop started at 0.25x speed; every strike from a loop burst at ~4x. Fixed: warp=false on all transitions.",
+    "C2_hard_cuts_from_clamped_actions": "M() skipped the crossfade when the outgoing action was a FINISHED one-shot (three.js isRunning(): paused -> false), so every attack/landing/counter/dodge end popped hard into the next state. Fixed: crossfade runs unconditionally (fadeOut works on paused actions - blends from the frozen pose).",
+    "C3_overlay_replays": "t() re-triggered finished one-shot overlays until ovT expired: turnback clips (0.233 s in a 0.42 s window) played twice = double turns; pkRoofStar (0.133 s in 0.7 s) flipped 6x; idle fidgets looped. Fixed: t() holds the final frame; __spOv() durations now come from SPDUR (real glTF lengths, divided by the time scale).",
+    "C4_chained_cinematics_truncated": "Finisher windows totaled 3.1 s against 10.7 s of real clip (fin1 cut at 31%, fin1t2 at 15%); ult window 3.9 s vs 8.7 s of clips (g7 master 4.83 s cut at 53%, z-chain stages cut ~55%); skills/seals same. Fixed: all chain windows are computed from SPDUR at runtime (time-scale aware).",
+    "C5_landing_lock": "Flat 0.62 s lock regardless of clip: roll (1.0 s) cut 38%, diveStraight (1.67 s) cut 63%, jumpIdleEnd (0.667 s) froze 0.05 s. Fixed: landing lock is branch-aware and uses the real clip duration.",
+    "C6_dead_climb_state": "climbN cycled 1..4 but CL has climb1/2/3/3b - the 4th cycle requested nonexistent 'climb4' and silently played nothing. Fixed: maps to climb3b; climbT uses the real clip duration.",
+    "C7_ultimate_freeze": "Non-alternate ultimates froze on the clamped g7 master for ~2.5 s (ultHit overlays flashed over a frozen body). Fixed: unified ultPre -> g7 -> z1 -> z1t2 -> z2 -> z3 chain for ALL ultimates, windows = real durations, damage pulses re-timed to the z-boundaries.",
+    "C8_dt_spikes": "No dt clamp at the module/controller boundary - tab refocus or GC hitch jumped physics AND animation. Fixed: dt clamped to 50 ms at both entries.",
+    "C9_slow_s_hang": "Holding S at low swing speed clamped swIdleDown (0.833 s) forever. Fixed: after the clip ends the machine switches to the swMoveDown loop (swDownT tracked by the controller)."
+  },
+  "spdur": "256 real clip durations parsed from spiderman-animations.gltf (input accessor max), keyed by state key, embedded as var SPDUR in the controller source; consumed by module windows + controller timers + overlay durations.",
+  "build": {
+    "file": "mod-spiderman/public/index.html",
+    "bytes": 19913183,
+    "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b",
+    "parent_v61c": {"bytes": 19906420, "sha256": "20f952254cc3ecb4bed6e89cf0c737a35609d3fb594fb93532932dc2ce089f09"},
+    "module_bytes": 25254,
+    "controller_bytes": 39502,
+    "builder": "scripts/build_spider_v62.py (module y3-region swap + controller marker-region swap + node --check on module/controller/full main script + regression probes: trim-gltf absent, original gltf fetch x1, v5 marker absent, SPDUR bank x1, warp=false x1, climb3b x2)"
+  },
+  "tests": {
+    "suite": "scripts/spider_v6_unittest.js",
+    "result": "159 passed, 0 failed",
+    "v61c_baseline": "149 passed, 0 failed",
+    "new_v62_coverage": ["SPDUR bank extraction + full CL coverage", "overlay durations from SPDUR (turnL 0.233 s)", "time-scale aware overlay duration", "climb3b mapping", "swDownT -> swMoveDown handoff", "ctrPreD counter boundary", "roll landing lock == 1.0 s", "unified z-chain ult", "duration-aligned fin/ult/skill stage windows"]
+  },
+  "boot_gate": {
+    "tool": "scripts/sp_v6_booterrors.py",
+    "console_errors": 0,
+    "module_ready": true,
+    "setClip_probe": "14 states force-played via __spidey.setClip with 0 console errors (in-game screenshots are environmentally limited: sandbox chromium OOMs on the 403-clip bank during full gameplay - 1.5 GB cgroup, documented in the boot probe)"
+  },
+  "clip_accounting": {
+    "total_in_gltf": 403,
+    "referenced_by_build": 257,
+    "pct": 63.8,
+    "note": "unchanged - this pass fixes HOW clips play (crossfades, windows, durations), not which clips are wired"
+  },
+  "deploy": {
+    "status": "DEPLOYED",
+    "date": "2026-12-20",
+    "deployment_id": "dpl_5AoqiCRep9TB9HkyJdRGhgxkm6ew",
+    "live": {
+      "url": "https://aegisgame-spiderman.vercel.app",
+      "index_html": {"bytes": 19913183, "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b", "match": "local == live, verified by deploy pipeline"},
+      "assets_verified": ["spiderman-animations.gltf 17262945 B", "spiderman-animations.bin 13832292 B", "spiderman_d.png 1828837 B"]
+    }
+  },
+  "byte_locks": {
+    "aegisgame.vercel.app": {"bytes": 19777016, "sha256_prefix": "332f0eb94ecb267b", "status": "INTACT (verified live 2026-12-20, post-deploy)"},
+    "repo_lock_copies": {"reference/index.html": "332f0eb9...", "prototype/public/index.html": "332f0eb9...", "status": "INTACT in commit tree"}
+  }
+}

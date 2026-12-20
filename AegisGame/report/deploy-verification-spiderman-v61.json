@@ -1,0 +1,56 @@
+{
+  "version": "Spider-System v6.1c",
+  "date": "2026-12-20",
+  "directive": "Close the gaps: wire remaining combat extras + movement variants; fix existing-system issues; TASM2 fact fix (web never attaches to buildings) kept; landing = 2 types (normal + crouch roll) extended to severity tiers.",
+  "build": {
+    "file": "mod-spiderman/public/index.html",
+    "bytes": 19906420,
+    "sha256": "20f952254cc3ecb4bed6e89cf0c737a35609d3fb594fb93532932dc2ce089f09",
+    "parent_v6": {"bytes": 19901018, "sha256": "e5397f5601cf3fda7144d1079a9bdecf731791e0705416ae09c0cb87c3f14c46"},
+    "module_bytes": 24297,
+    "controller_bytes": 33600,
+    "gates": ["node --check module", "node --check controller", "node --check full main script", "no trim-gltf regression", "v5 marker absent", "SPIDER_SYSTEM_V6 marker x1"]
+  },
+  "tests": {
+    "suite": "scripts/spider_v6_unittest.js",
+    "result": "149 passed, 0 failed",
+    "baseline_before_v61": "87 passed, 0 failed",
+    "new_v61_coverage": 62
+  },
+  "boot_gate": {
+    "tool": "scripts/sp_v6_booterrors.py",
+    "url": "local http://127.0.0.1:8788/index.html",
+    "console_errors": 0,
+    "spiderman_load_log": "[spiderman] +0ms load start"
+  },
+  "clip_accounting": {
+    "total_in_gltf": 403,
+    "referenced_by_build": 257,
+    "pct": 63.8,
+    "v5_baseline_referenced": 184,
+    "delta_wired_v6_plus_v61": 73,
+    "remaining_idle_buckets": {
+      "boss: Electro fight": 43,
+      "air combat (float fight)": 37,
+      "Rhino-chase minigame": 21,
+      "missions/quests/cinematics": "rest",
+      "note": "require enemy AI / mission / vehicle systems the host does not have"
+    }
+  },
+  "deploy": {
+    "status": "DEPLOYED",
+    "date": "2026-12-20",
+    "deployment_id": "dpl_CztvthPvhRpWY4TafvDm29D2tto3",
+    "token_note": "previous token revoked (403) after the 2026-12-19 leak-hygiene warning; user supplied a fresh token, used via VERCEL_TOKEN env only, never printed or committed",
+    "live": {
+      "url": "https://aegisgame-spiderman.vercel.app",
+      "index_html": {"bytes": 19906420, "sha256": "20f952254cc3ecb4bed6e89cf0c737a35609d3fb594fb93532932dc2ce089f09", "three_way_match": "local == remote-main blob c6e942357e8d9d1aba107b6041d3e6c3561465f4 == live"},
+      "assets_verified": ["spiderman-animations.gltf 17262945 B", "spiderman-animations.bin 13832292 B", "spiderman_d.png 1828837 B"]
+    },
+    "gates_at_deploy": {"syntax": "node --check module+controller OK", "unit_tests": "149 passed, 0 failed", "boot_gate": "0 console errors"}
+  },
+  "byte_locks": {
+    "aegisgame.vercel.app": {"bytes": 19777016, "sha256_prefix": "332f0eb94ecb267b", "status": "INTACT (verified live 2026-12-20)"},
+    "repo_lock_copies": {"reference/index.html": "332f0eb9...", "prototype/public/index.html": "332f0eb9...", "status": "INTACT in commit tree"}
+  }
+}
