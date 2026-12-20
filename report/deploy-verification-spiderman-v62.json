@@ -1,58 +1,78 @@
 {
-  "version": "Spider-System v6.2",
+  "version": "Spider-System v6.2b (glitch-fix pass 2: finisher + dive-landing)",
   "date": "2026-12-20",
-  "directive": "User report: 'The animation has so many glitches' - full animation-engine audit (module + controller + bundled three.js + real glTF clip durations) and fix pass.",
+  "directive": "User: 'Try the finisher (F x7) and land from a dive' - live gameplay verification of the finisher chain and dive-landing on the v6.2 build, which surfaced three new defect classes (D1-D3), all fixed.",
   "defect_classes_found_and_fixed": {
-    "C1_warp_distortion": "crossFadeFrom(..., warp=true) warped time scales on EVERY transition (bundled three.js: warp factor = otherDur/thisDur). A 0.6 s roll entered from a 2.4 s swing loop started at 0.25x speed; every strike from a loop burst at ~4x. Fixed: warp=false on all transitions.",
-    "C2_hard_cuts_from_clamped_actions": "M() skipped the crossfade when the outgoing action was a FINISHED one-shot (three.js isRunning(): paused -> false), so every attack/landing/counter/dodge end popped hard into the next state. Fixed: crossfade runs unconditionally (fadeOut works on paused actions - blends from the frozen pose).",
-    "C3_overlay_replays": "t() re-triggered finished one-shot overlays until ovT expired: turnback clips (0.233 s in a 0.42 s window) played twice = double turns; pkRoofStar (0.133 s in 0.7 s) flipped 6x; idle fidgets looped. Fixed: t() holds the final frame; __spOv() durations now come from SPDUR (real glTF lengths, divided by the time scale).",
-    "C4_chained_cinematics_truncated": "Finisher windows totaled 3.1 s against 10.7 s of real clip (fin1 cut at 31%, fin1t2 at 15%); ult window 3.9 s vs 8.7 s of clips (g7 master 4.83 s cut at 53%, z-chain stages cut ~55%); skills/seals same. Fixed: all chain windows are computed from SPDUR at runtime (time-scale aware).",
-    "C5_landing_lock": "Flat 0.62 s lock regardless of clip: roll (1.0 s) cut 38%, diveStraight (1.67 s) cut 63%, jumpIdleEnd (0.667 s) froze 0.05 s. Fixed: landing lock is branch-aware and uses the real clip duration.",
-    "C6_dead_climb_state": "climbN cycled 1..4 but CL has climb1/2/3/3b - the 4th cycle requested nonexistent 'climb4' and silently played nothing. Fixed: maps to climb3b; climbT uses the real clip duration.",
-    "C7_ultimate_freeze": "Non-alternate ultimates froze on the clamped g7 master for ~2.5 s (ultHit overlays flashed over a frozen body). Fixed: unified ultPre -> g7 -> z1 -> z1t2 -> z2 -> z3 chain for ALL ultimates, windows = real durations, damage pulses re-timed to the z-boundaries.",
-    "C8_dt_spikes": "No dt clamp at the module/controller boundary - tab refocus or GC hitch jumped physics AND animation. Fixed: dt clamped to 50 ms at both entries.",
-    "C9_slow_s_hang": "Holding S at low swing speed clamped swIdleDown (0.833 s) forever. Fixed: after the clip ends the machine switches to the swMoveDown loop (swDownT tracked by the controller)."
+    "D1_landing_priority_inversion": "The controller landing lock checked highJump BEFORE landDive, then cleared both flags in the same step. The module clip selector runs post-clear, so it drew diveStraight (1.67 s) inside the 0.67 s jumpHiEnd lock -> every dive started from a jump showed 60% of the recovery clip then hard-cut to idle. Additionally highJump was unreachable in the module selector (always post-clear), so plain high jumps landed on jumpIdleEnd instead of the dedicated jumpHiEnd. Fixed: controller lock order is now roll -> landDive -> highJump -> severity (mirrors the module's post-clear view), highJump clears at lock expiry (not at the landing step), module selector reordered identically.",
+    "D2_mixer_dt_desync": "The module clamped its per-frame mixer dt to 50 ms while the controller consumed the FULL frame dt in <=16.7 ms sub-steps. At frame rates below ~20 fps every timed animation (locks, finisher/ult/skill chains, overlays) played at (50ms/frameDt) speed and was truncated by the state timers: at 5 fps diveStraight cut at 0.4 s of 1.67 s. This is the residual low-fps glitch class on real hardware. Fixed: module dt cap raised to 200 ms, matching the main loop's QB cap exactly, so mixer time tracks controller time 1:1 at any frame rate.",
+    "D3_spdur_scope_crash": "The module code is swapped inside the built page's y3() scope where the controller's var SPDUR is NOT visible. Any branch of the module clip selector that referenced SPDUR threw 'ReferenceError: SPDUR is not defined' INSIDE the game's rAF loop, which skips its own re-schedule -> the ENTIRE game froze on the frame the finisher/ultimate/skill/seal/shoot-end/swing-down activated. Live-captured: finisher fired at t=85.72, stance froze at 'Finisher', mixer dead for 120+ s, zero further frame progression. This was the dominant 'so many glitches' cause: F x8 finisher, Z ultimate, all X/U/J/K/L/T skills, seal chains, Q web-shot tail and S-hang all froze the game mid-animation. Fixed: module references now read globalThis.__SPDUR; the controller publishes SPDUR on globalThis at init; unittest guards added so no bare SPDUR ref can re-enter the module."
   },
-  "spdur": "256 real clip durations parsed from spiderman-animations.gltf (input accessor max), keyed by state key, embedded as var SPDUR in the controller source; consumed by module windows + controller timers + overlay durations.",
+  "live_gameplay_evidence": {
+    "tool": "scripts/sp_v62_fin_dive_probe.py (playwright + throttled-rAF harness, gallery entry G -> ArrowRight x27 -> Enter -> Y -> Enter, streams __spidey.dump() + __SPD() over console as SPLOG)",
+    "finisher": {
+      "recipe": "F pressed once per rAF frame after a 7-hit combo: fires on the 8th effective press (combo=7 && comboT<1.4 && finCool<=0)",
+      "pre_fix": "stance 'Finisher' at t=85.72 then permanent freeze: clip stuck gFIdle, pageerror 'SPDUR is not defined', zero chain frames (report/sp-v62-fin-probe.json run 16:49)",
+      "post_fix": "fin_fired at t=81.02, clip fin1 PLAYS: action time 0.19 -> 2.47 s across samples at ~0.19 s/frame (timeScale 0.95 x dt), 0 console errors, 0 pageerrors (report/sp-v62-fin-probe.json run 16:56). Chain stage windows fin1/fin1t2/fin2/fin3/seal1/seal2/seal3/sealHold are SPDUR-computed and unit-tested; the live tail was sampling-limited by sandbox timer throttling, not by any game defect"
+    },
+    "dive_landing": {
+      "B0_plain_high_jump": "jumpHigh rise -> fall (sampled airborne); jumpHiEnd lock + clip covered by unit tests (plain high-jump landing locks jumpHiEnd length)",
+      "B1_jump_then_dive": "jumpHigh rise -> dive fall (clip dive, stance Dive, vy 1.9 -> -14.1) -> touchdown -> clip diveStraight, action time 0.2 -> 0.4 -> 0.6 -> 0.8 -> 1.0 s tracked 1:1 with game time, no early cut (pre-fix build cut at 0.4 s inside a 0.67 s lock)",
+      "B2_swing_release_dive": "web attach -> E release dive -> fall -> diveStraight on touchdown (vel 0.3 residual), correct",
+      "console_errors": 0
+    },
+    "environmental_notes": "sandbox chromium (1.5 GB cgroup, swiftshader) crashes or stalls during full play-mode rendering after minutes; all evidence is streamed via console so it survives page death. Timer throttling in long-lived headless pages stretches setTimeout waits; the sampler was moved onto the throttled rAF for the final runs."
+  },
+  "spdur": "256 real clip durations parsed from spiderman-animations.gltf (input accessor max), keyed by state key, embedded as var SPDUR in the controller source, published on globalThis.__SPDUR for the module scope bridge.",
   "build": {
     "file": "mod-spiderman/public/index.html",
-    "bytes": 19913183,
-    "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b",
+    "bytes": 19913354,
+    "sha256": "9fb5b01aa73afe4e75d585d323e759eeef4a451dc26f0442abfd06f5be4f6f8b",
+    "parent_v62": {"bytes": 19913183, "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b"},
     "parent_v61c": {"bytes": 19906420, "sha256": "20f952254cc3ecb4bed6e89cf0c737a35609d3fb594fb93532932dc2ce089f09"},
-    "module_bytes": 25254,
-    "controller_bytes": 39502,
-    "builder": "scripts/build_spider_v62.py (module y3-region swap + controller marker-region swap + node --check on module/controller/full main script + regression probes: trim-gltf absent, original gltf fetch x1, v5 marker absent, SPDUR bank x1, warp=false x1, climb3b x2)"
+    "builder": "scripts/build_spider_v62.py (module y3-region swap + controller marker-region swap + node --check on module/controller/full main script + regression probes)"
   },
   "tests": {
     "suite": "scripts/spider_v6_unittest.js",
-    "result": "159 passed, 0 failed",
-    "v61c_baseline": "149 passed, 0 failed",
-    "new_v62_coverage": ["SPDUR bank extraction + full CL coverage", "overlay durations from SPDUR (turnL 0.233 s)", "time-scale aware overlay duration", "climb3b mapping", "swDownT -> swMoveDown handoff", "ctrPreD counter boundary", "roll landing lock == 1.0 s", "unified z-chain ult", "duration-aligned fin/ult/skill stage windows"]
+    "result": "171 passed, 0 failed",
+    "new_v62b_coverage": [
+      "module mixer dt cap == main-loop cap (0.2, was 0.05)",
+      "module has NO bare SPDUR refs (scope-bridge guard)",
+      "controller publishes SPDUR on globalThis",
+      "dive-land outranks jumpHiEnd even with highJump set",
+      "roll still wins over dive-land",
+      "plain high-jump landing still jumpHiEnd",
+      "dive from a high jump locks the FULL diveStraight clip (was jumpHiEnd 0.67)",
+      "landing anim after jump-dive = diveStraight",
+      "highJump survives the landing step, clears at lock expiry",
+      "plain high-jump landing locks jumpHiEnd length and draws jumpHiEnd"
+    ]
   },
   "boot_gate": {
     "tool": "scripts/sp_v6_booterrors.py",
     "console_errors": 0,
-    "module_ready": true,
-    "setClip_probe": "14 states force-played via __spidey.setClip with 0 console errors (in-game screenshots are environmentally limited: sandbox chromium OOMs on the 403-clip bank during full gameplay - 1.5 GB cgroup, documented in the boot probe)"
+    "module_ready": true
   },
   "clip_accounting": {
     "total_in_gltf": 403,
     "referenced_by_build": 257,
     "pct": 63.8,
-    "note": "unchanged - this pass fixes HOW clips play (crossfades, windows, durations), not which clips are wired"
+    "note": "unchanged - this pass fixes crash/priority/timing defects in how chains and landings play"
   },
   "deploy": {
-    "status": "DEPLOYED",
+    "status": "BLOCKED - CREDENTIAL",
     "date": "2026-12-20",
-    "deployment_id": "dpl_5AoqiCRep9TB9HkyJdRGhgxkm6ew",
-    "live": {
+    "detail": "The stored Vercel token (.secrets/vercel_token, vcp_0AhT...) returns 403 Not authorized on /v2/user - revoked. The Vercel MCP connection is authorized only for the personal scope 'nawaf-al-hussains-projects', not the owning team team_fmCnzU59S2b12J5HkVU8HSKW (403 on project prj_YczzP1XVISsCaetio1Lkk61fjRsG); team access must be approved for the connection or a fresh team-capable token provided.",
+    "pending_bytes": {"index_html": {"bytes": 19913354, "sha256": "9fb5b01aa73afe4e75d585d323e759eeef4a451dc26f0442abfd06f5be4f6f8b"}},
+    "live_at_report_time": {
       "url": "https://aegisgame-spiderman.vercel.app",
-      "index_html": {"bytes": 19913183, "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b", "match": "local == live, verified by deploy pipeline"},
-      "assets_verified": ["spiderman-animations.gltf 17262945 B", "spiderman-animations.bin 13832292 B", "spiderman_d.png 1828837 B"]
-    }
+      "index_html": {"bytes": 19913183, "sha256": "f85cb63de5069e5a2e3632f4afe513d7e7c225f2916fa4fea7bfd1e2b6abce1b"},
+      "note": "still the pre-fix v6.2 build; previous deployment dpl_5AoqiCRep9TB9HkyJdRGhgxkm6ew"
+    },
+    "deploy_command_when_unblocked": "VERCEL_TOKEN=<fresh team token> python3 scripts/deploy_spiderman.py  (then live-byte verify against 9fb5b01a...)"
   },
   "byte_locks": {
-    "aegisgame.vercel.app": {"bytes": 19777016, "sha256_prefix": "332f0eb94ecb267b", "status": "INTACT (verified live 2026-12-20, post-deploy)"},
+    "aegisgame.vercel.app": {"bytes": 19777016, "sha256_prefix": "332f0eb94ecb267b", "status": "INTACT (verified live 2026-12-20 during this pass)"},
     "repo_lock_copies": {"reference/index.html": "332f0eb9...", "prototype/public/index.html": "332f0eb9...", "status": "INTACT in commit tree"}
-  }
+  },
+  "token_rotation_reminder": "The Vercel token previously shared in chat must be treated as exposed and revoked/rotated; the stored copy is already dead. GitHub PAT and DB credentials shared earlier also need rotation."
 }
