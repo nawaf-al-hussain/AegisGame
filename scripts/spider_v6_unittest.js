@@ -132,7 +132,8 @@ function resetState() {
   C.SP.sw.first = true; C.SP.sw.groundAlt = false; C.SP.sw.hasBot = false;
   Object.assign(C.SP, { sealT: 0, finUsed: 0, pullT: 0, pullFailT: 0, landT: 0, landRoll: false, landDive: false,
     skillT: 0, skillKind: "", skillHits: [], skillCool: 0, skillAlt: false, highJump: false, swRecT: 0, fxN: 0,
-    dodgeAlt: false, ultAlt: false, gfiSet: false, catAirQ: 0, idleFxT: 3, swVert: false, swVertAlt: false });
+    dodgeAlt: false, ultAlt: false, gfiSet: false, catAirQ: 0, idleFxT: 3, swVert: false, swVertAlt: false,
+    airAtkT: 0, airStage: 0, airAlt: false, airCool: 0, dodgeSpT: 0 });
   C.SP.speedPrev = 0; C.SP.prevVy = 0; C.SP.landVy = 0; C.SP.dive = false; C.SP.swDown = false; C.SP.diveLand = false;
   delete C.SP.zip.endK;
   Object.assign(C.SP.wall, { on: false, mode: "crawl", runDir: 1, t: 0, cool: 0, charge: 0, mvT: 0, mantleT: 0, climbT: 0, climbN: 0 });
@@ -424,9 +425,16 @@ console.log("== v6 movement: air dodge / web pull / zip landing ==");
   resetState();
   G.b = false; G.k.set(0, -2, 0); C.SP.dodgeT = 0;
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyC");
-  check("air dodge fires (dir A)", C.SP.dodgeT > 0 && C.SP.dodgeDir === "A", [C.SP.dodgeT, C.SP.dodgeDir]);
-  check("air dodge overlays the TASM2 air-dodge clip", C.SP.ov === "airDodR" || C.SP.ov === "airDodL", C.SP.ov);
-  check("air dodge adds lateral impulse", Math.abs(G.k.x) > 7, +G.k.x.toFixed(2));
+  check("plain air dodge fires (dir A)", C.SP.dodgeT > 0 && C.SP.dodgeDir === "A", [C.SP.dodgeT, C.SP.dodgeDir]);
+  check("plain air dodge overlays float_fight_counter02 (MCAvoidState)", C.SP.ov === "airCtr", C.SP.ov);
+  check("plain air dodge lifts without lateral impulse", Math.abs(G.k.x) < .01 && G.k.y > -2, [G.k.x.toFixed(2), G.k.y.toFixed(2)]);
+
+  resetState();
+  G.b = false; G.k.set(0, -2, 0); C.SP.dodgeT = 0; KEYS.add("KeyD");
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyC");
+  check("directional air dodge overlays airDodR (MCAvoidLight air)", C.SP.ov === "airDodR", C.SP.ov);
+  check("directional air dodge adds lateral impulse", G.k.x > 7, +G.k.x.toFixed(2));
+  KEYS.delete("KeyD");
 
   resetState();
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyV");
@@ -684,6 +692,52 @@ console.log("== v6.2: duration-aligned windows ==");
   G.b = false; G.T.set(0, 2, 0); G.k.set(2, -30, 0); C.SP.prevB = false; C.SP.prevVy = -30;
   for (let i = 0; i < 12 && !G.b; i++) step();
   check("roll landing lock equals the roll clip length", G.b && C.SP.landRoll && Math.abs(C.SP.landT - SPD.roll) < .01, [G.b, +C.SP.landT.toFixed(3)]);
+}
+
+console.log("\n== v6.3: RE cross-reference wiring (air combat / electro dodge / web ball) ==");
+{
+  const SPD = (() => { const mch = ctlSrc.match(/var SPDUR=(\{.*?\});/s); return mch ? JSON.parse(mch[1]) : null; })();
+  check("CL.shoot re-pointed to ground_fight_shoot_ball_loop (MCLanuchBullet)", CL.shoot === "ground_fight_shoot_ball_loop", CL.shoot);
+  check("air chain aliases bind the RE float_fight clips", ["airE", "airA1", "airA2", "airA3", "airA4", "airA5", "airA6", "airA6b", "airB1", "airB1b"].every(k => CL[k] && /float_fight_(to_float|twistattack)/.test(CL[k])), ["airE", "airA6"].map(k => k + "=" + CL[k]));
+  check("airCtr = float_fight_counter02 (MCAvoidState)", CL.airCtr === "float_fight_counter02", CL.airCtr);
+  check("eleDodG = bosselectro_dodge_lighting_bolt (MCAvoidLight ground)", CL.eleDodG === "bosselectro_dodge_lighting_bolt", CL.eleDodG);
+  check("catCance = spiderman_catapult_cance", CL.catCance === "spiderman_catapult_cance", CL.catCance);
+  check("airQt = float_fight_qt_to_float_loop2 (MCChangeEnemyOnAir)", CL.airQt === "float_fight_qt_to_float_loop2", CL.airQt);
+  const need = ["airE", "airA1", "airA2", "airA3", "airA4", "airA5", "airA6", "airA6b", "airB1", "airB1b", "airCtr", "airQt", "eleDodG", "shoot", "catCance", "farAtk"];
+  const miss = need.filter(k => !SPD || !(SPD[k] > 0));
+  check("SPDUR covers every new RE key with real durations", miss.length === 0, miss);
+  check("SPDUR.shoot is the ball-loop length (0.2667)", Math.abs(SPD.shoot - 0.2667) < .001, SPD.shoot);
+
+  const AF = (o) => Object.assign({ mode: "ground", grounded: false, attackT: 0, combo: 0, comboT: 9, chainB: 0, finT: 0, ultT: 0, ctrT: 0, dodge: { t: 0 }, shootT: 0, sw: {}, zip: {}, wall: null, speed: 0, vy: -3, airT: 9, groundedT: 9, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speedPrev: 0, airAtkT: 0, airAlt: false }, o);
+  const D = SPD, seg = [D.airE, D.airA1, D.airA2, D.airA3, D.airA4, D.airA5], finA = D.airA6 + D.airA6b, finB = D.airB1 + D.airB1b;
+  const tot = seg.reduce((a, c) => a + c, 0) + finA;
+  check("air chain start -> airE (MCShootToAir entry)", AM.animMachine(AF({ airAtkT: tot })) === "airE", AM.animMachine(AF({ airAtkT: tot })));
+  check("air chain stage 1 -> airA1", AM.animMachine(AF({ airAtkT: tot - seg[0] - 1e-6 })) === "airA1");
+  check("air chain stage 4 -> airA4", AM.animMachine(AF({ airAtkT: seg[5] + finA + .01 })) === "airA4");
+  check("air chain stage 5 -> airA5", AM.animMachine(AF({ airAtkT: finA + .01 })) === "airA5");
+  check("air chain final a -> airA6 then airA6b", AM.animMachine(AF({ airAtkT: finA - .01 })) === "airA6" && AM.animMachine(AF({ airAtkT: D.airA6b - .01 })) === "airA6b");
+  check("air chain final b-alt -> airB1 then airB1b", AM.animMachine(AF({ airAtkT: finB - .01, airAlt: true })) === "airB1" && AM.animMachine(AF({ airAtkT: D.airB1b - .01, airAlt: true })) === "airB1b");
+  check("air chain suppressed once grounded", AM.animMachine(AF({ grounded: true, vy: 0, airAtkT: tot })) !== "airE");
+  check("plain air dodge -> airCtr (float_fight_counter02)", AM.animMachine(AF({ dodge: { t: .8, dir: "A" } })) === "airCtr");
+  check("ground back-avoid keeps ground_fight_avoid", AM.animMachine(AF({ grounded: true, vy: 0, dodge: { t: .8, dir: "A" } })) === "avoid");
+  check("special ground dodge dir G -> eleDodG", AM.animMachine(AF({ grounded: true, vy: 0, dodge: { t: .85, dir: "G" } })) === "eleDodG");
+  check("web shot window: ball loop then shootEnd tail", AM.animMachine(AF({ grounded: true, vy: 0, shootT: .7 })) === "shoot" && AM.animMachine(AF({ grounded: true, vy: 0, shootT: .3 })) === "shootEnd");
+
+  resetState(); G.b = false; G.T.set(0, 2, 0); G.k.set(1, -3, 0);
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
+  check("airborne F opens the air combo at stage 0", C.SP.airAtkT > 0 && C.SP.airStage === 0, [C.SP.airAtkT, C.SP.airStage]);
+  C.SP.airCool = 0;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
+  const fN2 = C.SP.airAlt ? (SPDUR_TEST.airB1 + SPDUR_TEST.airB1b) : (SPDUR_TEST.airA6 + SPDUR_TEST.airA6b);
+  const stage1 = SPDUR_TEST.airA1 + SPDUR_TEST.airA2 + SPDUR_TEST.airA3 + SPDUR_TEST.airA4 + SPDUR_TEST.airA5 + fN2;
+  check("airborne F mash advances to stage 1 with real window", C.SP.airStage === 1 && Math.abs(C.SP.airAtkT - stage1) < .01, [C.SP.airStage, +C.SP.airAtkT.toFixed(4)]);
+  resetState(); G.b = false; G.k.set(1, -30, 0);
+  C.SP.dive = true;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
+  check("dive blocks the air combo (no glitch mid-dive)", C.SP.airAtkT === 0 && C.SP.airStage === 0, [C.SP.airAtkT, C.SP.airStage]);
+  resetState(); G.b = true; G.k.set(0, 0, 0);
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyQ");
+  check("web shot window uses ball loop + tail", Math.abs(C.SP.shootT - (SPDUR_TEST.shoot + SPDUR_TEST.shootEnd)) < .01, +C.SP.shootT.toFixed(3));
 }
 
 console.log("\nRESULT: " + pass + " passed, " + fail + " failed");
