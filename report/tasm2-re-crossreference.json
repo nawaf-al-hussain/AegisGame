@@ -1,0 +1,104 @@
+{
+  "title": "TASM2 RE repo cross-reference vs Spider-System v6",
+  "source": "https://github.com/nawaf-al-hussain/AmazingSpiderMan2ReverseEng (TASM2 Android, Gameloft v1.2.8d, versionCode 12723)",
+  "date": "2026-12-21",
+  "engine_verdict": "Proprietary Gameloft 'Goliath/GLF' engine (libtasm2.so ARMv7, 20.2 MB stripped) - NOT Unity. Behavior = 427 compiled .graphml automat graphs (XOR 0xAB + raw deflate), anim banks = 60 *_anim.bdae BRES files (spiderman_anim.bdae 13,851,808 B, ~2,183 tracks), states reference clips by verbatim name strings.",
+  "artifacts_used": [
+    "decoded_logic/MC.graphml (23,236 B) - main-character state machine, 250 strings",
+    "decoded_logic/MCCombat.graphml (8,956 B) - full ground/air combat tree, 108 strings",
+    "decoded_logic/MCAerialCombo.graphml - 5-hit air combo",
+    "decoded_logic/MCAvoidLight.graphml - Electro lightning dodges (air + ground)",
+    "docs/ANIMATIONS.md + docs/GAMEPLAY_LOGIC.md - verified state maps",
+    "code/mono_dump/graphml_behavior_strings.txt, MCSettings.xml, MCCombatSettings.xml (QTE/slow-mo/counter timers)"
+  ],
+  "authoritative_bindings_recovered": {
+    "web_dock": [
+      "CheckInstantAction",
+      "InstantToDock/InstantToDockMove",
+      "FallToDockPoint",
+      "FaceToDockPoint",
+      "MoveToDockPoint",
+      "StayOnDockPoint",
+      "DockToDockPoint",
+      "LandToDockPoint",
+      "CrossOverDockPoint",
+      "InstantToWebDrag",
+      "WebDrag",
+      "InstantToLaunch/ReadyLaunch/LaunchDir/Launch/LaunchEnd",
+      "spiderman_catapult_cance",
+      "spiderman_catapult_shoot_in_air_to_jump_from_idle_high"
+    ],
+    "combat_counters": {
+      "MCFrontAvoidState": "ground_fight_counter_front",
+      "MCLeftAvoidState": "ground_fight_counter_left",
+      "MCRightAvoidState": "ground_fight_counter_right",
+      "MCBackAvoidState": "ground_fight_counter_back_new",
+      "far variants": "ground_fight_counter_{front,left,right,back}_range",
+      "MCSuperAvoidState": "ground_fight_counter_direct",
+      "MCCounterAvoidVenomState": "ground_fight_dodge_front",
+      "MCAirAvoidState": "float_fight_counter02",
+      "MCCombatRollToTarget1": "ground_fight_qt_roll_toa2"
+    },
+    "finisher_qte": "ShowFinishQTE -> MCSuperAttackA1/A2/A3 -> ground_fight_finishmove01_a1/a2/a3 (+ a1toa2 transition) - our fin chain matches exactly",
+    "ultimate": "MCPunchAttackG7 -> ground_fight_special_skill_attack_ultimate1_g7_pre (+ g7 master + hit1..6 + finalattack) - our ult chain matches exactly",
+    "seals": [
+      "SealShootEnemyToWall->seal_onwall01_a1",
+      "SealEnemyOnWall->seal_onwall01_a2",
+      "SealLongKickEnemy->seal_onground01_a1",
+      "SealJumpToEnemy->seal_onground01_a2",
+      "SealEnemy->seal_onground01_a3",
+      "MCSuperSeal->seal_onground_hold"
+    ],
+    "air_combat": {
+      "MCShootToAir": "float_fight_to_float_loop2",
+      "MCAirAttackA1": "float_fight_to_float_loop2_to_end2_fb1",
+      "MCAirAttackA4": "float_fight_twistattack_fb3tofb4",
+      "MCAirAttackA5": "float_fight_twistattack_fb4tofb5",
+      "MCAirAttackA6": "float_fight_twistattack_fb5tofb6_a(+_part2)",
+      "MCAirAttackB1": "float_fight_twistattack_fb5tofb6_b(+_part2)",
+      "MCAerialCombo": "spiderman_float_fight_attack01..05 (NOT in our 403-clip gltf)",
+      "MCChangeEnemyOnAir": "float_fight_qt_to_float_loop2"
+    },
+    "electro_dodge": {
+      "Ligting ground (engine typo)": "bosselectro_dodge_lighting_bolt",
+      "Ligting air": "mc_bosselectro_air_dodge_right",
+      "air left": "mc_bosselectro_air_dodge_left"
+    },
+    "web_ball": "MCCombatRangeStart -> MCLanuchBullet -> ground_fight_shoot_ball_loop",
+    "jump_family": "jump_from_idle_start / jump_from_idle / jump_from_idle_end / jump_from_idle_high(+_start/_hight_end[engine typo]/_to_dive) / jump_from_run(+_start/_start_deep/_end) with Hold variants - all wired",
+    "wall_15": [
+      "wall_idle",
+      "wall_walk",
+      "wall_run",
+      "wall_walk_to_run",
+      "wall_run_to_walk",
+      "wall_walk_to_roof",
+      "wall_run_to_roof_air",
+      "wall_run_to_roof_down(+_run)",
+      "wall_run_to_roof_land",
+      "wall_move_to_ground",
+      "wall_run_jump_over_obstacle_start/_end(_to_wall_run)",
+      "onwall_idle_jump(_enter)",
+      "jumptowall_out",
+      "idle_to_wall_idle"
+    ],
+    "swing_ladder": "54 swing_* states: headdown1..4 ladder + *_to_parachute, parachute, out_parachute_to_dive, straight_up1/2, air_jump(_to_dive), basic_fail, dive_to_ground_roll/straight - all wired"
+  },
+  "our_mod_status": {
+    "clips": "403-clip glTF bank, 100% parsed",
+    "movement_families": "RE-aligned ~100%: jump 15/15, parkour 18/18, swing 55/57 (2 *_old legacy variants unwired by design), wall 17/17, grapple full",
+    "combat_core": "RE-aligned: c-chain 7, b-ladders x3, counters 8 directional + pre-counter + far-range, finisher QTE chain, ult g7 full chain, seals ground+wall, skills D4/D5x3/D6/D7/E5/E6/E7/F6/F7, dodge 4-dir, qtRoll L/R",
+    "gaps_found_by_this_analysis": [
+      "air combat chain: 9 float_fight clips present in gltf but unwired -> FIXED in v6.3 (airE->airA1..airA5->airA6/airB1+part2, F mash while airborne)",
+      "air avoid: float_fight_counter02 (MCAvoidState) unwired -> FIXED in v6.3 (plain C in air)",
+      "electro ground dodge: bosselectro_dodge_lighting_bolt unwired -> FIXED in v6.3 (18% special ground dodge, MCAvoidLight)",
+      "web ball: shoot was far_attack, RE binds ground_fight_shoot_ball_loop -> FIXED in v6.3 (shoot re-pointed, SPDUR 0.2667)",
+      "catapult cancel: spiderman_catapult_cance unwired -> FIXED in v6.3 (E on charged wall)",
+      "MCChangeEnemyOnAir (float_fight_qt_to_float_loop2) -> alias wired (airQt), dormant until target-swap exists",
+      "7 clips absent from our gltf: spiderman_float_fight_attack01..05, spiderman_float_fall, spiderman_ground_fight_idle (MCAerialCombo) - present in game spiderman_anim.bdae, needs asset extraction follow-up"
+    ],
+    "tuning_data_available": "MCCombatSettings.xml: FindEnemyBlur (blur 1300ms, slow x10/1500ms), SlowMotion groups (small x70/300ms, mid x30/300ms, big x5/2000ms, seal x5/350ms), AvoidBtn factors, BtnRecentReleasedCheckTimer 300ms (our dodge->counter window .46s is RE-adjacent)",
+    "wiring_after_v63": "270/403 clips wired (66.9%, was 257/403); unwired remainder = boss-specific sets (bosselectro p2 x40, rhino chase x16), quest photo poses, mcweakness, *_old legacy variants, unextracted aerial-combo 7"
+  },
+  "security_note": "RE repo README itself flags: two GitHub PATs used for it, token #2 already invalid, token #1 over-scoped - recommend rotation and repo-scoping."
+}
