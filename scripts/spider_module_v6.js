@@ -9,7 +9,13 @@ let B={ready:!1,failed:!1,want:!1,loading:!1,cutscene:!1,mixer:null,actions:new 
    - finisher is the 4-part sequence a1 -> a1toa2 -> a2 -> a3
    - ultimate plays _g7_pre first, then the g7 master
    - swing: per-cast start variants (rh1..4 / both / groundUp / L / R),
-     low-speed hang loop, head-down, headup, move-down, hedgehop, fail        */
+     low-speed hang loop, head-down, headup, move-down, hedgehop, fail
+   - v6.3 RE cross-reference (AmazingSpiderMan2ReverseEng MC graphs):
+     air combat chain airE->airA1..airA5->airA6/airB1(+part2) per
+     MCShootToAir/MCAirAttackA1..A6/B1, plain air avoid = airCtr
+     (MCAvoidState->float_fight_counter02), ground special dodge = eleDodG
+     (MCAvoidLight 'Ligting ground'), web shot = ground_fight_shoot_ball_loop
+     (MCLanuchBullet), catapult cancel, MCChangeEnemyOnAir alias (airQt)      */
 var CL={
  idle:"idle",walk:"walk",run:"run",runStop:"run_stop",gFIdle:"ground_fight_idle",
  jump:"jump_from_run_start",jumpIdle:"jump_from_idle",jumpEnd:"jump_from_run_end",jumpIdleEnd:"jump_from_idle_end",
@@ -39,7 +45,7 @@ var CL={
  zipCast2:"ground_idle_to_grapple_launch_twohands",
  zipFly:"grapple_flying_idle_loop",zipLand:"grapple_roll",zipStep:"grapple_step_over",zipHand:"grapple_hand_over",
  turnL:"turnback_left",turnR:"turnback_right",
- shoot:"far_attack",shootEnd:"far_attack_to_idle",
+ shoot:"ground_fight_shoot_ball_loop",shootEnd:"far_attack_to_idle",farAtk:"far_attack",
  c1:"ground_fight_basic_attack_c1",c2:"ground_fight_basic_attack_c2",c3:"ground_fight_basic_attack_c3",
  c4:"ground_fight_basic_attack_c4",c5:"ground_fight_basic_attack_c5",c6:"ground_fight_basic_attack_c6",c7:"ground_fight_basic_attack_c7",
  b11:"ground_fight_normalattack02_b1",b1t2:"ground_fight_normalattack02_b1tob2",b22:"ground_fight_normalattack02_b2tob3",
@@ -109,7 +115,15 @@ var CL={
  zipGyroL:"grapple_gyro_left",zipGyroR:"grapple_gyro_right",zipRotL:"grapple_rotate_left",zipRotR:"grapple_rotate_right",
  zip2Cr:"grapple_to_crouch",zip2Run:"grapple_to_run",
  wRoofDnRun:"wall_run_to_roof_down_run",idle2Wall:"idle_to_wall_idle",
- wPull:"extra_web_pull",wPullLoop:"extra_web_pull_loop",wPullOK:"extra_web_pull_success",wPullFail:"extra_web_pull_fail"};
+ wPull:"extra_web_pull",wPullLoop:"extra_web_pull_loop",wPullOK:"extra_web_pull_success",wPullFail:"extra_web_pull_fail",
+ // v6.3 RE-wiring: air combat chain (MCCombat/MCAerialCombo), electro dodge, web ball, catapult cancel
+ airE:"float_fight_to_float_loop2",airA1:"float_fight_to_float_loop2_to_end2_fb1",
+ airA2:"float_fight_twistattack_fb1tofb2",airA3:"float_fight_twistattack_fb2tofb3",
+ airA4:"float_fight_twistattack_fb3tofb4",airA5:"float_fight_twistattack_fb4tofb5",
+ airA6:"float_fight_twistattack_fb5tofb6_a",airA6b:"float_fight_twistattack_fb5tofb6_a_part2",
+ airB1:"float_fight_twistattack_fb5tofb6_b",airB1b:"float_fight_twistattack_fb5tofb6_b_part2",
+ airCtr:"float_fight_counter02",airQt:"float_fight_qt_to_float_loop2",
+ eleDodG:"bosselectro_dodge_lighting_bolt",catCance:"spiderman_catapult_cance"};
 var LOOP=new Set(["idle","walk","run","gFIdle","swUp","swLoop","swDown","swHead","swHeadDown","swIdle","swMoveDown",
  "dive","fall","zipFly","wallIdle","wallWalk","wallRun","catReady","hold","holdB","gRun","swVert1","swVert2","wPullLoop","struggle","sealHold"]);
 function D(){let h=performance.now(),R=N=>console.log("[spiderman] +"+(performance.now()-h|0)+"ms "+N);
@@ -180,7 +194,12 @@ function animMachine(U){
  if(U.sealT>0){let s=U.sealT,D=globalThis.__SPDUR||{};return s>((D.seal2||.93)+(D.seal3||.83)+(D.sealHold||1.37))?"seal1":s>((D.seal3||.83)+(D.sealHold||1.37))?"seal2":s>(D.sealHold||1.37)?"seal3":"sealHold"}
  if(U.pullT>0)return U.pullT>.3?"wPull":"wPullLoop";
  if(U.pullFailT>0)return"wPullFail";
- if(U.dodge&&U.dodge.t>0){let d=U.dodge.dir||"B";return d==="QL"?"qtRollL":d==="QR"?"qtRollR":d==="A"?"avoid":"dodge"+d}
+ if(U.airAtkT>0&&!U.grounded){let s=U.airAtkT,D=globalThis.__SPDUR||{},
+  fin=U.airAlt?(D.airB1||1)+(D.airB1b||.47):(D.airA6||1.47)+(D.airA6b||.47),f2=U.airAlt?(D.airB1b||.47):(D.airA6b||.47),
+  a5=D.airA5||1.53,a4=D.airA4||1.53,a3=D.airA3||1.5,a2=D.airA2||1.33,a1=D.airA1||1.43,aE=D.airE||.33,
+  T1=a1+a2+a3+a4+a5+fin,T2=a2+a3+a4+a5+fin,T3=a3+a4+a5+fin,T4=a4+a5+fin,T5=a5+fin;
+  return s>T1?"airE":s>T2?"airA1":s>T3?"airA2":s>T4?"airA3":s>T5?"airA4":s>fin?"airA5":s>f2?(U.airAlt?"airB1":"airA6"):(U.airAlt?"airB1b":"airA6b")}
+ if(U.dodge&&U.dodge.t>0){let d=U.dodge.dir||"B";return d==="QL"?"qtRollL":d==="QR"?"qtRollR":d==="G"?"eleDodG":d==="A"?(U.grounded?"avoid":"airCtr"):"dodge"+d}
  if(U.attackT>0){
   let n=Math.max(1,Math.min(7,U.combo||1));
   if(U.chainB>0){ // dodge->F: normalattack0X b-chain, transition clips between hits
@@ -263,6 +282,8 @@ var FADE={idle:.18,walk:.15,run:.13,runStop:.09,gFIdle:.16,
  spFist:.07,spShield:.07,spFist2:.07,z1:.09,z1t2:.08,z2:.08,z3:.08,
  idle2NI:.14,idleTricky:.16,idle2I:.16,idle2Run:.12,farIn:.08,
  qtRoll:.07,qtRollL:.07,qtRollR:.07,clap1:.08,clap2:.08,airDodL:.07,airDodR:.07,
+ airE:.08,airA1:.1,airA2:.09,airA3:.09,airA4:.09,airA5:.09,airA6:.1,airA6b:.06,airB1:.1,airB1b:.06,
+ airCtr:.07,eleDodG:.08,catCance:.08,airQt:.09,
  die:.3,die2FI:.2,struggle:.2,struggleUp:.15,floatHurt:.08,
  swBackSp:.09,swHead2Out:.08,swStart2Head:.1,swStartPara:.1,swVert1:.16,swVert2:.16,
  jumpRise:.14,jumpIdleRise:.14,jumpHiEnd:.12,pkCar1:.08,pkCar2:.08,pkCar3:.08,pkRoof:.09,pkRoofStar:.09,runClimb:.08,
