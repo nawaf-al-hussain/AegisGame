@@ -82,6 +82,7 @@ for probe, want, name in [
     (b'fetch(P3+"spiderman-animations.gltf")', 1, "original gltf fetch"),
     (b"SPIDER_SYSTEM_V5", 0, "v5 marker resurfaced"),
     (b"var SPDUR=", 1, "SPDUR bank present"),
+    (b"var T2=", 1, "TASM2 engine constant table present"),
     (b"crossFadeFrom(B.current,R,!1)", 1, "warp=false transitions"),
     (b"climbN===4?\"climb3b\"", 2, "climb3b mapping"),
 ]:
