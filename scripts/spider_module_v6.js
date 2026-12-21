@@ -15,7 +15,10 @@ let B={ready:!1,failed:!1,want:!1,loading:!1,cutscene:!1,mixer:null,actions:new 
      MCShootToAir/MCAirAttackA1..A6/B1, plain air avoid = airCtr
      (MCAvoidState->float_fight_counter02), ground special dodge = eleDodG
      (MCAvoidLight 'Ligting ground'), web shot = ground_fight_shoot_ball_loop
-     (MCLanuchBullet), catapult cancel, MCChangeEnemyOnAir alias (airQt)      */
+     (MCLanuchBullet), catapult cancel, MCChangeEnemyOnAir alias (airQt)
+   v6.3: engine-constant port - idle-class fades 100ms (MCAnimBlendInfo
+     .bin idle record), jumpRise threshold 6 (DefaultRunSpeed 700),
+     jumpDeep>13 kept (sprint jumps), run>6.2 jump selection      */
 var CL={
  idle:"idle",walk:"walk",run:"run",runStop:"run_stop",gFIdle:"ground_fight_idle",
  jump:"jump_from_run_start",jumpIdle:"jump_from_idle",jumpEnd:"jump_from_run_end",jumpIdleEnd:"jump_from_idle_end",
@@ -213,11 +216,11 @@ function animMachine(U){
  if(!U.grounded){
   if(U.dive||(-U.vy)>17)return"dive";
   if(U.highJump&&(U.vy||0)>1)return U.airT<.16?"jumpHighStart":"jumpHigh";
-  if(U.airT>.45&&(U.vy||0)>3)return U.speed>9?"jumpRise":"jumpIdleRise";
+  if(U.airT>.45&&(U.vy||0)>3)return U.speed>6?"jumpRise":"jumpIdleRise";
   if((-U.vy)>7.5)return"fall";
-  return U.airT<.45?(U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle"):"fall"}
+  return U.airT<.45?(U.speedPrev>13?"jumpDeep":U.speedPrev>6.2?"jump":"jumpIdle"):"fall"}
  if(U.landT>0){if(U.landRoll)return"roll";if(U.landDive)return"diveStraight";if(U.highJump)return"jumpHiEnd";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
- if(U.jumpT<.34)return U.highJump?(U.jumpT<.16?"jumpHighStart":"jumpHigh"):U.speedPrev>13?"jumpDeep":U.speedPrev>7?"jump":"jumpIdle";
+ if(U.jumpT<.34)return U.highJump?(U.jumpT<.16?"jumpHighStart":"jumpHigh"):U.speedPrev>13?"jumpDeep":U.speedPrev>6.2?"jump":"jumpIdle";
  if(U.moveT<.14)return U.speed<3.6?"walk":"run";
  if(U.stoppedT<.3&&U.speedPrev>9)return"runStop";
  if(U.comboT<1.4&&U.attackT<=0)return U.moveT<.12&&U.speed>6.5?"gRun":U.comboT>1.05&&U.speed<3.5?"gRun2I":"gFIdle";
@@ -265,7 +268,7 @@ function l(h,R=0){R=Math.min(Math.max(R,0),.2);if(!y2){y2=!0,console.log("[spide
  else M(H2,FADE[H2]||.12,tsFor(H2,U||{speed:0}));
  B.mixer.update(R)}
 /* per-state crossfade table (TASM2: snappy combat, soft locomotion) */
-var FADE={idle:.18,walk:.15,run:.13,runStop:.09,gFIdle:.16,
+var FADE={idle:.1,walk:.15,run:.13,runStop:.09,gFIdle:.1,
  jump:.08,jumpIdle:.1,jumpDeep:.08,jumpHigh:.1,fall:.14,dive:.08,
  landS:.08,landB:.06,roll:.05,diveStraight:.06,
  swLoop:.14,swUp:.14,swDown:.14,swHead:.16,swHeadDown:.12,swIdle:.18,swMoveDown:.12,
