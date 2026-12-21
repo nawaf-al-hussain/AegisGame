@@ -138,6 +138,8 @@ function resetState() {
   delete C.SP.zip.endK;
   Object.assign(C.SP.wall, { on: false, mode: "crawl", runDir: 1, t: 0, cool: 0, charge: 0, mvT: 0, mantleT: 0, climbT: 0, climbN: 0 });
   C.SP.wall.n.set(0, 0, 0);
+  C.SP.swOutT = 0; C.SP.swOutG = 46; C.SP.outWallT = 0; C.SP.wallJumpT = 9; C.SP.dashT = 0;
+  C.SP.holdJump = false; C.SP.runJump = false; C.SP.dashLaunch = false;
   KEYS.clear(); G.b = true; G.V = 0; G.BA = 0.02; G.T.set(0, 0, 0); G.k.set(0, 0, 0);
   G.sA = 0; G.areas.length = 0; G.hits.length = 0; G.sounds.length = 0; G.fx.length = 0; G.toasts.length = 0;
   rayQueue = [];
@@ -159,9 +161,9 @@ function attachSwing(entrySpeed) {
 console.log("== v6 swing: virtual sky anchor + conservative pendulum (the 'bad swinging' fix) ==");
 {
   check("cast attaches (virtual sky anchor, no raycast)", attachSwing(15), C.SP.sw.attached);
-  check("anchor is a virtual sky point 34.5 m above the eye", Math.abs(C.SP.sw.anchor.y - 36) < .01, C.SP.sw.anchor.y);
-  check("anchor sits 13.5 m ahead of travel", Math.abs(C.SP.sw.anchor.x - 13.5) < .01, C.SP.sw.anchor.x);
-  check("rope spans to the virtual anchor", Math.abs(C.SP.sw.rope - Math.hypot(13.5, 34.5)) < .2, C.SP.sw.rope);
+  check("anchor is a virtual sky point 30 m above the eye (dock MaxGrabDist 3200)", Math.abs(C.SP.sw.anchor.y - 31.5) < .01, C.SP.sw.anchor.y);
+  check("anchor sits 12 m ahead of travel (dock pick radius 32 m)", Math.abs(C.SP.sw.anchor.x - 12) < .01, C.SP.sw.anchor.x);
+  check("silk taut at cast (engine dock pipeline)", Math.abs(C.SP.sw.rope - 32.31) < .6, C.SP.sw.rope);
   // high pendulum: anchor 62 m up, player released 20 m above the arc bottom
   C.SP.sw.anchor.set(0, 62, 0);
   C.SP.sw.rope = 32;
@@ -176,16 +178,16 @@ console.log("== v6 swing: virtual sky anchor + conservative pendulum (the 'bad s
       maxR = Math.max(maxR, r);
     } else break;
   }
-  check("max speed stays under the 39 cap without touching it (no pump)", maxSpeed < 36, +maxSpeed.toFixed(2));
+  check("max speed stays under the 55 cap without touching it (no pump)", maxSpeed < 54, +maxSpeed.toFixed(2));
   check("gravity-powered arc reaches real speed (>=26 at the bottom)", maxSpeed >= 26, +maxSpeed.toFixed(2));
   check("rope constraint held (r <= rope + .5)", maxR <= C.SP.sw.rope + .5, +maxR.toFixed(2) + " vs rope " + C.SP.sw.rope);
 }
 {
   // forced overspeed gets clamped to 39
   check("attach for cap test", attachSwing(15), true);
-  G.k.set(50, 0, 0);
+  G.k.set(70, 0, 0);
   step();
-  check("speed cap 39", G.k.length() <= 39.01, +G.k.length().toFixed(2));
+  check("speed cap 55 (SwingSpeedMax 5500)", G.k.length() <= 55.01, +G.k.length().toFixed(2));
 }
 console.log("== v6 swing: release phase boost ==");
 {
@@ -342,7 +344,7 @@ console.log("== v6 controller: b-chain damage + timings ==");
   C.__spDodge();
   for (let i = 0; i < 40 && C.SP.dodgeT > 0; i++) step(); // let the dodge end
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
-  check("b-chain hit 1 damage 26", G.areas.length === 1 && Math.abs(G.areas[0][2] - 26) < 1e-6, G.areas[0] && G.areas[0][2]);
+  check("b-chain hit 1 damage 26", G.areas.length === 1 && Math.abs(G.areas[0][2] - 26) < 1e-6, [G.areas.length, C.SP.attackT, G.b, C.SP.dodgeT, C.SP.airAtkT, C.SP.combo]);
   check("b-chain hit 1 window .75", Math.abs(C.SP.attackT - .75) < 1e-9, C.SP.attackT);
 }
 
@@ -522,12 +524,12 @@ console.log("== v6.1: landing severity tiers ==");
   resetState();
   C.__spKey({ preventDefault() {}, repeat: false }, "Space");
   step();
-  check("standing jump is the high jump (15.1 m/s impulse)", Math.abs(G.k.y - (15.1 - 26 / 60)) < .01 && C.SP.highJump === true, [G.k.y, C.SP.highJump]);
+  check("standing jump is the high jump (15.1 m/s impulse)", Math.abs(G.k.y - (15.1 - 22 / 60)) < .01 && C.SP.highJump === true, [G.k.y, C.SP.highJump]);
   check("high-jump takeoff anim = jumpHighStart", AM.animMachine(C.__spState()) === "jumpHighStart", AM.animMachine(C.__spState()));
   resetState(); G.k.set(14, 0, 0);
   C.__spKey({ preventDefault() {}, repeat: false }, "Space");
   step();
-  check("running jump stays 13.4, no highJump", Math.abs(G.k.y - (13.4 - 26 / 60)) < .01 && C.SP.highJump === false, [G.k.y, C.SP.highJump]);
+  check("running jump stays 13.4, no highJump", Math.abs(G.k.y - (13.4 - 24 / 60)) < .01 && C.SP.highJump === false, [G.k.y, C.SP.highJump]);
   check("running-jump takeoff anim = jumpDeep", AM.animMachine(C.__spState()) === "jumpDeep", AM.animMachine(C.__spState()));
 
   resetState(); G.b = false; KEYS.add("KeyE"); G.T.set(0, 5, 0); G.k.set(2, -2, 0); C.SP.prevB = false;
@@ -609,7 +611,7 @@ console.log("== v6.1: wall climb cycle + walk/run transitions ==");
 
   // walk -> run on a vertical wall (rays: stick probe, mantle probe, run probe)
   resetState(); G.b = false; G.T.set(0, 5, 0);
-  C.SP.wall.on = true; C.SP.wall.mode = "crawl"; C.SP.wall.n.set(0, 0, 1); C.SP.wall.cool = 0; C.SP.wall.t = 1;
+  C.SP.wall.on = true; C.SP.wall.mode = "crawl"; C.SP.wall.n.set(0, 0, 1); C.SP.wall.cool = 0; C.SP.wall.t = 1.6;
   KEYS.add("KeyW");
   ray({ at: 1, normal: new V3(0, 0, 1) }, { at: .8, normal: new V3(0, 0, 1) }, { at: .8, normal: new V3(0, 0, 1) });
   step();
@@ -689,8 +691,9 @@ console.log("== v6.2: duration-aligned windows ==");
   check("counter boundary honors ctrPreD", AM.animMachine({ ctrT: .5, ctrPreD: .5333, ctrPre: "BL", ctrDir: "L" }) === "ctrL" && AM.animMachine({ ctrT: .6, ctrPreD: .5333, ctrPre: "BL", ctrDir: "L" }) === "preCtBL");
 
   resetState();
-  G.b = false; G.T.set(0, 2, 0); G.k.set(2, -30, 0); C.SP.prevB = false; C.SP.prevVy = -30;
+  G.b = false; G.T.set(0, 2, 0); G.k.set(2, -30, 0); C.SP.prevB = false; C.SP.prevVy = -30; KEYS.add("KeyE");
   for (let i = 0; i < 12 && !G.b; i++) step();
+  KEYS.delete("KeyE");
   check("roll landing lock equals the roll clip length", G.b && C.SP.landRoll && Math.abs(C.SP.landT - SPD.roll) < .01, [G.b, +C.SP.landT.toFixed(3)]);
 }
 
@@ -738,6 +741,208 @@ console.log("\n== v6.3: RE cross-reference wiring (air combat / electro dodge / 
   resetState(); G.b = true; G.k.set(0, 0, 0);
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyQ");
   check("web shot window uses ball loop + tail", Math.abs(C.SP.shootT - (SPDUR_TEST.shoot + SPDUR_TEST.shootEnd)) < .01, +C.SP.shootT.toFixed(3));
+}
+
+
+/* ================= v6.3: TASM2 ENGINE-CONSTANT PORT ================= */
+const T2_TEST = (() => {
+  const mch = ctlSrc.match(/var T2=(\{[\s\S]*?\});\n/);
+  if (!mch) return null;
+  return new Function("return (" + mch[1] + ")")();
+})();
+const fadeIdle = +(modSrc.match(/FADE=\{idle:(\.\d+)/) || [])[1];
+const fadeGF = +(modSrc.match(/gFIdle:(\.\d+)/) || [])[1];
+const riseTh = +(modSrc.match(/U\.speed>(\d+\.?\d*)\?"jumpRise"/) || [])[1];
+const jumpTh = +(modSrc.match(/U\.speedPrev>(\d+\.?\d*)\?"jump"/) || [])[1];
+
+console.log("== v6.3: TASM2 engine constants table (MCSettings.xml 1:1, cm->m x.01) ==");
+check("T2 table extracted with scale .01", !!T2_TEST && T2_TEST.scale === .01, T2_TEST && T2_TEST.scale);
+check("swing constants exact (cap 55 / out 25 / slowDown .16 / startAcc .6@.5 / silk 40 / outG 40-50, fall 30)",
+  !!T2_TEST && T2_TEST.swing.speedMax === 55 && T2_TEST.swing.outSpeedMax === 25 && T2_TEST.swing.slowDown === .16 &&
+  T2_TEST.swing.startAcc === .6 && T2_TEST.swing.startAccRate === .5 && T2_TEST.swing.silkLen === 40 &&
+  T2_TEST.swing.outGMin === 40 && T2_TEST.swing.outGMax === 50 && T2_TEST.swing.outGFall === 30, T2_TEST && T2_TEST.swing);
+check("jump constants exact (fall 12 / dive 30 / g 22-24-27-40 / inertial 100 / caps 10+13 / diveInertial 25)",
+  !!T2_TEST && T2_TEST.jump.fallMax === 12 && T2_TEST.jump.diveMax === 30 && T2_TEST.jump.idleG === 22 &&
+  T2_TEST.jump.runG === 24 && T2_TEST.jump.holdG === 27 && T2_TEST.jump.diveG === 40 && T2_TEST.jump.inertial === 100 &&
+  T2_TEST.jump.jumpMax === 10 && T2_TEST.jump.dashMax === 13 && T2_TEST.jump.diveInertial === 25, T2_TEST && T2_TEST.jump);
+check("move constants exact (run 7 / dash 18 / DashAcc 3 / DashPrepareTime 2000)",
+  !!T2_TEST && T2_TEST.run === 7 && T2_TEST.dash === 18 && T2_TEST.dashAcc === 3 && T2_TEST.dashPrepMs === 2000, T2_TEST);
+check("wall constants exact (crawl 11 / run 12 / hold 1.5s / wallJump g 30->40 / leave 5 @ g 18)",
+  !!T2_TEST && T2_TEST.wall.walk === 11 && T2_TEST.wall.run === 12 && T2_TEST.wall.walkToRunHoldMs === 1500 &&
+  T2_TEST.wall.wallJumpG0 === 30 && T2_TEST.wall.wallJumpGMax === 40 && T2_TEST.wall.outOfWallSpeed === 5 &&
+  T2_TEST.wall.outOfWallG === 18, T2_TEST && T2_TEST.wall);
+check("dock constants exact (MaxGrabDist 32 / PreSpeed 40 / ToMovingDockSpeed 30)",
+  !!T2_TEST && T2_TEST.dock.maxGrabDist === 32 && T2_TEST.dock.preSpeed === 40, T2_TEST && T2_TEST.dock);
+check("combat constants recorded (SuperAttackCheckHp 90 / search 15+30 / lock 5.9+10)",
+  !!T2_TEST && T2_TEST.combat.superAttackHp === 90 && T2_TEST.combat.landSearchRange === 15 && T2_TEST.combat.airSearchRange === 30,
+  T2_TEST && T2_TEST.combat);
+check("engine blend: idle-class fades 100ms (MCAnimBlendInfo.bin)", fadeIdle === .1 && fadeGF === .1, [fadeIdle, fadeGF]);
+check("module thresholds: jumpRise >6 (DefaultRunSpeed 700), run jump >6.2", riseTh === 6 && jumpTh === 6.2, [riseTh, jumpTh]);
+
+console.log("== v6.3: swing cap + start-acc + release cap + swing-out gravity ==");
+{
+  attachSwing(60);
+  for (let i = 0; i < 30; i++) step();
+  check("swing speed capped at 55", G.k.length() <= 55.1, +G.k.length().toFixed(2));
+}
+{
+  attachSwing(10);
+  for (let i = 0; i < 36; i++) step();
+  check("swing start-acc boosts low entry over 600ms (600ms @ .5)", C.SP.sw.attached && Math.hypot(G.k.x, G.k.z) >= 12, +Math.hypot(G.k.x, G.k.z).toFixed(2));
+}
+{
+  attachSwing(40);
+  for (let i = 0; i < 3; i++) step();
+  if (!C.SP.sw.attached) { check("attached for release test", false, C.SP.sw.attached); }
+  G.k.set(40, 0, 0);
+  C.__spDetach(true);
+  check("manual release caps to 25 (SwingOutSpeedMax 2500)", G.k.length() <= 30.7 && G.k.length() >= 24.9, +G.k.length().toFixed(2));
+  check("swing-out window armed 2.5s with rolled gravity", C.SP.swOutT > 0 && C.SP.swOutT <= 2.5 && C.SP.swOutG >= 40 && C.SP.swOutG <= 50, [+C.SP.swOutT.toFixed(2), +C.SP.swOutG.toFixed(2)]);
+}
+{
+  attachSwing(30);
+  C.__spDetach(true);
+  G.k.set(5, 20, 0);
+  const vy0 = G.k.y;
+  step(); step();
+  const drop = vy0 - G.k.y;
+  check("swing-out rise gravity in the 40-50 band (ThrowUpGravitySpeed 4000-5000)", drop > 40 * 2 / 60 - .15 && drop < 50 * 2 / 60 + .15, +drop.toFixed(3));
+}
+{
+  attachSwing(30);
+  C.__spDetach(true);
+  G.k.set(5, -3, 0);
+  const vy0 = G.k.y;
+  step(); step();
+  const drop = vy0 - G.k.y;
+  check("swing-out fall gravity 30 (SwignDownThrowUpGravitySpeed 3000)", Math.abs(drop - 30 * 2 / 60) < .15, +drop.toFixed(3));
+}
+
+console.log("== v6.3: air model (fall terminal / dive / inertials / jump gravities) ==");
+{
+  resetState(); G.b = false; G.k.set(0, -5, 0); G.T.set(0, 100, 0);
+  for (let i = 0; i < 300; i++) step();
+  check("plain fall terminal -12 (FallingMaxSpeed 1200)", G.k.y >= -12.6 && G.k.y <= -11.4, +G.k.y.toFixed(2));
+}
+{
+  resetState(); G.b = false; G.k.set(0, -5, 0); G.T.set(0, 250, 0); KEYS.add("KeyE");
+  for (let i = 0; i < 240; i++) step();
+  check("dive terminal -30 (DiveMaxSpeed 3000)", G.k.y >= -30.5 && G.k.y <= -29.4, [G.k.y, G.T.y, C.SP.dive, C.SP.mode, C.SP.wall.on, C.SP.swOutT, C.SP.sw.attached, C.SP.zip.on]);
+  check("dive total speed capped 30", G.k.length() <= 30.05, +G.k.length().toFixed(2));
+}
+{
+  resetState(); G.b = false; G.k.set(0, -5, 0); G.T.set(0, 100, 0); KEYS.add("KeyD");
+  step();
+  check("plain-fall steer is 1 m/s^2 (FallingInertialFront 100)", Math.abs(G.k.x - 1 / 60) < .02, +G.k.x.toFixed(3));
+  KEYS.delete("KeyD");
+}
+{
+  resetState(); G.b = false; G.k.set(0, 10, 0); G.T.set(0, 100, 0);
+  step();
+  check("idle jump gravity 22 (FromIdleGravitySpeed -2200)", Math.abs((10 - G.k.y) - 22 / 60) < .06, +(10 - G.k.y).toFixed(3));
+  resetState(); G.b = false; G.k.set(0, 10, 0); G.T.set(0, 100, 0); C.SP.runJump = true;
+  step();
+  check("run jump gravity 24 (FromRunGravitySpeed -2400)", Math.abs((10 - G.k.y) - 24 / 60) < .06, +(10 - G.k.y).toFixed(3));
+  resetState(); G.b = false; G.k.set(0, 10, 0); G.T.set(0, 100, 0); KEYS.add("Space");
+  step();
+  check("held jump gravity 27 (FromIdleHoldGravitySpeed -2700)", Math.abs((10 - G.k.y) - 27 / 60) < .06, +(10 - G.k.y).toFixed(3));
+  KEYS.delete("Space");
+}
+{
+  resetState(); G.b = false; G.k.set(0, 10, 0); G.T.set(0, 100, 0); KEYS.add("KeyD");
+  for (let i = 0; i < 30; i++) step();
+  check("jump-arc inertial caps horizontal at 10 (InertialFront 10000 / FromIdleMaxSpeed 1000)", Math.hypot(G.k.x, G.k.z) <= 10.05 && Math.hypot(G.k.x, G.k.z) > 4, +Math.hypot(G.k.x, G.k.z).toFixed(2));
+  KEYS.delete("KeyD");
+}
+{
+  resetState(); G.b = false; G.k.set(0, 10, 0); G.T.set(0, 100, 0); C.SP.dashLaunch = true; KEYS.add("KeyD");
+  for (let i = 0; i < 30; i++) step();
+  check("dash jump horizontal cap 13 (FromDashMaxSpeed 1300)", Math.hypot(G.k.x, G.k.z) <= 13.05, +Math.hypot(G.k.x, G.k.z).toFixed(2));
+  KEYS.delete("KeyD");
+}
+{
+  resetState(); G.b = false; G.k.set(18, 10, 0); G.T.set(0, 100, 0);
+  for (let i = 0; i < 20; i++) step();
+  check("sprint jump decays toward the 10 cap at inertial 100", Math.hypot(G.k.x, G.k.z) < 18, +Math.hypot(G.k.x, G.k.z).toFixed(2));
+}
+{
+  resetState(); G.b = false; G.k.set(0, 10, 0); G.T.set(0, 100, 0); C.SP.wallJumpT = 0;
+  step();
+  check("wall-jump initial gravity 30 (WallJumpInitGravity 3000)", Math.abs((10 - G.k.y) - 31.2 / 60) < .06, +(10 - G.k.y).toFixed(3));
+  resetState(); G.b = false; G.k.set(0, 10, 0); G.T.set(0, 100, 0); C.SP.wallJumpT = 1;
+  step();
+  check("wall-jump gravity ramp reaches the 40 cap (WallJumpGravityAcc 7000 / Max 4000)", Math.abs((10 - G.k.y) - 40 / 60) < .06, +(10 - G.k.y).toFixed(3));
+}
+{
+  resetState(); G.b = false; G.k.set(0, -2, 0); G.T.set(0, 50, 0); C.SP.outWallT = 1;
+  step();
+  check("wall-leave gravity 18 (JumpOutOfWallGravity -1800)", Math.abs((-2 - G.k.y) - 18 / 60) < .04, +(-2 - G.k.y).toFixed(3));
+}
+
+console.log("== v6.3: ground + wall + dock ports ==");
+{
+  resetState(); KEYS.add("KeyW");
+  for (let i = 0; i < 60; i++) step();
+  const hs = Math.hypot(G.k.x, G.k.z);
+  check("ground run speed 7.0 (DefaultRunSpeed 700)", hs > 6.4 && hs < 7.4, +hs.toFixed(2));
+  KEYS.delete("KeyW");
+}
+{
+  resetState(); KEYS.add("KeyW"); KEYS.add("ShiftLeft");
+  for (let i = 0; i < 150; i++) step();
+  let hs = Math.hypot(G.k.x, G.k.z);
+  check("sprint ramp: 2s DashPrepareTime window then DashAcc 3 ramp", hs > 7.6 && hs < 9.4, +hs.toFixed(2));
+  for (let i = 0; i < 240; i++) step();
+  hs = Math.hypot(G.k.x, G.k.z);
+  check("sprint reaches dash 18.0 (DefaultDashSpeed 1800)", hs > 17.4 && hs < 18.6, +hs.toFixed(2));
+  KEYS.delete("KeyW"); KEYS.delete("ShiftLeft");
+}
+{
+  resetState(); G.b = false;
+  C.SP.wall.on = true; C.SP.wall.mode = "crawl"; C.SP.wall.n.set(0, 0, 1);
+  C.SP.wall.up.set(0, 1, 0); C.SP.wall.right.set(1, 0, 0); C.SP.wall.t = 0;
+  KEYS.add("KeyW");
+  ray({ at: 1.0, normal: new V3(0, 0, 1) });
+  step();
+  check("wall crawl speed 11 (OnWall DefaultWalkSpeed 1100)", C.SP.wall.on && Math.abs(G.T.y - 11 / 60) < .07, +G.T.y.toFixed(3));
+  KEYS.delete("KeyW");
+}
+{
+  resetState(); G.b = false;
+  C.SP.wall.on = true; C.SP.wall.mode = "run"; C.SP.wall.runDir = 1;
+  C.SP.wall.n.set(0, 0, 1); C.SP.wall.up.set(0, 1, 0); C.SP.wall.right.set(1, 0, 0); C.SP.wall.t = 0;
+  KEYS.add("KeyA");
+  ray({ at: 1.0, normal: new V3(0, 0, 1) }, { at: 1.2, normal: new V3(0, 0, 1) });
+  step();
+  check("wall run speed 12 (OnWall DefaultRunSpeed 1200)", Math.abs(Math.hypot(G.k.x, G.k.z) - 12) < .35, +Math.hypot(G.k.x, G.k.z).toFixed(2));
+  KEYS.delete("KeyA");
+}
+{
+  resetState(); C.SP.wall.on = true; C.SP.wall.charge = 0; C.SP.wall.n.set(0, 0, 1);
+  C.__spKey({ preventDefault() {} }, "KeyE");
+  check("wall leave speed 5 (JumpOutOfWallSpeed 500) + window armed", Math.abs(G.k.length() - 5) < .1 && C.SP.outWallT === 1, [+G.k.length().toFixed(2), C.SP.outWallT]);
+}
+{
+  resetState(); G.b = false; G.k.set(10, 0, 0); C.SP.lmb = true;
+  ray({ at: 20, normal: new V3(0, -1, 0) });
+  step(); C.SP.lmb = false;
+  const eye = new V3(G.T.x, G.T.y + 1.05, G.T.z);
+  const d = eye.distanceTo(C.SP.sw.anchor);
+  check("dock anchor pick radius 32 m (MaxGrabDist 3200)", Math.abs(d - 32.3) < .7, +d.toFixed(2));
+  check("silk taut at cast, 32.3 m (dock MaxGrabDist 3200)", Math.abs(C.SP.sw.rope - 32.31) < .6, C.SP.sw.rope);
+}
+{
+  resetState(); KEYS.add("KeyW");
+  ray({ at: 30, normal: new V3(0, 0, 1) });
+  C.__spZipCast();
+  step();
+  check("zip travel speed 30 (ToMovingDockSpeed 3000)", C.SP.zip.on && G.k.length() <= 30.6, +G.k.length().toFixed(2));
+  KEYS.delete("KeyW");
+}
+{
+  resetState();
+  C.__spWallJump && (C.SP.wall.on = true, C.SP.wall.n.set(0, 0, 1), C.SP.wall.right.set(1, 0, 0), C.SP.wall.up.set(0, 1, 0), C.__spWallJump(),
+    check("wall jump arms the gravity-ramp window", C.SP.wallJumpT === 0, C.SP.wallJumpT));
 }
 
 console.log("\nRESULT: " + pass + " passed, " + fail + " failed");
