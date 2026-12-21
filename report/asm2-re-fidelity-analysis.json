@@ -1,0 +1,184 @@
+{
+  "report": "AmazingSpiderMan2ReverseEng repository analysis - TASM2 (Android, Gameloft v1.2.8d) fidelity mapping to Spider-System v6.2b",
+  "date": "2026-12-22",
+  "source_repo": {
+    "url": "https://github.com/nawaf-al-hussain/AmazingSpiderMan2ReverseEng",
+    "owner": "nawaf-al-hussain",
+    "default_branch": "main",
+    "head_at_analysis": "32a3cf9",
+    "size_kb": 851155,
+    "created": "2026-12-19",
+    "pushed": "2026-12-21",
+    "description": "Reverse engineering of The Amazing Spider-Man 2 (Android, Gameloft, v1.2.8d) - APK/OBB formats, code surface, assets, animations. Research only.",
+    "evidence_policy": "[D] = direct from decoded artifact, [I] = inference (per source repo convention)"
+  },
+  "confirmed_engine_facts": {
+    "engine": "Proprietary Gameloft (Goliath/GLF family) - NOT Unity [D: docs/APK_RECON.md]",
+    "core_library": "libtasm2.so ARMv7, 20.2 MB, stripped, 839 exports, 92 JNI bridges [D]",
+    "behavior_layer": "427 compiled .graphml automat graphs (XOR 0xAB + raw deflate), data-driven, native interpreter [D]",
+    "animation_banks": "*.bdae BRES banks; player bank spiderman_anim.bdae = 13,851,808 B with count field 0x887 = 2183 clips/tracks [D header, per-clip schema OPEN]",
+    "physics": "Standard Bullet v281 .bullet scenes [D]",
+    "animation_lod": "Anim_FrameSkip_Distance/InSight/OutSight distance+visibility frame-skip LOD [I from engine strings]",
+    "blend_record_format": "MCAnimBlendInfo.bin = {u32 count=1, u32 blendTime=100(ms), u32 nameLen=4, 'idle'} [D hex 01000000640000000400000069646c65]"
+  },
+  "extracted_tuning_constants": {
+    "source": "decoded_logic/MCSettings.xml + MCCombatSettings.xml [D, verbatim]",
+    "move": {
+      "DefaultWalkSpeed": 310, "DefaultRunSpeed": 700, "DefaultDashSpeed": 1800,
+      "DashAcc": 300, "DashPrepareTime_ms": 2000,
+      "WalkDirTurnSpeed_deg": 1080, "RunDirTurnSpeed_deg": 720, "DashDirTurnSpeed_deg": 270,
+      "TurnMoveSpeed": 600, "EdgeJumpUpSpeed": -2700
+    },
+    "on_wall": {
+      "walk": 1100, "run": 1200, "WalkToRunHoldTime_ms": 1500,
+      "RunToRoofUpSpeed": -2300, "RunOutUpSpeed": -3000, "RunToRoofMoveSpeed": 100,
+      "ToWallDist": 25, "CheckChangeExtraDist": 80, "CheckChangeBackExtraDist": 120,
+      "WallJumpInitGravity": 3000, "WallJumpGravityAcc": 7000, "WallJumpGravityMax": 4000,
+      "JumpOutOfWallSpeed": 500, "JumpOutOfWallGravity": -1800
+    },
+    "dock": {
+      "MaxGrabDist": 3200, "MaxVerticalDist": 1000, "MaxGrabHeliDist": 10000,
+      "ToMovingDockSpeed": 3000, "ToQuestNpcDockSpeed": 4000, "ToHeliDockSpeed": 8000,
+      "PreSpeed": 4000, "IdleSpeed": 3000, "ToIdleTime_ms": 1200,
+      "DockMotionBlurIntensity": 0.02, "NearEndDist": 100
+    },
+    "swing": {
+      "CheckLen": 35500, "CheckHeigth01": 100, "CheckHeigth02": -500, "CheckHeigth03": 1000,
+      "SwingWholeCity": true, "SwingWholeCityMaxHeight": 40000,
+      "CheckLenAtCentralPark": 4000, "CheckLenAtSea": 5000, "CentralParkMaxSwingHeight": 15000,
+      "SilkPredLen": 4000, "CalcHoldPointLenRate": 0.7265625, "CalcHoldPointStrafeRate": 3.0,
+      "CalcHoldPointLenRate_Low": 0.3, "CalcHoldPointLenRateContinous": 0.65, "CalcHoldPointLenRateContinous_2": 0.60,
+      "PreSwingNoFallingMaxHeight": 3000, "PreSwingPadRotDegPerSec": 20,
+      "IsAutoSwingOut": false, "IsKeepDir": true, "IsSwingOutRightAfterRelease": true,
+      "SwingFrontDir": 1, "SwingFrontDir_legend": "1: camera dir, 2: mc face dir, 3: mc move dir, 4: mc init dir",
+      "SwingStartAccTime_ms": 600, "SwingStartAccRate": 0.5,
+      "GravitySpeedRate": 0.05, "PadFrontRate": 0.038, "PadStrafeRate": 0.08,
+      "SlowDownRate": 0.16, "SpeedRateBase": 0.0,
+      "InitSpeedMin": 2500, "InitSpeedMax": 7500,
+      "ThrowUpGravitySpeedMin": 4000, "ThrowUpGravitySpeedMax": 5000,
+      "ThrowUpPadRate": 0.3, "ThrowUpSwingAgainInterval_ms": 50,
+      "SwignDownThrowUpGravitySpeed": 3000, "SwignIdleDownThrowUpGravitySpeed": 800,
+      "SwingSpeedMax": 5500, "ForceSwingOutMinSpeedRate": 0.08,
+      "SwingOutSpeedMax": 2500, "SwingOutGravityAcc": 5200,
+      "CanStartSwingEvenSwingOutAnimNotEnd": true, "CanSwingToWall": false,
+      "SwingSpeedLineShowSpeed": 3500, "SwingMotionBlurIntensity": 0.02,
+      "HeadupToSwingoutCheckSpeed": 200
+    },
+    "jump": {
+      "FromIdleGravitySpeed": -2200, "FromIdleHoldGravitySpeed": -2700,
+      "FromRunGravitySpeed": -2400, "FromRunHoldGravitySpeed": -2700, "FromDashGravitySpeed": -2400,
+      "FromIdleMaxSpeed": 1000, "FromIdleInertialFront": 10000, "FromIdleInertialStrafe": 10000,
+      "FromRunMaxSpeed": 1000, "FromRunInertialFront": 10000, "FromRunInertialStrafe": 10000,
+      "FromDashMaxSpeed": 1300, "FromDashInertialFront": 13000, "FromDashInertialStrafe": 13000,
+      "DiveMaxSpeed": 3000, "DiveInertialFront": 2500, "DiveInertialStrafe": 2500,
+      "FallingMaxSpeed": 1200, "FallingInertialFront": 100, "FallingInertialStrafe": 200,
+      "FallToDiveMaxSpeed": 1200, "FallToDiveInertialFront": 1000, "FallToDiveInertialStrafe": 1000,
+      "LaunchMaxSpeed": 20000, "LaunchInertialFront": 1000, "LaunchInertialStrafe": 1000,
+      "LaunchGravityUpRate": 1.5, "LaunchGravityAcc": 3200,
+      "StraightUp_1_Gravity_tiers": [-3500, -3800, -4000, -4200],
+      "StraightUp_2_Gravity_tiers": [-5400, -5800, -6000, -6200],
+      "FallingMaxRotDegPerSec": 620,
+      "DiveMotionBlurIntensity": 0.02, "LaunchMotionBlurIntensity": 0.05,
+      "DiveShakeCameraTime_ms": 400, "DiveShakeCameraSpeed": 2000, "DiveShakeCameraExtent": 1, "DiveShakeCameraHorizontal": true
+    },
+    "combat": {
+      "SuperAttackCheckHp": 90,
+      "LandEnemySearchRange": 1500, "LandEnemySearchAngle_deg": 90,
+      "AirEnemySearchRange": 3000, "AirEnemySearchAngle_deg": 180,
+      "ShootToAirNoTargetSpeed": -1200, "ShootToAirNoTargetAcc": 1500,
+      "ChangeLandEnemyLimitDis": 500,
+      "CombatLockEnemy": {"LandPriorCheckDis": 590, "LandLockAngle": 180, "AirPriorCheckDis": 1000, "AirLockAngle": 180, "LandChangeEnemyAngle": 60, "AirChangeEnemyAngle": 60},
+      "SlowMotion": {"sm": [70, 300], "mid": [30, 300], "big": [5, 2000], "seal": [5, 350], "rhino": [20, -1], "goblin": [10, -1], "airpreattack": [11, 450], "note": "[factor, timer_ms]; -1 = until event"},
+      "FindEnemyBlur": {"TwoBlurIntervalTimer_ms": 30000, "SlowMotionFactor": 10, "SlowMotionTimer_ms": 1500, "BlurTimer_ms": 1300, "BlurFactor": 0.5},
+      "CombatFlight": {"FlightTimer_ms": 100, "FlightBeginFallingAcc": 400, "FlightBeginFallingSpeed": 400}
+    },
+    "units_note": "Engine unit scale consistent with cm: walk 310 = 3.1 m/s, run 700 = 7 m/s, dash 1800 = 18 m/s, SwingSpeedMax 5500 = 55 m/s, jump gravity -2200 = -22 m/s^2. Mod must convert to its own scale (factor 0.01).",
+    "hit_attachment_points": {
+      "source": "MCCombatInfo.bin strings [D]",
+      "points": ["dummy_r_hand", "dummy_l_hand", "dummy_r_foot", "dummy_l_foot", "dummy_r_hand2", "dummy_l_hand2", "dummy_r_foot2", "dummy_webpoint_chest", "dummy_webpoint_rshoulder", "dummy_webpoint_rfoot", "dummy_webpoint_bottom"],
+      "attack_moves": ["PUNCH_ENEMY_ATTACK_A1..A5", "PUNCH_ENEMY_ATTACK_B1..B5", "PUNCH_ELC_BOSS_ATTACK_A1..A3", "PUNCH_ELC_PRE_ATTACK", "HEAVY_STRIKE_ATTACK_A1", "HEAVY_PUNCH_ATTACK_A1/A2", "PUNCH_SUPER_ATTACK_A1"]
+    },
+    "skill_upgrade_tiers": {
+      "source": "MCSkillData.bin strings [D]",
+      "skills": {"Skill_Unarmed_Defense": "100_200_500", "Skill_Armed_Defense": "100_200_500", "Skill_Health_Regeneration": "100_200_500", "Skill_Potion_Efficiency": "100_200_500", "Skill_Spider_Point_Increase": "100_200_500", "Skill_Spider_Luck": "100_200_500", "Skill_Super_Status": "100_200_500", "tier_costs_seen": ["2_7_15", "2_5_10", "3_3_3", "5_7_15", "10_20_45", "10_10_10"]}
+    }
+  },
+  "extracted_state_machine": {
+    "source": "decoded_logic/MC.graphml (23236 B) + MCCombat.graphml + MCAerialCombo.graphml + MCPassive.graphml + MCAvoidLight.graphml + MCLaunchPoint.graphml [D, compiled automat graphs]",
+    "web_dock_flow": "start -> CheckInstantAction -> InstantToDock/InstantToDockMove -> NeedMoveToDock -> FallToDockPoint -> FaceToDockPoint -> MoveToDockPoint -> StayOnDockPoint -> DockToDockPoint; LandToDockPoint; dock point referenced as back:hangpoint",
+    "swing_flow": "SwingFromStand/SwingFromRun -> PlayThrowSilkAnim -> StartSwing -> Swing -> CheckSwingOutType -> PlaySwingOutAnim/Anim2 -> SwingToDivePara -> SwingToDiveParaToDive -> Dive(swing_dive) -> DiveToRun(swing_dive_to_ground_roll)/DiveToStand(swing_dive_to_ground_straight); StraightUp -> swing_straight_up1 -> StraightUp_2 -> swing_straight_up2; FailSwing -> swing_basic_fail; RunOutToPara -> swing_parachute; AutoEdgeJump -> wall_run_to_roof_air",
+    "jump_flows": {
+      "idle": "JumpFromIdleStart -> jump_from_idle_start -> JumpFromIdle(jump_from_idle) -> JumpEndIdle(jump_from_idle_end) -> Falling(jump_from_idle_high)",
+      "run": "CheckRunJump1 -> jump_from_run_start -> JumpFromRun(jump_from_run) -> JumpFromRunEnd(jump_from_run_end) -> JumpFromRunFalling",
+      "dash": "DashJump -> jump_from_run_start -> JumpFromDash(jump_from_run) -> JumpFromDashEnd -> DashJumpToFall -> jump_from_idle_high",
+      "hold_variants": "JumpFromIdleHold*/JumpFromRunHold*/StartRunForwardHoldJump (hold-jump = higher arc, -2700 gravity)",
+      "fall_to_dive": "JumpToFall -> FallToDive -> jump_from_idle_high_to_dive"
+    },
+    "wall_flow": "GroundToWall/StandToWall -> NearWall -> idle_to_wall_idle -> ClimbToWall -> FallToWall -> AirToWallJudge -> AirToWall -> OnWall -> OnWallTurn -> OnWallChangeSide -> LeaveClimbToGround / OnWallToGround; WallRunToRoof / WallRunToRoofAir; SwingToWall exists but disabled by CanSwingToWall=false",
+    "combat_counter_map": {
+      "MCAvoidPreState": "ground_fight_pre_counter_back",
+      "MCFrontAvoidState": "ground_fight_counter_front",
+      "MCLeftAvoidState": "ground_fight_counter_left",
+      "MCRightAvoidState": "ground_fight_counter_right",
+      "MCFrontFarAvoidState": "ground_fight_counter_front_range",
+      "MCLeftFarAvoidState": "ground_fight_counter_left_range",
+      "MCRightFarAvoidState": "ground_fight_counter_right_range",
+      "MCBackFarAvoidState": "ground_fight_counter_back_range",
+      "MCBackAvoidState": "ground_fight_counter_back_new",
+      "MCSuperAvoidState": "ground_fight_counter_direct",
+      "MCCounterAvoidVenomState": "ground_fight_dodge_front",
+      "MCAirAvoidState/a/b": "float_fight_counter02",
+      "MCCombatRollToTarget1": "ground_fight_qt_roll_toa2",
+      "MCChangeEnemyOnAir": "float_fight_qt_to_float_loop2"
+    },
+    "combat_chain": {
+      "basic": "C1 -> C3 -> C4 -> C5 -> C6 -> C7 (ground_fight_basic_attack_c*)",
+      "skill_speed": "D4 (speed1) ; D5 -> D5_2 -> D5_3 -> D5_4 (speed2 chain)",
+      "skill_heavy": "D6 (heavy1) ; D7 (special heavy1)",
+      "punch_range": "E5 (range1) -> E6 (range2) ; E7 (special range1)",
+      "punch_special": "F6 (float1) -> F7 (blow1) -> G7 (ultimate1_g7_pre)",
+      "finishers_qte": "ShowFinishQTE -> MCSuperAttackA1/A2/A3 -> ground_fight_finishmove01_a1/a2/a3 -> HideFinishQTE",
+      "super_seal": "MCSuperSeal -> SuperSeal -> ground_fight_seal_onground_hold",
+      "seal_moves": {"SealShootEnemyToWall": "ground_fight_seal_onwall01_a1", "SealEnemyOnWall": "ground_fight_seal_onwall01_a2", "SealLongKickEnemy": "ground_fight_seal_onground01_a1", "SealJumpToEnemy": "ground_fight_seal_onground01_a2", "SealEnemy": "ground_fight_seal_onground01_a3"},
+      "air": "MCAirAttackA1(float_fight_to_float_loop2) -> A4(fb3tofb4) -> A5(fb4tofb5) -> A6(fb5tofb6_a+_part2) -> B1(fb5tofb6_b+_part2); MCAerialCombo: spiderman_float_fight_attack01..05 + spiderman_float_fall",
+      "entry": "MCEntryCombatGroundJump -> ground_fight_enter_start(+_to_kicking); MCEntryCombatGroundKick -> ground_fight_enter_kicking(+_to_end); MCEntryCombatGroundAirJump -> ground_fight_enter_start; MCFarToTarget -> far_attack",
+      "shoot": "MCShootToAirStart -> float_fight_to_float2 ; MCLanuchBullet -> ground_fight_shoot_ball_loop",
+      "idle": "MCCombatIdle -> ground_fight_idle ; MCCombatIdleTricky -> ground_fight_idle_tricky ; MCRunToIdle -> ground_fight_run_to_idle"
+    },
+    "passive": "MCCombatHurted -> hurt ; MCDeath ; MCRevive -> struggle_stand_up ; MCTiedState -> bossvenom_bounded_loop + vfx_dark_silk_hurt_bind.bdae ; UnbindSilk -> bossvenom_bounded_to_unbound + vfx_dark_silk_hurt_bind_off.bdae ; BindHurtState"
+  },
+  "cross_reference_vs_mod": {
+    "local_bank": {"path": "mod-spiderman/public/spiderman/spiderman-animations.gltf", "clips": 403, "wired_in_v62": "257/403 (63.8%)"},
+    "engine_tokens_collected": 171,
+    "engine_tokens_verbatim_in_bank": 89,
+    "engine_tokens_absent": 82,
+    "absent_breakdown": "70 are graph-state names (MCFrontAvoidState etc.) - states not clips, mapped to bank clips via the graph tables above; 12 are genuine missing clip names: combat_idle_loop, combat_run_loop, combat_float_idle_loop, combat_hurt_liedown, interaction_carriedup, interaction_talk, mc_moveto_target (likely inside undecoded spiderman_anim.bdae 2183-clip bank)",
+    "bank_family_census": {"ground": 122, "swing": 58, "bosselectro": 43, "float": 36, "spiderman": 30, "wall": 16, "parkour": 15, "jump": 14, "grapple": 10, "mc": 10, "mcweakness": 6, "run": 6, "crouch": 5, "extra": 4, "idle": 3, "bossrhino": 2, "bossvenom": 2, "die": 2, "far": 2, "onwall": 2, "quest": 2, "struggle": 2, "turnback": 2, "attack": 1, "bosskraven": 1, "hurt": 1, "jumptowall": 1, "mcwebshootingsave": 1, "shield": 1},
+    "verified_chain_coverage": "C1-C7 present; D4/D5(+_2/_3/_4)/D6/D7 present incl. lowercase ground_fight_skill_attack_float1_f6 (engine graph has ground_fighT typo); finishmove01_a1/a2/a3 present; seal_onwall01_a1/a2 + seal_onground01_a1/a2/a3 + hold present; float_fight twistattack fb3-fb6 present; spiderman_float_fight_attack01-05 present; struggle_stand_up present; bossvenom_bounded_loop present",
+    "swing_architecture_confirmation": "MCSettings.xml Swing group: SwingWholeCity=true, SwingWholeCityMaxHeight=40000, MaxGrabDist=3200, MaxVerticalDist=1000 [D] - the engine synthesizes dock points across the whole city up to 40000 units and does NOT attach webs to building geometry. This independently confirms the user's 2026-12 correction and validates the mod's virtual-sky-anchor design."
+  },
+  "actionable_improvements_v63": [
+    {"priority": "P1", "item": "Port Swing group constants 1:1 into spider_module_v6.js: InitSpeedMin/Max 2500-7500 (entry speed scales with run speed), SwingSpeedMax 5500, SwingOutSpeedMax 2500, SwingOutGravityAcc 5200, ThrowUpGravitySpeedMin/Max 4000-5000, SlowDownRate 0.16 no-input decel, PadFrontRate 0.038 / PadStrafeRate 0.08 air control, GravitySpeedRate 0.05, SwingStartAccTime 600ms / AccRate 0.5, IsKeepDir=true, IsSwingOutRightAfterRelease=true, SwingFrontDir=1 (camera dir), ThrowUpSwingAgainInterval 50ms, PreSwingNoFallingMaxHeight 3000 (no sink when near ground), SilkPredLen 4000 + CalcHoldPointLenRate 0.7265625 (silk line slope)", "effort": "medium", "impact": "swing feel matches engine"},
+    {"priority": "P2", "item": "Port Jump group: FromIdle -2200/-2700 hold, FromRun -2400, FromDash -2400; max speeds 1000/1000/1300 with inertials 10000/10000/13000; DiveMaxSpeed 3000, FallingMaxSpeed 1200, FallToDiveMaxSpeed 1200; StraightUp tiered gravities; FallingMaxRotDegPerSec 620 dive turn; DiveShakeCamera 400ms/speed2000/extent1/horizontal", "effort": "medium", "impact": "air/dive feel matches engine"},
+    {"priority": "P3", "item": "Port Move + OnWall: walk 310 / run 700 / dash 1800, DashAcc 300, DashPrepareTime 2000ms, turn speeds 1080/720/270; wall walk 1100 / run 1200, WalkToRunHoldTime 1500ms, wall jump gravity 3000/7000/4000, JumpOutOfWallSpeed 500 / gravity -1800, RunToRoofUpSpeed -2300, RunOutUpSpeed -3000", "effort": "medium", "impact": "ground/wall locomotion matches engine"},
+    {"priority": "P4", "item": "Restructure swing anchor logic to the engine dock pipeline: FallToDockPoint -> FaceToDockPoint -> MoveToDockPoint -> StayOnDockPoint -> DockToDockPoint, dock pick radius MaxGrabDist 3200 / MaxVerticalDist 1000, ToIdleTime 1200ms, IdleSpeed 3000 - matches MC.graphml and explains TASM2 swing rhythm", "effort": "high", "impact": "swing state rhythm matches engine"},
+    {"priority": "P5", "item": "Wire combat chain per engine graph: basic C1->C3->C4->C5->C6->C7 combo chain; D5->D5_2->D5_3->D5_4 chain; E5->E6, F6->F7->G7 chains; finisher QTE A1/A2/A3 with ShowFinishQTE/HideFinishQTE gating; seal system onwall01_a1/a2 + onground01_a1/a2/a3 + onground_hold super seal; air combo spiderman_float_fight_attack01-05; directional counter map incl. _range variants and counter_direct", "effort": "high", "impact": "combat routes match engine"},
+    {"priority": "P6", "item": "Adopt engine combat constants: lock-on LandPriorCheckDis 590 / AirPriorCheckDis 1000, search 1500(90deg) / 3000(180deg), SuperAttackCheckHp 90 finisher gate, slow-motion factors (big 5x/2000ms, sm 70x/300ms, mid 30x/300ms, airpreattack 11x/450ms, seal 5x/350ms), CombatFlight 100ms hang", "effort": "low", "impact": "combat pacing matches engine"},
+    {"priority": "P7", "item": "Use blend-time table format from MCAnimBlendInfo.bin (idle blendTime=100ms) to align crossfade durations; passive states hurt / struggle_stand_up revive / bossvenom_bounded_loop silk-bind (all clips already in bank)", "effort": "low", "impact": "animation blending + passive states match engine"},
+    {"priority": "P8", "item": "Missing clips to source from spiderman_anim.bdae when per-clip schema is decoded (open item in source repo): combat_idle_loop, combat_run_loop, combat_float_idle_loop, combat_hurt_liedown, interaction_carriedup, interaction_talk; interim: substitute nearest bank clips", "effort": "blocked-on-source-repo", "impact": "final 6-clip gap"}
+  ],
+  "verbatim_status_answer": {
+    "ported_1to1_now": ["animation asset library (403 real TASM2 clips, 257 wired)", "core combat moves incl. finishers/counters/seals/skill chains (asset-level)", "wall traversal state set (asset-level)", "dive + 2 landing types", "virtual city-wide swing anchor architecture (now engine-confirmed)"],
+    "reimplemented_not_decompiled": ["swing physics numbers (now have exact engine constants to port)", "state machine topology (now have exact MC.graphml wiring to mirror)", "combat pacing constants (now have exact values to port)"],
+    "engine_code_ported": false,
+    "reason": "TASM2 runs on proprietary Gameloft Goliath (libtasm2.so ARMv7 stripped native). No decompiled game code was ported into the mod; the mod is an independent re-implementation. The RE repo provides data-driven ground truth (constants, graphs, names) that makes an engine-faithful re-implementation possible without the native binary.",
+    "complete_engine_port": false,
+    "completion_estimate_basis": "89/171 engine tokens already verbatim in bank; P1-P7 integrate data + logic; P8 blocked on spiderman_anim.bdae schema decode (2183 clips vs 403 extracted)"
+  },
+  "provenance": {
+    "files_read": ["README.md", "docs/ANIMATIONS.md", "docs/GAMEPLAY_LOGIC.md", "analysis/format_census.txt", "decoded_logic/MC.graphml", "decoded_logic/MCCombat.graphml", "decoded_logic/MCAerialCombo.graphml", "decoded_logic/MCPassive.graphml", "decoded_logic/MCSettings.xml", "decoded_logic/MCCombatSettings.xml", "decoded_logic/MCAnimBlendInfo.bin", "decoded_logic/MCCombatInfo.bin", "decoded_logic/MCSkillData.bin", "decoded_logic/spiderman_d.and (string scan: none - binary)"],
+    "local_crossref_artifact": "research/asm2_re_crossref.json",
+    "aegis_byte_lock": "aegisgame.vercel.app INTACT 19,777,016 B / sha256 332f0eb94ecb267b - untouched by this analysis",
+    "spiderman_live": "aegisgame-spiderman.vercel.app v6.2b 19,913,354 B / sha256 9fb5b01aa73afe4e - untouched by this analysis"
+  }
+}
