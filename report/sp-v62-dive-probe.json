@@ -33,30 +33,11 @@
   },
   {
    "tag": "s_2",
-   "t": 45.07,
-   "clip": "jumpHigh",
-   "clipT": 0.2,
-   "ov": null,
-   "ovT": -0.6,
-   "ready": true,
-   "stance": "Airborne",
-   "grounded": false,
-   "vy": 9.9,
-   "vel": 9.9,
-   "myaw": null,
-   "pos": [
-    -156,
-    178.6,
-    166
-   ]
-  },
-  {
-   "tag": "s_3",
-   "t": 47.14,
+   "t": 51.44,
    "clip": "jumpHigh",
    "clipT": 0.4,
    "ov": null,
-   "ovT": -0.8,
+   "ovT": -1,
    "ready": true,
    "stance": "Airborne",
    "grounded": false,
@@ -70,49 +51,30 @@
    ]
   },
   {
-   "tag": "s_4",
-   "t": 50.04,
+   "tag": "s_3",
+   "t": 59.99,
    "clip": "fall",
-   "clipT": 0.15,
+   "clipT": 0.3,
    "ov": null,
-   "ovT": -1,
+   "ovT": -1.4,
    "ready": true,
    "stance": "Airborne",
    "grounded": false,
-   "vy": -0.5,
-   "vel": 0.5,
+   "vy": -5.7,
+   "vel": 5.7,
    "myaw": null,
    "pos": [
     -156,
-    180.4,
+    179.8,
     166
    ]
   },
   {
-   "tag": "s_6",
-   "t": 58.37,
-   "clip": "diveStraight",
+   "tag": "s_4",
+   "t": 67.28,
+   "clip": "jumpHiEnd",
    "clipT": 0.2,
    "ov": null,
-   "ovT": -1.6,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_7",
-   "t": 58.87,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
    "ovT": -1.8,
    "ready": true,
    "stance": "Ground",
@@ -127,181 +89,10 @@
    ]
   },
   {
-   "tag": "s_8",
-   "t": 59.13,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
-   "ovT": -1.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_9",
-   "t": 59.38,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
-   "ovT": -1.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_10",
-   "t": 59.63,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
-   "ovT": -1.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_11",
-   "t": 59.88,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
-   "ovT": -1.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_12",
-   "t": 60.13,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
-   "ovT": -1.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_13",
-   "t": 60.38,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
-   "ovT": -1.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_14",
-   "t": 60.64,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
-   "ovT": -1.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_15",
-   "t": 62.8,
-   "clip": "diveStraight",
-   "clipT": 0.4,
-   "ov": null,
-   "ovT": -1.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_16",
-   "t": 65.39,
-   "clip": "diveStraight",
+   "tag": "s_5",
+   "t": 74.64,
+   "clip": "jumpHiEnd",
    "clipT": 0.6,
-   "ov": null,
-   "ovT": -2,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0,
-   "myaw": null,
-   "pos": [
-    -156,
-    176.2,
-    166
-   ]
-  },
-  {
-   "tag": "s_17",
-   "t": 67.87,
-   "clip": "diveStraight",
-   "clipT": 0.8,
    "ov": null,
    "ovT": -2.2,
    "ready": true,
@@ -317,12 +108,240 @@
    ]
   },
   {
-   "tag": "s_18",
-   "t": 70.3,
+   "tag": "s_6",
+   "t": 78.88,
+   "clip": "idle",
+   "clipT": 0.2,
+   "ov": null,
+   "ovT": -2.6,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_7",
+   "t": 91.38,
+   "clip": "idle",
+   "clipT": 0.6,
+   "ov": null,
+   "ovT": -3,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_8",
+   "t": 97.78,
+   "clip": "idle",
+   "clipT": 1,
+   "ov": null,
+   "ovT": -3.4,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_9",
+   "t": 99.09,
+   "clip": "idle",
+   "clipT": 0.07,
+   "ov": null,
+   "ovT": -3.8,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_10",
+   "t": 100.09,
+   "clip": "idle",
+   "clipT": 0.47,
+   "ov": null,
+   "ovT": -4.2,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_11",
+   "t": 101.08,
+   "clip": "idle",
+   "clipT": 0.87,
+   "ov": null,
+   "ovT": -4.6,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_12",
+   "t": 102.03,
+   "clip": "idle",
+   "clipT": 1.27,
+   "ov": null,
+   "ovT": -5,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_14",
+   "t": 105.93,
+   "clip": "dive",
+   "clipT": 0.5,
+   "ov": null,
+   "ovT": -6.6,
+   "ready": true,
+   "stance": "Dive",
+   "grounded": false,
+   "vy": -6.1,
+   "vel": 6.1,
+   "myaw": null,
+   "pos": [
+    -156,
+    179.3,
+    166
+   ]
+  },
+  {
+   "tag": "s_15",
+   "t": 106.89,
+   "clip": "diveStraight",
+   "clipT": 0.2,
+   "ov": null,
+   "ovT": -7,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_16",
+   "t": 107.93,
+   "clip": "diveStraight",
+   "clipT": 0.6,
+   "ov": null,
+   "ovT": -7.4,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_17",
+   "t": 108.89,
    "clip": "diveStraight",
    "clipT": 1,
    "ov": null,
-   "ovT": -2.4,
+   "ovT": -7.8,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_18",
+   "t": 109.83,
+   "clip": "diveStraight",
+   "clipT": 1.4,
+   "ov": null,
+   "ovT": -8.2,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_19",
+   "t": 110.94,
+   "clip": "idle",
+   "clipT": 0.2,
+   "ov": null,
+   "ovT": -8.6,
    "ready": true,
    "stance": "Ground",
    "grounded": true,
@@ -337,335 +356,278 @@
   },
   {
    "tag": "s_20",
-   "t": 100,
-   "clip": "dive",
-   "clipT": 0.25,
+   "t": 111.98,
+   "clip": "idle",
+   "clipT": 0.6,
    "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_21",
-   "t": 100.35,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_22",
-   "t": 100.6,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_23",
-   "t": 100.85,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_24",
-   "t": 101.1,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_25",
-   "t": 101.35,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_26",
-   "t": 101.6,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_27",
-   "t": 101.85,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_28",
-   "t": 102.1,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_29",
-   "t": 102.35,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_30",
-   "t": 102.6,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_31",
-   "t": 102.85,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_32",
-   "t": 103.1,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_33",
-   "t": 103.35,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_34",
-   "t": 108.85,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  {
-   "tag": "s_35",
-   "t": 113.48,
-   "clip": "dive",
-   "clipT": 0.5,
-   "ov": null,
-   "ovT": -3.6,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": -5.6,
-   "vel": 5.9,
-   "myaw": -1.36,
-   "pos": [
-    -152.8,
-    177.2,
-    166.2
-   ]
-  },
-  {
-   "tag": "s_36",
-   "t": 119.89,
-   "clip": "diveStraight",
-   "clipT": 0.2,
-   "ov": null,
-   "ovT": -3.8,
+   "ovT": -9,
    "ready": true,
    "stance": "Ground",
    "grounded": true,
    "vy": 0,
-   "vel": 0.3,
-   "myaw": -1.36,
+   "vel": 0,
+   "myaw": null,
    "pos": [
-    -152.5,
+    -156,
     176.2,
-    166.2
+    166
+   ]
+  },
+  {
+   "tag": "s_21",
+   "t": 113.36,
+   "clip": "idle",
+   "clipT": 1,
+   "ov": null,
+   "ovT": -9.4,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_22",
+   "t": 114.38,
+   "clip": "idle",
+   "clipT": 0.07,
+   "ov": null,
+   "ovT": -9.8,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_23",
+   "t": 115.36,
+   "clip": "idle",
+   "clipT": 0.47,
+   "ov": null,
+   "ovT": -10.2,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_24",
+   "t": 116.49,
+   "clip": "idle",
+   "clipT": 0.87,
+   "ov": null,
+   "ovT": -10.6,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_25",
+   "t": 117.54,
+   "clip": "idle",
+   "clipT": 1.27,
+   "ov": null,
+   "ovT": -11,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_26",
+   "t": 118.59,
+   "clip": "idle",
+   "clipT": 0.33,
+   "ov": null,
+   "ovT": -11.4,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_27",
+   "t": 119.54,
+   "clip": "idle",
+   "clipT": 0.73,
+   "ov": null,
+   "ovT": -11.8,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_28",
+   "t": 120.63,
+   "clip": "idle",
+   "clipT": 1.13,
+   "ov": null,
+   "ovT": -12.2,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_29",
+   "t": 150.29,
+   "clip": "idle",
+   "clipT": 0.2,
+   "ov": null,
+   "ovT": -12.6,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_30",
+   "t": 176.37,
+   "clip": "idle",
+   "clipT": 0.6,
+   "ov": null,
+   "ovT": -13,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_31",
+   "t": 189.85,
+   "clip": "idle",
+   "clipT": 1,
+   "ov": null,
+   "ovT": -13.4,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_32",
+   "t": 201.18,
+   "clip": "idle",
+   "clipT": 0.07,
+   "ov": null,
+   "ovT": -13.8,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
+   ]
+  },
+  {
+   "tag": "s_33",
+   "t": 215.38,
+   "clip": "idle",
+   "clipT": 0.47,
+   "ov": null,
+   "ovT": -14.2,
+   "ready": true,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
+   "myaw": null,
+   "pos": [
+    -156,
+    176.2,
+    166
    ]
   }
  ],
  "marks": {
   "ready_1": {
-   "t": 41.44,
+   "t": 45.44,
    "clip": "idle",
-   "clipT": 1.07,
+   "clipT": 1.27,
    "ov": null,
-   "ovT": -0.4,
+   "ovT": -0.6,
    "ready": true,
    "stance": "Ground",
    "grounded": true,
@@ -679,11 +641,11 @@
    ]
   },
   "b0_jump": {
-   "t": 41.44,
+   "t": 45.44,
    "clip": "idle",
-   "clipT": 1.07,
+   "clipT": 1.27,
    "ov": null,
-   "ovT": -0.4,
+   "ovT": -0.6,
    "ready": true,
    "stance": "Ground",
    "grounded": true,
@@ -696,48 +658,48 @@
     166
    ]
   },
-  "b0_end_5": {
-   "t": 50.04,
-   "clip": "fall",
-   "clipT": 0.15,
+  "b0_end_13": {
+   "t": 102.03,
+   "clip": "idle",
+   "clipT": 1.27,
    "ov": null,
-   "ovT": -1,
+   "ovT": -5,
    "ready": true,
-   "stance": "Airborne",
-   "grounded": false,
-   "vy": -0.5,
-   "vel": 0.5,
+   "stance": "Ground",
+   "grounded": true,
+   "vy": 0,
+   "vel": 0,
    "myaw": null,
    "pos": [
     -156,
-    180.4,
+    176.2,
     166
    ]
   },
   "b1_jump": {
-   "t": 55.96,
-   "clip": "fall",
-   "clipT": 0.45,
+   "t": 104.83,
+   "clip": "jumpHigh",
+   "clipT": 0.2,
    "ov": null,
-   "ovT": -1.4,
+   "ovT": -6.2,
    "ready": true,
    "stance": "Airborne",
    "grounded": false,
-   "vy": -10.9,
-   "vel": 10.9,
+   "vy": 9.9,
+   "vel": 9.9,
    "myaw": null,
    "pos": [
     -156,
-    178.1,
+    178.6,
     166
    ]
   },
-  "b1_end_19": {
-   "t": 70.3,
-   "clip": "diveStraight",
-   "clipT": 1,
+  "b1_end_34": {
+   "t": 215.38,
+   "clip": "idle",
+   "clipT": 0.47,
    "ov": null,
-   "ovT": -2.4,
+   "ovT": -14.2,
    "ready": true,
    "stance": "Ground",
    "grounded": true,
@@ -748,78 +710,6 @@
     -156,
     176.2,
     166
-   ]
-  },
-  "b2_swing": {
-   "t": 97.97,
-   "clip": "swFirst",
-   "clipT": 0.2,
-   "ov": null,
-   "ovT": -3.2,
-   "ready": true,
-   "stance": "Web swing",
-   "grounded": false,
-   "vy": 3.8,
-   "vel": 9.1,
-   "myaw": -1,
-   "pos": [
-    -154.4,
-    177.3,
-    166.1
-   ]
-  },
-  "b2_dive": {
-   "t": 99.7,
-   "clip": "dive",
-   "clipT": 0.25,
-   "ov": null,
-   "ovT": -3.4,
-   "ready": true,
-   "stance": "Dive",
-   "grounded": false,
-   "vy": 2,
-   "vel": 2.9,
-   "myaw": -1.36,
-   "pos": [
-    -153.1,
-    177.6,
-    166.1
-   ]
-  },
-  "end_37": {
-   "t": 119.89,
-   "clip": "diveStraight",
-   "clipT": 0.2,
-   "ov": null,
-   "ovT": -3.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0.3,
-   "myaw": -1.36,
-   "pos": [
-    -152.5,
-    176.2,
-    166.2
-   ]
-  },
-  "DONE": {
-   "t": 119.89,
-   "clip": "diveStraight",
-   "clipT": 0.2,
-   "ov": null,
-   "ovT": -3.8,
-   "ready": true,
-   "stance": "Ground",
-   "grounded": true,
-   "vy": 0,
-   "vel": 0.3,
-   "myaw": -1.36,
-   "pos": [
-    -152.5,
-    176.2,
-    166.2
    ]
   }
  },
@@ -829,10 +719,10 @@
  "misc_tail": [
   "log: [spiderman] +0ms load start",
   "log: [spiderman] v6 first update, dt=0",
-  "log: [spiderman] +2899ms json fetched 403 clips - parsing ALL (v6 full bank)",
-  "log: [spiderman] +4605ms gltf parsed",
-  "log: [spiderman] +4607ms binding",
-  "log: [spiderman] +4681ms bound, ready"
+  "log: [spiderman] +2627ms json fetched 403 clips - parsing ALL (v6 full bank)",
+  "log: [spiderman] +4449ms gltf parsed",
+  "log: [spiderman] +4450ms binding",
+  "log: [spiderman] +4528ms bound, ready"
  ],
- "done": true
+ "done": false
 }
