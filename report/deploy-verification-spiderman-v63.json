@@ -1,0 +1,48 @@
+{
+  "version": "Spider-System v6.3 (TASM2 RE cross-reference wiring: air combat chain + electro dodge + web ball + catapult cancel)",
+  "date": "2026-12-21",
+  "directive": "User: 'Analyze this repo https://github.com/nawaf-al-hussain/AmazingSpiderMan2ReverseEng. This will help you' - analysis executed, 6 identified RE gaps wired in v6.3.",
+  "changes": [
+    "module: CL +15 aliases (airE/airA1..airB1b/airCtr/airQt/eleDodG/catCance, shoot re-pointed to ground_fight_shoot_ball_loop, farAtk alias kept), air-chain selector with exact suffix-sum stage boundaries, air-avoid -> airCtr when airborne, dodge dir G -> eleDodG",
+    "controller: SPDUR +13 keys with real glTF durations, airborne F air-combo (stage 0..6, mash-driven, auto-completes final, airCool .14, blocked during dive/swing/zip/wall/chains), plain air dodge -> airCtr (counter02) vs directional airDodL/R, 18% special ground dodge -> eleDodG (MCAvoidLight), catapult cancel on E from charged wall, landing clears airAtkT, state exports airAtkT/airAlt/dodgeSpT",
+    "unittest: v6.3 block (26 checks): alias bindings, SPDUR coverage, stage-boundary walk, plain-vs-directional air dodge, dive-block, web-shot window"
+  ],
+  "gates": {
+    "syntax": "node --check module + controller + full main script OK",
+    "unittest": "196 passed, 0 failed (was 171)",
+    "boot_gate": "0 console errors, module ready",
+    "regression_probes": {
+      "finisher": "F-mash fires, fin1 plays, clipT 0.19->1.52 advancing, 0 errors (report/sp-v62-fin-probe.json)",
+      "dive_landing": "B0 jumpHiEnd full lock; B1 dive -> diveStraight 0.2->1.4 tracked, no cut, 0 errors (report/sp-v62-dive-probe.json)"
+    }
+  },
+  "build": {
+    "file": "mod-spiderman/public/index.html",
+    "bytes": 19916586,
+    "sha256": "6cf00cdf5e139c4d95fdaadd6cb3378edaee499d9275f7def0f8b73d32c113c3",
+    "parent_v62b": {
+      "bytes": 19913354,
+      "sha256": "9fb5b01aa73afe4e75d585d323e759eeef4a451dc26f0442abfd06f5be4f6f8b"
+    }
+  },
+  "deployment": {
+    "status": "BLOCKED - Vercel token vcp_5Dw5... returned invalidToken:true (403 /v2/user) mid-session after being valid at 200 for the v6.2b deploy earlier the same day",
+    "live_at_report_time": {
+      "url": "https://aegisgame-spiderman.vercel.app",
+      "index_html": {
+        "bytes": 19913354,
+        "sha256": "9fb5b01aa73afe4e75d585d323e759eeef4a451dc26f0442abfd06f5be4f6f8b"
+      },
+      "note": "v6.2b glitch-fix build (D1-D3 fixed) - still correct and playable; v6.3 adds RE-wiring on top"
+    },
+    "deploy_command_when_unblocked": "VERCEL_TOKEN=<fresh team token> python3 scripts/deploy_spiderman.py  (then live-byte verify against 6cf00cdf...)"
+  },
+  "byte_locks": {
+    "aegisgame.vercel.app": {
+      "bytes": 19777016,
+      "sha256_prefix": "332f0eb94ecb267b",
+      "status": "INTACT (verified live 2026-12-21)"
+    }
+  },
+  "token_rotation_reminder": "Vercel token (now revoked - still rotate the account-side), GitHub PAT (over-scoped per RE repo README), DB credentials."
+}
