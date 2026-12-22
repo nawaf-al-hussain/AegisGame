@@ -341,8 +341,10 @@ console.log("== v6 controller: b-chain damage + timings ==");
 {
   resetState();
   G.b = true;
+  const _r = Math.random; Math.random = () => 1; // deterministic: v6.3 electro-dodge gate is 18% random
   C.__spDodge();
-  for (let i = 0; i < 40 && C.SP.dodgeT > 0; i++) step(); // let the dodge end
+  Math.random = _r;
+  for (let i = 0; i < 46 && C.SP.dodgeT > 0; i++) step(); // let the dodge end
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
   check("b-chain hit 1 damage 26", G.areas.length === 1 && Math.abs(G.areas[0][2] - 26) < 1e-6, [G.areas.length, C.SP.attackT, G.b, C.SP.dodgeT, C.SP.airAtkT, C.SP.combo]);
   check("b-chain hit 1 window .75", Math.abs(C.SP.attackT - .75) < 1e-9, C.SP.attackT);
@@ -945,5 +947,32 @@ console.log("== v6.3: ground + wall + dock ports ==");
     check("wall jump arms the gravity-ramp window", C.SP.wallJumpT === 0, C.SP.wallJumpT));
 }
 
+
+/* ---------------- v6.4 P8: bdae decode + 6 resolved engine clips ---------------- */
+{
+  const A = (o) => Object.assign({ mode: "ground", grounded: true, groundedT: .1, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speed: 0, speedPrev: 0, airT: 9, vy: 0, attackT: 0, comboT: 9, combo: 0, chainB: 0, diveLand: false, landT: 0, landRoll: false, landDive: false, highJump: false, airAtkT: 0, airCool: 0, pullT: 0, pullFailT: 0, finT: 0, ultT: 0, ctrT: 0, sealT: 0, skillT: 0, dodgeT: 0, sw: {}, zip: {}, wall: null }, o);
+  check("CL.cIdle -> combat_idle_loop (decoded name)", CL.cIdle === "combat_idle_loop");
+  check("CL.cRun -> combat_run_loop (decoded name)", CL.cRun === "combat_run_loop");
+  check("CL.cFloatIdle -> combat_float_idle_loop (boss_electro bank)", CL.cFloatIdle === "combat_float_idle_loop");
+  check("CL.cHurtLie -> combat_hurt_liedown (decoded name)", CL.cHurtLie === "combat_hurt_liedown");
+  check("CL.cCarriedUp -> interaction_carriedup (eddiebrock bank)", CL.cCarriedUp === "interaction_carriedup");
+  check("CL.cTalk -> interaction_talk (eddiebrock bank)", CL.cTalk === "interaction_talk");
+  check("SPDUR.cIdle = decoded window 1.0 s", SPDUR_TEST.cIdle === 1.0);
+  check("SPDUR.cRun = decoded window 0.533 s", SPDUR_TEST.cRun === 0.533);
+  check("SPDUR.cFloatIdle = decoded window 2.0 s", SPDUR_TEST.cFloatIdle === 2.0);
+  check("SPDUR.cHurtLie = decoded window 1.067 s", SPDUR_TEST.cHurtLie === 1.067);
+  check("SPDUR.cCarriedUp = decoded window 2.0 s", SPDUR_TEST.cCarriedUp === 2.0);
+  check("SPDUR.cTalk = decoded window 3.167 s", SPDUR_TEST.cTalk === 3.167);
+  check("LOOP set carries the 4 new loops", /"cIdle","cRun","cFloatIdle","cTalk"\]/.test(modSrc));
+  check("combat idle variant after 2.5 s (engine combat_idle_loop role)", AM.animMachine(A({ comboT: 3.0, attackT: 0 })) === "cIdle");
+  check("combat idle base stays ground_fight_idle", AM.animMachine(A({ comboT: 0.5, attackT: 0 })) === "gFIdle");
+  check("combat sprint -> cRun (533 ms cadence)", AM.animMachine(A({ comboT: 0.5, attackT: 0, speed: 12, moveT: 0.2 })) === "cRun");
+  check("combat jog -> gRun (600 ms cadence)", AM.animMachine(A({ comboT: 0.5, attackT: 0, speed: 8, moveT: 0.2 })) === "gRun");
+  check("air combat hover -> cFloatIdle (engine hover role)", AM.animMachine(A({ grounded: false, airT: 0.6, vy: -3, comboT: 0.5, attackT: 0 })) === "cFloatIdle");
+  check("hard crash landing -> cHurtLie knockdown", AM.animMachine(A({ landT: 0.5, landVy: -26 })) === "cHurtLie");
+  check("normal big landing still landB", AM.animMachine(A({ landT: 0.5, landVy: -18 })) === "landB");
+  check("talk cycle armed (fxN %4)", ctlSrc.includes('fxN===3?"cTalk"'));
+  check("carried-up lift armed after web pull", ctlSrc.includes("cCarriedUp"));
+}
 console.log("\nRESULT: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
