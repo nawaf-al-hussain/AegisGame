@@ -455,7 +455,7 @@
  },
  "v64_p8_resolution": {
   "date": "2026-12-22",
-  "status": "RESOLVED - spiderman_anim.bdae fully decoded + the 6 missing clips wired as engine-timed states in v6.4",
+  "status": "RESOLVED + DEPLOYED - bdae fully decoded (403/403 clip table), 6 clips cross-bank-resolved and wired as engine-timed states in v6.4 (live)",
   "bdae_decode": {
    "file": "obb_main_extracted/spiderman_anim.bdae (13,851,808 B, sha256 7e66a39f4b29b773...)",
    "header": "BRES | u16 0xFFFE | u16 0 | u32 0x40 | u32 fileSize | u32 count=2183 | u32 0 | u32 64 | u32 0 | u32 17528 | u32 49768 | u32 50056",
@@ -498,6 +498,18 @@
     "cCarriedUp": 2.0,
     "cTalk": 3.167
    }
+  },
+  "independent_revalidation_20261222": {
+   "clip_table_enumeration": "FULL 403/403 records re-enumerated with tolerant stride-24 scanner (prior pass found 354) - player bank clip table is exactly the 403 playable clips; 0x887 count fully accounted: 2183 index slots = 4 hdrPtr + 2179 sectPtr",
+   "duration_crosscheck_vs_catalog": "401/403 clip durations match ASM2_spiderman_animation_catalog.xlsx within 20 ms; 1 mismatch (spiderman_catapult_shoot_in_air_to_jump_from_idle_high: bdae 1667 ms vs xlsx 0.67 s - bdae raw window authoritative); 1 catalog-only entry",
+   "target_absence_proof": "all 6 tokens: absent from 991-name table, absent from 403-record clip table, ZERO raw byte hits across all 13,851,808 B",
+   "owning_bank_records": "clip-table records extracted from owning banks: combat_idle_loop 1000 ms + combat_run_loop 533 ms + combat_hurt_liedown 1067 ms (enemy_russians_rocketlauncher_01), combat_float_idle_loop 2000 ms (boss_electro), interaction_carriedup 2000 ms + interaction_talk 3167 ms (eddiebrock) - all match decoded windows",
+   "artifacts": [
+    "report/asm2-bdae-full-decode.json",
+    "report/asm2-bdae-final-resolution.json",
+    "report/bdae-decode-clip-table.json (refreshed: 403 records)"
+   ],
+   "deployment": "v6.4 LIVE: dpl_84PDfCbjHAKrmnMVj6aZMDA4Sj6u, 19,926,261 B sha256 82ab89ffc10788dc..., 0-error live boot gate passed, main lock aegisgame.vercel.app intact (332f0eb9...)"
   }
  }
 }
