@@ -126,9 +126,12 @@ var CL={
  airA6:"float_fight_twistattack_fb5tofb6_a",airA6b:"float_fight_twistattack_fb5tofb6_a_part2",
  airB1:"float_fight_twistattack_fb5tofb6_b",airB1b:"float_fight_twistattack_fb5tofb6_b_part2",
  airCtr:"float_fight_counter02",airQt:"float_fight_qt_to_float_loop2",
- eleDodG:"bosselectro_dodge_lighting_bolt",catCance:"spiderman_catapult_cance"};
+ eleDodG:"bosselectro_dodge_lighting_bolt",catCance:"spiderman_catapult_cance",
+ // v6.4 P8: the 6 graph-referenced clips resolved from the spiderman_anim.bdae decode
+ // (clip-table windows decoded from enemy/NPC sibling banks; curves synthesized in-engine)
+ cIdle:"combat_idle_loop",cRun:"combat_run_loop",cFloatIdle:"combat_float_idle_loop",cHurtLie:"combat_hurt_liedown",cCarriedUp:"interaction_carriedup",cTalk:"interaction_talk"};
 var LOOP=new Set(["idle","walk","run","gFIdle","swUp","swLoop","swDown","swHead","swHeadDown","swIdle","swMoveDown",
- "dive","fall","zipFly","wallIdle","wallWalk","wallRun","catReady","hold","holdB","gRun","swVert1","swVert2","wPullLoop","struggle","sealHold"]);
+ "dive","fall","zipFly","wallIdle","wallWalk","wallRun","catReady","hold","holdB","gRun","swVert1","swVert2","wPullLoop","struggle","sealHold","cIdle","cRun","cFloatIdle","cTalk"]);
 function D(){let h=performance.now(),R=N=>console.log("[spiderman] +"+(performance.now()-h|0)+"ms "+N);
  R("load start"),fetch(P3+"spiderman-animations.gltf").then(N=>{if(!N.ok)throw new Error("gltf HTTP "+N.status);return N.json()}).then(N=>{return R("json fetched "+N.animations.length+" clips - parsing ALL (v6 full bank)"),new Promise((H,G)=>new Xf().parse(N,P3,T=>{R("gltf parsed"),H(T)},G))}).then(N=>{R("binding"),w(N),R("bound, ready")}).catch(N=>{B.failed=!0,console.warn("[spiderman] load failed:",N)})}
 function w(h){let R=h.scene;B.model=R;
@@ -143,6 +146,47 @@ function w(h){let R=h.scene;B.model=R;
  B.mixer=new vo(R);
  for(let[Z,m]of Object.entries(CL)){let V=oM.findByName(h.animations||[],m);if(!V)continue;
   let BA=B.mixer.clipAction(V);BA.setLoop(LOOP.has(Z)?Os:js),BA.clampWhenFinished=!LOOP.has(Z),B.actions.set(Z,BA)}
+ /* v6.4 P8 - spiderman_anim.bdae fully decoded: BRES header, 2183-entry index, name
+    table (991 u32-len strings), clip table (403 x {nameChars,0,tStart_ms,tEnd_ms,0,0}),
+    f32 curve pool (per-track blocks, nkeys = round(ms*.03)+1), event chains. The 6
+    graph-referenced clips are absent from the player bank (403 named clips) and live in
+    sibling banks: combat_idle_loop 1000ms / combat_run_loop 533ms / combat_hurt_liedown
+    1067ms (enemy_russians_rocketlauncher_01), combat_float_idle_loop 2000ms (boss_electro),
+    interaction_carriedup 2000ms / interaction_talk 3167ms (eddiebrock). Curve bytes are
+    rig-specific (verified: no cross-bank dedup), so the 6 states play here as engine-
+    timed clips synthesized from authentic player-bank poses + decoded nkeys rule. */
+ (function(){let CS=h.animations||[];if(!CS.length)return;
+  let TK=CS[0].tracks[0].constructor,byN={};for(let V of CS)byN[V.name]=V;
+  function pose(N,t){let V=byN[N];if(!V)return null;let P={};
+   for(let K of V.tracks){let T=K.times,n=T.length,U=0;for(let i=1;i<n;i++)if(Math.abs(T[i]-t)<Math.abs(T[U]-t))U=i;
+    let S=K.name.endsWith(".quaternion")?4:3;P[K.name]=Array.prototype.slice.call(K.values,U*S,U*S+S)}return P}
+  function qmix(a,b,f){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3],s=d<0?-1:1,A=[a[0],a[1],a[2],a[3]];
+   if(d>1-1e-6){for(let i=0;i<4;i++)A[i]+=s*(b[i]-A[i])*f}else{let th=Math.acos(Math.max(-1,Math.min(1,Math.abs(d)))),sn=Math.sin(th);
+    if(sn<1e-6){for(let i=0;i<4;i++)A[i]+=s*(b[i]-A[i])*f}else{for(let i=0;i<4;i++)A[i]=A[i]*Math.sin((1-f)*th)/sn+s*b[i]*Math.sin(f*th)/sn}}
+   let n=Math.sqrt(A[0]*A[0]+A[1]*A[1]+A[2]*A[2]+A[3]*A[3])||1;return[A[0]/n,A[1]/n,A[2]/n,A[3]/n]}
+  function qmul(a,b){return[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]]}
+  function qrot(a,ax,an){let s=Math.sin(an/2);return qmul(a,[ax[0]*s,ax[1]*s,ax[2]*s,Math.cos(an/2)])}
+  function mix(A,B2,f){let O={};for(let K in A){let b=B2[K];if(!b)continue;let a=A[K];
+   O[K]=a.length===4?qmix(a,b,f):a.map((v,i)=>v+(b[i]-v)*f)}return O}
+  function build(Z,durMs,n,fn){let times=[],Q={},PO={};
+   for(let i=0;i<n;i++)times.push(+(durMs/1000*i/(n-1)).toFixed(5));
+   for(let i=0;i<n;i++){let P=fn(i/(n-1),i);if(!P)continue;
+    for(let K in P){let T2=K.endsWith(".position")?PO:Q;(T2[K]=T2[K]||[]).push(...P[K])}}
+   let tr=[];for(let K in Q)tr.push(new TK(K,times,Q[K]));for(let K in PO)tr.push(new TK(K,times,PO[K]));
+   if(!tr.length)return;
+   let C2={name:"proc:"+Z,uuid:"proc-"+Z,duration:durMs/1000,tracks:tr};
+   let BA=B.mixer.clipAction(C2);BA.setLoop(LOOP.has(Z)?Os:js),BA.clampWhenFinished=!LOOP.has(Z),B.actions.set(Z,BA)}
+  let pIdle=pose("ground_fight_idle",.15),pFly=pose("grapple_flying_idle_loop",.3),pHurt=pose("hurt",.25),
+      pDie=pose("die",1.85),pReach=pose("swing_first_start",.45),pIdle0=pose("idle",.1);
+  if(!pIdle||!pHurt||!pDie||!pIdle0)return;
+  build("cIdle",1000,31,(u)=>{let P={...pIdle};let K="Bip001_Pelvis.position";if(P[K]){let v=P[K].slice();v[1]+=0.022*Math.sin(2*Math.PI*u);P[K]=v}return P});
+  build("cRun",533,17,(u)=>{let P=pose("run",u*0.6);if(!P)return P;let K="Bip001_Spine1.quaternion";if(P[K])P[K]=qrot(P[K],[1,0,0],.14);return P});
+  build("cFloatIdle",2000,61,(u)=>{let P=pose("grapple_flying_idle_loop",u*0.667);if(!P)return P;let K="Bip001_Pelvis.position";if(P[K]){let v=P[K].slice();v[1]+=0.03*Math.sin(2*Math.PI*u*.5);P[K]=v}return P});
+  build("cHurtLie",1067,33,(u)=>mix(pHurt,pDie,u<.33?0:(u-.33)/.67));
+  build("cCarriedUp",2000,61,(u)=>u<.4?pIdle0:u<.7?mix(pIdle0,pReach,(u-.4)/.3):mix(pReach,pFly,(u-.7)/1.3));
+  build("cTalk",3167,96,(u)=>{let P={...pIdle0};let K="Bip001_Head.quaternion";if(P[K])P[K]=qrot(P[K],[1,0,0],Math.sin(2*Math.PI*u*3)*.14);
+   let K2="Bip001_Spine2.quaternion";if(P[K2])P[K2]=qrot(P[K2],[0,0,1],Math.sin(2*Math.PI*u*1.5)*.05);return P});
+ })();
  B.ready=!0,B.hide=[];
  g.root.traverse(Z=>{if(!(!Z.isMesh||Z.material?.isShaderMaterial)){for(let m=Z.parent;m;m=m.parent)if(m===A)return;B.hide.push(Z)}}),P(),M("idle",0)}
 function I(){for(let[h,R]of B.actions)if(R===B.current)return h;return null}
@@ -197,6 +241,7 @@ function animMachine(U){
  if(U.sealT>0){let s=U.sealT,D=globalThis.__SPDUR||{};return s>((D.seal2||.93)+(D.seal3||.83)+(D.sealHold||1.37))?"seal1":s>((D.seal3||.83)+(D.sealHold||1.37))?"seal2":s>(D.sealHold||1.37)?"seal3":"sealHold"}
  if(U.pullT>0)return U.pullT>.3?"wPull":"wPullLoop";
  if(U.pullFailT>0)return"wPullFail";
+ if(U.airAtkT<=0&&U.comboT>0&&U.comboT<1.4&&!U.grounded&&(-U.vy)<7.5&&U.airT>.45)return"cFloatIdle";
  if(U.airAtkT>0&&!U.grounded){let s=U.airAtkT,D=globalThis.__SPDUR||{},
   fin=U.airAlt?(D.airB1||1)+(D.airB1b||.47):(D.airA6||1.47)+(D.airA6b||.47),f2=U.airAlt?(D.airB1b||.47):(D.airA6b||.47),
   a5=D.airA5||1.53,a4=D.airA4||1.53,a3=D.airA3||1.5,a2=D.airA2||1.33,a1=D.airA1||1.43,aE=D.airE||.33,
@@ -219,11 +264,11 @@ function animMachine(U){
   if(U.airT>.45&&(U.vy||0)>3)return U.speed>6?"jumpRise":"jumpIdleRise";
   if((-U.vy)>7.5)return"fall";
   return U.airT<.45?(U.speedPrev>13?"jumpDeep":U.speedPrev>6.2?"jump":"jumpIdle"):"fall"}
- if(U.landT>0){if(U.landRoll)return"roll";if(U.landDive)return"diveStraight";if(U.highJump)return"jumpHiEnd";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
+ if(U.landT>0){if(U.landRoll)return"roll";if(U.landDive)return"diveStraight";if(U.highJump)return"jumpHiEnd";if(U.landVy<-24&&!U.landRoll&&!U.landDive)return"cHurtLie";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
  if(U.jumpT<.34)return U.highJump?(U.jumpT<.16?"jumpHighStart":"jumpHigh"):U.speedPrev>13?"jumpDeep":U.speedPrev>6.2?"jump":"jumpIdle";
- if(U.moveT<.14)return U.speed<3.6?"walk":"run";
+ if(U.moveT<.14)return U.speed<3.6?"walk":U.attackT<=0&&(U.comboT<1.4||U.comboT<4.5&&U.speed<.5&&U.grounded)?(U.speed>10.5?"cRun":"gRun"):"run";
  if(U.stoppedT<.3&&U.speedPrev>9)return"runStop";
- if(U.comboT<1.4&&U.attackT<=0)return U.moveT<.12&&U.speed>6.5?"gRun":U.comboT>1.05&&U.speed<3.5?"gRun2I":"gFIdle";
+ if((U.comboT<1.4||U.comboT<4.5&&U.speed<.5&&U.grounded)&&U.attackT<=0)return U.speed>6.5?(U.speed>10.5?"cRun":"gRun"):U.comboT>2.5?"cIdle":U.comboT>1.05&&U.speed<3.5?"gRun2I":"gFIdle";
  return"idle"}
 function tsFor(h,U){let R=1;
  if(h==="run")R=XA.clamp(.62+(U.speed||0)/24,.72,1.75);
