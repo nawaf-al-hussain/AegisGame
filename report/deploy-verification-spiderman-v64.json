@@ -1,0 +1,44 @@
+{
+ "version": "Spider-System v6.4 (P8: spiderman_anim.bdae decode + 6 resolved engine clips)",
+ "date": "2026-12-22",
+ "directive": "complete spiderman_anim.bdae decoding (2,183 segments) to resolve the last 6 missing segments",
+ "changes": [
+  "module: CL +6 (cIdle/cRun/cFloatIdle/cHurtLie/cCarriedUp/cTalk), LOOP +4, procedural clip builder at bind (poses sampled from the authentic 403-clip bank, engine nkeys rule round(ms*.03)+1, decoded windows)",
+  "selector: combat idle variant comboT>2.5 -> cIdle; combat run cRun at speed>10.5 in combo window (locomotion branch), gRun jog; air-combat hover cFloatIdle pre-air-chain; crash knockdown landVy<-24 -> cHurtLie",
+  "controller: SPDUR +6 decoded windows (1.0/0.533/2.0/1.067/2.0/3.167), carryT lift after web pull -> cCarriedUp, idle fidget cycle fxN %4 + cTalk, landing severity knockdown",
+  "decode artifacts: report/bdae-decode-clip-table.json (403 windows) + report/asm2-re-fidelity-analysis.json v64_p8_resolution"
+ ],
+ "gates": {
+  "syntax": "node --check module + controller + full main script OK",
+  "unittest": "256 passed, 0 failed (v6.3 = 196; +20 P8 checks incl. behavioral selector tests; 1 pre-existing flaky random electro-dodge test made deterministic)",
+  "boot_gate": "0 console errors (playwright probe, module boots)",
+  "build_regression_probes": "finisher + dive landing probes pass inside build_spider_v62.py"
+ },
+ "build": {
+  "file": "mod-spiderman/public/index.html",
+  "bytes": 19926261,
+  "sha256": "82ab89ffc10788dc09a58faafcf8643f6b2f161bdb42c15ad3295c4a8dac9c45",
+  "parent_v63_live": {
+   "bytes": 19921326,
+   "sha256": "cb64930f033accf536e433d6"
+  }
+ },
+ "deployment": {
+  "status": "BLOCKED - Vercel token invalidToken:true (403 /v2/user + /v2/teams) again, same failure mode as the v6.3 session",
+  "live_at_report_time": {
+   "url": "https://aegisgame-spiderman.vercel.app",
+   "bytes": 19921326,
+   "sha256": "cb64930f033accf536e433d6",
+   "note": "v6.3 (RE cross-reference wiring) - correct and playable; v6.4 adds P8 on top"
+  },
+  "deploy_command_when_unblocked": "VERCEL_TOKEN=<fresh token> python3 AegisGame/scripts/deploy_spiderman.py  (then live-byte verify against 82ab89ff...)"
+ },
+ "byte_locks": {
+  "aegisgame.vercel.app": {
+   "bytes": 19777016,
+   "sha256_prefix": "332f0eb94ecb267b",
+   "status": "INTACT (verified live 2026-12-22)"
+  }
+ },
+ "token_rotation_reminder": "Vercel token dead twice now (vcp_5Dw5...) - rotate account-side and re-issue; GitHub PAT still over-scoped per RE repo README; DB credentials."
+}
