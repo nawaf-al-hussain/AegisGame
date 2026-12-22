@@ -1,0 +1,2170 @@
+{
+ "artifact": "spiderman_anim.bdae decode - clip table (player bank, 403 named clips)",
+ "source": "github.com/nawaf-al-hussain/AmazingSpiderMan2ReverseEng obb_main_extracted/spiderman_anim.bdae",
+ "table_format": "24 B records {u32 nameCharsOff, u32 0, u32 tStart_ms, u32 tEnd_ms, u32 0, u32 0}, alphabetical, at EOF",
+ "record_count_found": 354,
+ "clips": [
+  {
+   "name": "crouch_chopper_loop",
+   "start_ms": 527300,
+   "end_ms": 528633,
+   "dur_ms": 1333
+  },
+  {
+   "name": "crouch_idle_to_grapple_launch_left",
+   "start_ms": 1500,
+   "end_ms": 1700,
+   "dur_ms": 200
+  },
+  {
+   "name": "crouch_idle_to_grapple_launch_right",
+   "start_ms": 1867,
+   "end_ms": 2067,
+   "dur_ms": 200
+  },
+  {
+   "name": "crouch_idle_to_grapple_launch_twohands",
+   "start_ms": 2233,
+   "end_ms": 2433,
+   "dur_ms": 200
+  },
+  {
+   "name": "die",
+   "start_ms": 443133,
+   "end_ms": 445133,
+   "dur_ms": 2000
+  },
+  {
+   "name": "die_to_fight_idle",
+   "start_ms": 537900,
+   "end_ms": 540500,
+   "dur_ms": 2600
+  },
+  {
+   "name": "extra_web_pull",
+   "start_ms": 332667,
+   "end_ms": 333467,
+   "dur_ms": 800
+  },
+  {
+   "name": "extra_web_pull_fail",
+   "start_ms": 330900,
+   "end_ms": 331233,
+   "dur_ms": 333
+  },
+  {
+   "name": "extra_web_pull_loop",
+   "start_ms": 332167,
+   "end_ms": 332500,
+   "dur_ms": 333
+  },
+  {
+   "name": "extra_web_pull_success",
+   "start_ms": 376333,
+   "end_ms": 377533,
+   "dur_ms": 1200
+  },
+  {
+   "name": "far_attack",
+   "start_ms": 117233,
+   "end_ms": 118400,
+   "dur_ms": 1167
+  },
+  {
+   "name": "far_attack_to_idle",
+   "start_ms": 111467,
+   "end_ms": 111967,
+   "dur_ms": 500
+  },
+  {
+   "name": "float_dash",
+   "start_ms": 81367,
+   "end_ms": 82767,
+   "dur_ms": 1400
+  },
+  {
+   "name": "float_fight_counter01",
+   "start_ms": 231833,
+   "end_ms": 232833,
+   "dur_ms": 1000
+  },
+  {
+   "name": "float_fight_counter02",
+   "start_ms": 248400,
+   "end_ms": 249267,
+   "dur_ms": 867
+  },
+  {
+   "name": "float_fight_counter_back",
+   "start_ms": 200533,
+   "end_ms": 201700,
+   "dur_ms": 1167
+  },
+  {
+   "name": "float_fight_elbowing",
+   "start_ms": 90833,
+   "end_ms": 92800,
+   "dur_ms": 1967
+  },
+  {
+   "name": "float_fight_enter_kicking",
+   "start_ms": 372700,
+   "end_ms": 372967,
+   "dur_ms": 267
+  },
+  {
+   "name": "float_fight_enter_kicking_to_end",
+   "start_ms": 373133,
+   "end_ms": 374133,
+   "dur_ms": 1000
+  },
+  {
+   "name": "float_fight_enter_start",
+   "start_ms": 374300,
+   "end_ms": 374700,
+   "dur_ms": 400
+  },
+  {
+   "name": "float_fight_enter_start_to_kicking",
+   "start_ms": 374867,
+   "end_ms": 375267,
+   "dur_ms": 400
+  },
+  {
+   "name": "float_fight_fallon",
+   "start_ms": 140867,
+   "end_ms": 142067,
+   "dur_ms": 1200
+  },
+  {
+   "name": "float_fight_fallon_1",
+   "start_ms": 82933,
+   "end_ms": 85600,
+   "dur_ms": 2667
+  },
+  {
+   "name": "float_fight_fallon_2",
+   "start_ms": 85767,
+   "end_ms": 87033,
+   "dur_ms": 1266
+  },
+  {
+   "name": "float_fight_gyro",
+   "start_ms": 92967,
+   "end_ms": 95467,
+   "dur_ms": 2500
+  },
+  {
+   "name": "float_fight_handstand",
+   "start_ms": 95633,
+   "end_ms": 97133,
+   "dur_ms": 1500
+  },
+  {
+   "name": "float_fight_knee",
+   "start_ms": 97300,
+   "end_ms": 98600,
+   "dur_ms": 1300
+  },
+  {
+   "name": "float_fight_qt_to_float_loop2",
+   "start_ms": 216800,
+   "end_ms": 217433,
+   "dur_ms": 633
+  },
+  {
+   "name": "float_fight_spinkick",
+   "start_ms": 150767,
+   "end_ms": 151600,
+   "dur_ms": 833
+  },
+  {
+   "name": "float_fight_stormpunch",
+   "start_ms": 160367,
+   "end_ms": 161467,
+   "dur_ms": 1100
+  },
+  {
+   "name": "float_fight_stormpunch_end",
+   "start_ms": 164600,
+   "end_ms": 165600,
+   "dur_ms": 1000
+  },
+  {
+   "name": "float_fight_to_float2",
+   "start_ms": 193233,
+   "end_ms": 193933,
+   "dur_ms": 700
+  },
+  {
+   "name": "float_fight_to_float_loop2",
+   "start_ms": 179833,
+   "end_ms": 180167,
+   "dur_ms": 334
+  },
+  {
+   "name": "float_fight_to_float_loop2_to_end2_fa1",
+   "start_ms": 245167,
+   "end_ms": 246733,
+   "dur_ms": 1566
+  },
+  {
+   "name": "float_fight_to_float_loop2_to_end2_fb1",
+   "start_ms": 249433,
+   "end_ms": 250867,
+   "dur_ms": 1434
+  },
+  {
+   "name": "float_fight_twistattack_fa1tofa2",
+   "start_ms": 182067,
+   "end_ms": 184100,
+   "dur_ms": 2033
+  },
+  {
+   "name": "float_fight_twistattack_fa2tofa3",
+   "start_ms": 180333,
+   "end_ms": 182000,
+   "dur_ms": 1667
+  },
+  {
+   "name": "float_fight_twistattack_fa3tofa4",
+   "start_ms": 184433,
+   "end_ms": 187033,
+   "dur_ms": 2600
+  },
+  {
+   "name": "float_fight_twistattack_fa4tofa5",
+   "start_ms": 177167,
+   "end_ms": 179667,
+   "dur_ms": 2500
+  },
+  {
+   "name": "float_fight_twistattack_fb1tofb2",
+   "start_ms": 262133,
+   "end_ms": 263467,
+   "dur_ms": 1334
+  },
+  {
+   "name": "float_fight_twistattack_fb2tofb3",
+   "start_ms": 252133,
+   "end_ms": 253633,
+   "dur_ms": 1500
+  },
+  {
+   "name": "float_fight_twistattack_fb3tofb4",
+   "start_ms": 253800,
+   "end_ms": 255333,
+   "dur_ms": 1533
+  },
+  {
+   "name": "float_fight_twistattack_fb4tofb5",
+   "start_ms": 255633,
+   "end_ms": 257167,
+   "dur_ms": 1534
+  },
+  {
+   "name": "float_fight_twistattack_fb5tofb6_a",
+   "start_ms": 258133,
+   "end_ms": 259600,
+   "dur_ms": 1467
+  },
+  {
+   "name": "float_fight_twistattack_fb5tofb6_a_part2",
+   "start_ms": 550833,
+   "end_ms": 551300,
+   "dur_ms": 467
+  },
+  {
+   "name": "float_fight_twistattack_fb5tofb6_b",
+   "start_ms": 260300,
+   "end_ms": 261300,
+   "dur_ms": 1000
+  },
+  {
+   "name": "float_fight_twistattack_fb5tofb6_b_part2",
+   "start_ms": 551467,
+   "end_ms": 551933,
+   "dur_ms": 466
+  },
+  {
+   "name": "float_hurt",
+   "start_ms": 201867,
+   "end_ms": 202867,
+   "dur_ms": 1000
+  },
+  {
+   "name": "grapple_flying_idle_loop",
+   "start_ms": 2600,
+   "end_ms": 3267,
+   "dur_ms": 667
+  },
+  {
+   "name": "grapple_gyro_left",
+   "start_ms": 3433,
+   "end_ms": 4167,
+   "dur_ms": 734
+  },
+  {
+   "name": "grapple_gyro_right",
+   "start_ms": 4333,
+   "end_ms": 5067,
+   "dur_ms": 734
+  },
+  {
+   "name": "grapple_hand_over",
+   "start_ms": 5233,
+   "end_ms": 6933,
+   "dur_ms": 1700
+  },
+  {
+   "name": "grapple_roll",
+   "start_ms": 7100,
+   "end_ms": 7833,
+   "dur_ms": 733
+  },
+  {
+   "name": "grapple_rotate_left",
+   "start_ms": 8000,
+   "end_ms": 8733,
+   "dur_ms": 733
+  },
+  {
+   "name": "grapple_rotate_right",
+   "start_ms": 8900,
+   "end_ms": 9633,
+   "dur_ms": 733
+  },
+  {
+   "name": "grapple_step_over",
+   "start_ms": 9800,
+   "end_ms": 11933,
+   "dur_ms": 2133
+  },
+  {
+   "name": "grapple_to_crouch",
+   "start_ms": 12100,
+   "end_ms": 12967,
+   "dur_ms": 867
+  },
+  {
+   "name": "grapple_to_run",
+   "start_ms": 13133,
+   "end_ms": 14167,
+   "dur_ms": 1034
+  },
+  {
+   "name": "ground_fight_avoid",
+   "start_ms": 205200,
+   "end_ms": 206200,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_basic_attack_c1",
+   "start_ms": 464500,
+   "end_ms": 465433,
+   "dur_ms": 933
+  },
+  {
+   "name": "ground_fight_basic_attack_c2",
+   "start_ms": 458800,
+   "end_ms": 459767,
+   "dur_ms": 967
+  },
+  {
+   "name": "ground_fight_basic_attack_c3",
+   "start_ms": 450800,
+   "end_ms": 451533,
+   "dur_ms": 733
+  },
+  {
+   "name": "ground_fight_basic_attack_c4",
+   "start_ms": 459967,
+   "end_ms": 460867,
+   "dur_ms": 900
+  },
+  {
+   "name": "ground_fight_basic_attack_c5",
+   "start_ms": 461100,
+   "end_ms": 461800,
+   "dur_ms": 700
+  },
+  {
+   "name": "ground_fight_basic_attack_c6",
+   "start_ms": 462100,
+   "end_ms": 462933,
+   "dur_ms": 833
+  },
+  {
+   "name": "ground_fight_basic_attack_c7",
+   "start_ms": 463267,
+   "end_ms": 464433,
+   "dur_ms": 1166
+  },
+  {
+   "name": "ground_fight_counter_back",
+   "start_ms": 118433,
+   "end_ms": 121433,
+   "dur_ms": 3000
+  },
+  {
+   "name": "ground_fight_counter_back_front",
+   "start_ms": 229700,
+   "end_ms": 230967,
+   "dur_ms": 1267
+  },
+  {
+   "name": "ground_fight_counter_back_new",
+   "start_ms": 243833,
+   "end_ms": 245000,
+   "dur_ms": 1167
+  },
+  {
+   "name": "ground_fight_counter_back_range",
+   "start_ms": 441467,
+   "end_ms": 442967,
+   "dur_ms": 1500
+  },
+  {
+   "name": "ground_fight_counter_direct",
+   "start_ms": 528800,
+   "end_ms": 530467,
+   "dur_ms": 1667
+  },
+  {
+   "name": "ground_fight_counter_front",
+   "start_ms": 242467,
+   "end_ms": 243767,
+   "dur_ms": 1300
+  },
+  {
+   "name": "ground_fight_counter_front_range",
+   "start_ms": 436333,
+   "end_ms": 437967,
+   "dur_ms": 1634
+  },
+  {
+   "name": "ground_fight_counter_left",
+   "start_ms": 240000,
+   "end_ms": 241167,
+   "dur_ms": 1167
+  },
+  {
+   "name": "ground_fight_counter_left_range",
+   "start_ms": 438133,
+   "end_ms": 439633,
+   "dur_ms": 1500
+  },
+  {
+   "name": "ground_fight_counter_range_to_direct",
+   "start_ms": 524900,
+   "end_ms": 525233,
+   "dur_ms": 333
+  },
+  {
+   "name": "ground_fight_counter_right",
+   "start_ms": 241433,
+   "end_ms": 242300,
+   "dur_ms": 867
+  },
+  {
+   "name": "ground_fight_counter_right_range",
+   "start_ms": 439800,
+   "end_ms": 441300,
+   "dur_ms": 1500
+  },
+  {
+   "name": "ground_fight_crouch_heavy_webclap_a4toa5",
+   "start_ms": 14333,
+   "end_ms": 15433,
+   "dur_ms": 1100
+  },
+  {
+   "name": "ground_fight_crouch_heavy_webclap_a5toa6",
+   "start_ms": 107200,
+   "end_ms": 108567,
+   "dur_ms": 1367
+  },
+  {
+   "name": "ground_fight_dodge_back",
+   "start_ms": 397900,
+   "end_ms": 398767,
+   "dur_ms": 867
+  },
+  {
+   "name": "ground_fight_dodge_front",
+   "start_ms": 396867,
+   "end_ms": 397733,
+   "dur_ms": 866
+  },
+  {
+   "name": "ground_fight_dodge_left",
+   "start_ms": 394800,
+   "end_ms": 395667,
+   "dur_ms": 867
+  },
+  {
+   "name": "ground_fight_dodge_right",
+   "start_ms": 395833,
+   "end_ms": 396700,
+   "dur_ms": 867
+  },
+  {
+   "name": "ground_fight_energy_thomasattack_z1",
+   "start_ms": 154933,
+   "end_ms": 156067,
+   "dur_ms": 1134
+  },
+  {
+   "name": "ground_fight_energy_thomasattack_z1toz2",
+   "start_ms": 156233,
+   "end_ms": 157367,
+   "dur_ms": 1134
+  },
+  {
+   "name": "ground_fight_energy_thomasattack_z2toz3",
+   "start_ms": 157533,
+   "end_ms": 158667,
+   "dur_ms": 1134
+  },
+  {
+   "name": "ground_fight_energy_thomasattack_z3toz4",
+   "start_ms": 158833,
+   "end_ms": 160200,
+   "dur_ms": 1367
+  },
+  {
+   "name": "ground_fight_enter_kicking",
+   "start_ms": 161900,
+   "end_ms": 162167,
+   "dur_ms": 267
+  },
+  {
+   "name": "ground_fight_enter_kicking_to_end",
+   "start_ms": 162433,
+   "end_ms": 163433,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_enter_start",
+   "start_ms": 163700,
+   "end_ms": 164100,
+   "dur_ms": 400
+  },
+  {
+   "name": "ground_fight_enter_start_to_kicking",
+   "start_ms": 164167,
+   "end_ms": 164567,
+   "dur_ms": 400
+  },
+  {
+   "name": "ground_fight_final_attack01",
+   "start_ms": 131267,
+   "end_ms": 136167,
+   "dur_ms": 4900
+  },
+  {
+   "name": "ground_fight_finishmove01_a1",
+   "start_ms": 236567,
+   "end_ms": 239833,
+   "dur_ms": 3266
+  },
+  {
+   "name": "ground_fight_finishmove01_a1toa2",
+   "start_ms": 233000,
+   "end_ms": 236400,
+   "dur_ms": 3400
+  },
+  {
+   "name": "ground_fight_finishmove01_a2",
+   "start_ms": 272033,
+   "end_ms": 274200,
+   "dur_ms": 2167
+  },
+  {
+   "name": "ground_fight_finishmove01_a3",
+   "start_ms": 274367,
+   "end_ms": 276233,
+   "dur_ms": 1866
+  },
+  {
+   "name": "ground_fight_handstand_doublekick_a3toa4",
+   "start_ms": 16300,
+   "end_ms": 17300,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_handstand_kick_a2toa3",
+   "start_ms": 17833,
+   "end_ms": 19400,
+   "dur_ms": 1567
+  },
+  {
+   "name": "ground_fight_heavy_attack_a3toh1",
+   "start_ms": 99667,
+   "end_ms": 101933,
+   "dur_ms": 2266
+  },
+  {
+   "name": "ground_fight_heavy_attack_h1toh2",
+   "start_ms": 102100,
+   "end_ms": 103967,
+   "dur_ms": 1867
+  },
+  {
+   "name": "ground_fight_hold_h1",
+   "start_ms": 276400,
+   "end_ms": 278233,
+   "dur_ms": 1833
+  },
+  {
+   "name": "ground_fight_hold_h1_b",
+   "start_ms": 278400,
+   "end_ms": 280400,
+   "dur_ms": 2000
+  },
+  {
+   "name": "ground_fight_hook_punch_a1toa2",
+   "start_ms": 19967,
+   "end_ms": 20900,
+   "dur_ms": 933
+  },
+  {
+   "name": "ground_fight_idle",
+   "start_ms": 21200,
+   "end_ms": 22200,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_idle_to_idle",
+   "start_ms": 74533,
+   "end_ms": 75200,
+   "dur_ms": 667
+  },
+  {
+   "name": "ground_fight_idle_to_normalidle",
+   "start_ms": 226333,
+   "end_ms": 227000,
+   "dur_ms": 667
+  },
+  {
+   "name": "ground_fight_idle_to_run",
+   "start_ms": 165767,
+   "end_ms": 166267,
+   "dur_ms": 500
+  },
+  {
+   "name": "ground_fight_idle_tricky",
+   "start_ms": 22367,
+   "end_ms": 25367,
+   "dur_ms": 3000
+  },
+  {
+   "name": "ground_fight_launchers",
+   "start_ms": 87600,
+   "end_ms": 89100,
+   "dur_ms": 1500
+  },
+  {
+   "name": "ground_fight_launchers_start",
+   "start_ms": 168333,
+   "end_ms": 169467,
+   "dur_ms": 1134
+  },
+  {
+   "name": "ground_fight_normalattack02_b1",
+   "start_ms": 263633,
+   "end_ms": 264633,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_normalattack02_b1tob2",
+   "start_ms": 264800,
+   "end_ms": 265800,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_normalattack02_b2tob3",
+   "start_ms": 173667,
+   "end_ms": 174667,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_normalattack02_b3tob4",
+   "start_ms": 174733,
+   "end_ms": 175500,
+   "dur_ms": 767
+  },
+  {
+   "name": "ground_fight_normalattack02_b4tob5",
+   "start_ms": 175600,
+   "end_ms": 177100,
+   "dur_ms": 1500
+  },
+  {
+   "name": "ground_fight_normalattack03_b1",
+   "start_ms": 199367,
+   "end_ms": 200367,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_normalattack03_b1tob2",
+   "start_ms": 198400,
+   "end_ms": 199200,
+   "dur_ms": 800
+  },
+  {
+   "name": "ground_fight_normalattack03_b2tob3",
+   "start_ms": 197000,
+   "end_ms": 198233,
+   "dur_ms": 1233
+  },
+  {
+   "name": "ground_fight_normalattack03_b3tob4",
+   "start_ms": 195833,
+   "end_ms": 196833,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_normalattack03_b4tob5",
+   "start_ms": 194100,
+   "end_ms": 195667,
+   "dur_ms": 1567
+  },
+  {
+   "name": "ground_fight_normalattack04_b1",
+   "start_ms": 225067,
+   "end_ms": 225967,
+   "dur_ms": 900
+  },
+  {
+   "name": "ground_fight_normalattack04_b1tob2",
+   "start_ms": 223933,
+   "end_ms": 224833,
+   "dur_ms": 900
+  },
+  {
+   "name": "ground_fight_normalattack04_b2tob3",
+   "start_ms": 222333,
+   "end_ms": 223533,
+   "dur_ms": 1200
+  },
+  {
+   "name": "ground_fight_normalattack04_b3tob4",
+   "start_ms": 221000,
+   "end_ms": 221800,
+   "dur_ms": 800
+  },
+  {
+   "name": "ground_fight_normalattack04_b4tob5",
+   "start_ms": 219367,
+   "end_ms": 220533,
+   "dur_ms": 1166
+  },
+  {
+   "name": "ground_fight_pre_counter_back",
+   "start_ms": 167633,
+   "end_ms": 168167,
+   "dur_ms": 534
+  },
+  {
+   "name": "ground_fight_pre_counter_back_back",
+   "start_ms": 227167,
+   "end_ms": 227700,
+   "dur_ms": 533
+  },
+  {
+   "name": "ground_fight_pre_counter_back_front",
+   "start_ms": 231133,
+   "end_ms": 231667,
+   "dur_ms": 534
+  },
+  {
+   "name": "ground_fight_pre_counter_back_left",
+   "start_ms": 228300,
+   "end_ms": 228833,
+   "dur_ms": 533
+  },
+  {
+   "name": "ground_fight_pre_counter_back_right",
+   "start_ms": 229000,
+   "end_ms": 229533,
+   "dur_ms": 533
+  },
+  {
+   "name": "ground_fight_qt_roll_toa2",
+   "start_ms": 144567,
+   "end_ms": 145733,
+   "dur_ms": 1166
+  },
+  {
+   "name": "ground_fight_qt_roll_toa2_left",
+   "start_ms": 327567,
+   "end_ms": 328700,
+   "dur_ms": 1133
+  },
+  {
+   "name": "ground_fight_qt_roll_toa2_right",
+   "start_ms": 323900,
+   "end_ms": 325067,
+   "dur_ms": 1167
+  },
+  {
+   "name": "ground_fight_right_punch_a1",
+   "start_ms": 25533,
+   "end_ms": 26533,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_run",
+   "start_ms": 166433,
+   "end_ms": 167033,
+   "dur_ms": 600
+  },
+  {
+   "name": "ground_fight_run_to_idle",
+   "start_ms": 167133,
+   "end_ms": 167467,
+   "dur_ms": 334
+  },
+  {
+   "name": "ground_fight_seal_onground01_a1",
+   "start_ms": 344033,
+   "end_ms": 344533,
+   "dur_ms": 500
+  },
+  {
+   "name": "ground_fight_seal_onground01_a2",
+   "start_ms": 342933,
+   "end_ms": 343867,
+   "dur_ms": 934
+  },
+  {
+   "name": "ground_fight_seal_onground01_a3",
+   "start_ms": 344700,
+   "end_ms": 345533,
+   "dur_ms": 833
+  },
+  {
+   "name": "ground_fight_seal_onground_hold",
+   "start_ms": 525400,
+   "end_ms": 526767,
+   "dur_ms": 1367
+  },
+  {
+   "name": "ground_fight_seal_onwall01_a1",
+   "start_ms": 322967,
+   "end_ms": 323733,
+   "dur_ms": 766
+  },
+  {
+   "name": "ground_fight_seal_onwall01_a2",
+   "start_ms": 321733,
+   "end_ms": 322800,
+   "dur_ms": 1067
+  },
+  {
+   "name": "ground_fight_shoot_ball_loop",
+   "start_ms": 227867,
+   "end_ms": 228133,
+   "dur_ms": 266
+  },
+  {
+   "name": "ground_fight_skill_attack_float1_f6",
+   "start_ms": 535567,
+   "end_ms": 537733,
+   "dur_ms": 2166
+  },
+  {
+   "name": "ground_fight_skill_attack_heavy1_d6",
+   "start_ms": 451933,
+   "end_ms": 453667,
+   "dur_ms": 1734
+  },
+  {
+   "name": "ground_fight_skill_attack_range1_e5",
+   "start_ms": 475100,
+   "end_ms": 476067,
+   "dur_ms": 967
+  },
+  {
+   "name": "ground_fight_skill_attack_range2_e6",
+   "start_ms": 470133,
+   "end_ms": 471467,
+   "dur_ms": 1334
+  },
+  {
+   "name": "ground_fight_skill_attack_speed1_d4",
+   "start_ms": 457233,
+   "end_ms": 458433,
+   "dur_ms": 1200
+  },
+  {
+   "name": "ground_fight_skill_attack_speed2_d5",
+   "start_ms": 455133,
+   "end_ms": 457133,
+   "dur_ms": 2000
+  },
+  {
+   "name": "ground_fight_skill_attack_speed2_d5_2",
+   "start_ms": 455133,
+   "end_ms": 455500,
+   "dur_ms": 367
+  },
+  {
+   "name": "ground_fight_skill_attack_speed2_d5_3",
+   "start_ms": 455500,
+   "end_ms": 455800,
+   "dur_ms": 300
+  },
+  {
+   "name": "ground_fight_skill_attack_speed2_d5_4",
+   "start_ms": 455800,
+   "end_ms": 456467,
+   "dur_ms": 667
+  },
+  {
+   "name": "ground_fight_special_attack01_fist_enemy",
+   "start_ms": 338467,
+   "end_ms": 340767,
+   "dur_ms": 2300
+  },
+  {
+   "name": "ground_fight_special_attack01_shield_enemy",
+   "start_ms": 434867,
+   "end_ms": 436167,
+   "dur_ms": 1300
+  },
+  {
+   "name": "ground_fight_special_attack02_fist_enemy",
+   "start_ms": 410467,
+   "end_ms": 412800,
+   "dur_ms": 2333
+  },
+  {
+   "name": "ground_fight_special_skill_attack_blow1_f7",
+   "start_ms": 471633,
+   "end_ms": 473267,
+   "dur_ms": 1634
+  },
+  {
+   "name": "ground_fight_special_skill_attack_heavy1_d7",
+   "start_ms": 479633,
+   "end_ms": 481867,
+   "dur_ms": 2234
+  },
+  {
+   "name": "ground_fight_special_skill_attack_range1_e7",
+   "start_ms": 468167,
+   "end_ms": 469967,
+   "dur_ms": 1800
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7",
+   "start_ms": 482133,
+   "end_ms": 486967,
+   "dur_ms": 4834
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7_finalattack",
+   "start_ms": 484967,
+   "end_ms": 486967,
+   "dur_ms": 2000
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7_hit1",
+   "start_ms": 483133,
+   "end_ms": 483200,
+   "dur_ms": 67
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7_hit2",
+   "start_ms": 483467,
+   "end_ms": 483533,
+   "dur_ms": 66
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7_hit3",
+   "start_ms": 483800,
+   "end_ms": 483867,
+   "dur_ms": 67
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7_hit4",
+   "start_ms": 484133,
+   "end_ms": 484200,
+   "dur_ms": 67
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7_hit5",
+   "start_ms": 484467,
+   "end_ms": 484533,
+   "dur_ms": 66
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7_hit6",
+   "start_ms": 484800,
+   "end_ms": 484867,
+   "dur_ms": 67
+  },
+  {
+   "name": "ground_fight_special_skill_attack_ultimate1_g7_pre",
+   "start_ms": 482133,
+   "end_ms": 482800,
+   "dur_ms": 667
+  },
+  {
+   "name": "ground_fight_swith_to_attack_back",
+   "start_ms": 329433,
+   "end_ms": 330500,
+   "dur_ms": 1067
+  },
+  {
+   "name": "ground_fight_swith_to_attack_left",
+   "start_ms": 319400,
+   "end_ms": 320333,
+   "dur_ms": 933
+  },
+  {
+   "name": "ground_fight_swith_to_attack_righ",
+   "start_ms": 320567,
+   "end_ms": 321567,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_swith_to_attack_right",
+   "start_ms": 320567,
+   "end_ms": 321567,
+   "dur_ms": 1000
+  },
+  {
+   "name": "ground_fight_to_float_loop2_to_end2_fa1",
+   "start_ms": 187100,
+   "end_ms": 187800,
+   "dur_ms": 700
+  },
+  {
+   "name": "ground_fight_web_twist_attack_a3tot1",
+   "start_ms": 104133,
+   "end_ms": 105067,
+   "dur_ms": 934
+  },
+  {
+   "name": "ground_idle_to_grapple_launch_left",
+   "start_ms": 26867,
+   "end_ms": 27067,
+   "dur_ms": 200
+  },
+  {
+   "name": "ground_idle_to_grapple_launch_long",
+   "start_ms": 27233,
+   "end_ms": 28367,
+   "dur_ms": 1134
+  },
+  {
+   "name": "ground_idle_to_grapple_launch_right",
+   "start_ms": 28533,
+   "end_ms": 28733,
+   "dur_ms": 200
+  },
+  {
+   "name": "ground_idle_to_grapple_launch_short",
+   "start_ms": 28900,
+   "end_ms": 29633,
+   "dur_ms": 733
+  },
+  {
+   "name": "ground_idle_to_grapple_launch_twohands",
+   "start_ms": 29800,
+   "end_ms": 30000,
+   "dur_ms": 200
+  },
+  {
+   "name": "ground_to_float_dash",
+   "start_ms": 89267,
+   "end_ms": 90667,
+   "dur_ms": 1400
+  },
+  {
+   "name": "hurt",
+   "start_ms": 98767,
+   "end_ms": 99500,
+   "dur_ms": 733
+  },
+  {
+   "name": "idle",
+   "start_ms": 30167,
+   "end_ms": 31500,
+   "dur_ms": 1333
+  },
+  {
+   "name": "idle_to_far_attack",
+   "start_ms": 110800,
+   "end_ms": 111300,
+   "dur_ms": 500
+  },
+  {
+   "name": "idle_to_wall_idle",
+   "start_ms": 550333,
+   "end_ms": 550667,
+   "dur_ms": 334
+  },
+  {
+   "name": "jump_between_obstacles",
+   "start_ms": 31833,
+   "end_ms": 32833,
+   "dur_ms": 1000
+  },
+  {
+   "name": "jump_from_idle",
+   "start_ms": 33000,
+   "end_ms": 33200,
+   "dur_ms": 200
+  },
+  {
+   "name": "jump_from_idle_end",
+   "start_ms": 33367,
+   "end_ms": 34033,
+   "dur_ms": 666
+  },
+  {
+   "name": "jump_from_idle_high",
+   "start_ms": 34200,
+   "end_ms": 34867,
+   "dur_ms": 667
+  },
+  {
+   "name": "jump_from_idle_high_start",
+   "start_ms": 35033,
+   "end_ms": 35633,
+   "dur_ms": 600
+  },
+  {
+   "name": "jump_from_idle_high_to_dive",
+   "start_ms": 143733,
+   "end_ms": 144400,
+   "dur_ms": 667
+  },
+  {
+   "name": "jump_from_idle_hight_end",
+   "start_ms": 35800,
+   "end_ms": 36467,
+   "dur_ms": 667
+  },
+  {
+   "name": "jump_from_idle_start",
+   "start_ms": 36633,
+   "end_ms": 37033,
+   "dur_ms": 400
+  },
+  {
+   "name": "jump_from_run",
+   "start_ms": 37200,
+   "end_ms": 37400,
+   "dur_ms": 200
+  },
+  {
+   "name": "jump_from_run_end",
+   "start_ms": 37567,
+   "end_ms": 38433,
+   "dur_ms": 866
+  },
+  {
+   "name": "jump_from_run_start",
+   "start_ms": 38867,
+   "end_ms": 39433,
+   "dur_ms": 566
+  },
+  {
+   "name": "jump_from_run_start_deep",
+   "start_ms": 142233,
+   "end_ms": 143567,
+   "dur_ms": 1334
+  },
+  {
+   "name": "jump_over_obstacle1",
+   "start_ms": 39600,
+   "end_ms": 40733,
+   "dur_ms": 1133
+  },
+  {
+   "name": "jump_over_obstacle1_lefthand_support",
+   "start_ms": 40900,
+   "end_ms": 41933,
+   "dur_ms": 1033
+  },
+  {
+   "name": "jumptowall_out",
+   "start_ms": 552100,
+   "end_ms": 552867,
+   "dur_ms": 767
+  },
+  {
+   "name": "mc_bosselectro_air_dodge_left",
+   "start_ms": 393900,
+   "end_ms": 394633,
+   "dur_ms": 733
+  },
+  {
+   "name": "mc_bosselectro_air_dodge_right",
+   "start_ms": 393000,
+   "end_ms": 393733,
+   "dur_ms": 733
+  },
+  {
+   "name": "mc_quest_disarmbomb_loop",
+   "start_ms": 418000,
+   "end_ms": 420667,
+   "dur_ms": 2667
+  },
+  {
+   "name": "mc_quest_disarmbomb_to_idle",
+   "start_ms": 420833,
+   "end_ms": 421867,
+   "dur_ms": 1034
+  },
+  {
+   "name": "mc_quest_fail_sad",
+   "start_ms": 350000,
+   "end_ms": 354667,
+   "dur_ms": 4667
+  },
+  {
+   "name": "mc_quest_idle_to_disarmbomb",
+   "start_ms": 422033,
+   "end_ms": 422833,
+   "dur_ms": 800
+  },
+  {
+   "name": "mc_quest_save_air_take_up",
+   "start_ms": 366633,
+   "end_ms": 367800,
+   "dur_ms": 1167
+  },
+  {
+   "name": "mc_quest_save_put_down",
+   "start_ms": 361967,
+   "end_ms": 364300,
+   "dur_ms": 2333
+  },
+  {
+   "name": "mc_quest_save_take_up",
+   "start_ms": 364467,
+   "end_ms": 366467,
+   "dur_ms": 2000
+  },
+  {
+   "name": "mc_quest_thunderbolt_hit",
+   "start_ms": 465667,
+   "end_ms": 466500,
+   "dur_ms": 833
+  },
+  {
+   "name": "mcweakness_idle01",
+   "start_ms": 426200,
+   "end_ms": 427867,
+   "dur_ms": 1667
+  },
+  {
+   "name": "mcweakness_idle02",
+   "start_ms": 424700,
+   "end_ms": 426033,
+   "dur_ms": 1333
+  },
+  {
+   "name": "mcweakness_idle03",
+   "start_ms": 431867,
+   "end_ms": 433200,
+   "dur_ms": 1333
+  },
+  {
+   "name": "mcweakness_move01",
+   "start_ms": 429867,
+   "end_ms": 431700,
+   "dur_ms": 1833
+  },
+  {
+   "name": "mcweakness_move02",
+   "start_ms": 428033,
+   "end_ms": 429700,
+   "dur_ms": 1667
+  },
+  {
+   "name": "mcweakness_move03",
+   "start_ms": 433367,
+   "end_ms": 434700,
+   "dur_ms": 1333
+  },
+  {
+   "name": "mcwebshootingsave",
+   "start_ms": 341433,
+   "end_ms": 342767,
+   "dur_ms": 1334
+  },
+  {
+   "name": "onwall_idle_jump",
+   "start_ms": 553033,
+   "end_ms": 553700,
+   "dur_ms": 667
+  },
+  {
+   "name": "onwall_idle_jump_enter",
+   "start_ms": 553867,
+   "end_ms": 554133,
+   "dur_ms": 266
+  },
+  {
+   "name": "parkour_climbwall1",
+   "start_ms": 496033,
+   "end_ms": 496867,
+   "dur_ms": 834
+  },
+  {
+   "name": "parkour_climbwall2",
+   "start_ms": 497033,
+   "end_ms": 497833,
+   "dur_ms": 800
+  },
+  {
+   "name": "parkour_climbwall3_1",
+   "start_ms": 498000,
+   "end_ms": 498533,
+   "dur_ms": 533
+  },
+  {
+   "name": "parkour_climbwall3_2",
+   "start_ms": 498700,
+   "end_ms": 499333,
+   "dur_ms": 633
+  },
+  {
+   "name": "parkour_jump_baluster",
+   "start_ms": 499500,
+   "end_ms": 500267,
+   "dur_ms": 767
+  },
+  {
+   "name": "parkour_jump_car",
+   "start_ms": 500433,
+   "end_ms": 501333,
+   "dur_ms": 900
+  },
+  {
+   "name": "parkour_jump_car_1",
+   "start_ms": 500433,
+   "end_ms": 500600,
+   "dur_ms": 167
+  },
+  {
+   "name": "parkour_jump_car_2",
+   "start_ms": 500633,
+   "end_ms": 500733,
+   "dur_ms": 100
+  },
+  {
+   "name": "parkour_jump_car_3",
+   "start_ms": 500767,
+   "end_ms": 501333,
+   "dur_ms": 566
+  },
+  {
+   "name": "parkour_jump_roof",
+   "start_ms": 501500,
+   "end_ms": 504367,
+   "dur_ms": 2867
+  },
+  {
+   "name": "parkour_jump_roof_star",
+   "start_ms": 504533,
+   "end_ms": 504667,
+   "dur_ms": 134
+  },
+  {
+   "name": "parkour_land_big",
+   "start_ms": 504833,
+   "end_ms": 505567,
+   "dur_ms": 734
+  },
+  {
+   "name": "parkour_land_small",
+   "start_ms": 505733,
+   "end_ms": 506467,
+   "dur_ms": 734
+  },
+  {
+   "name": "parkour_run",
+   "start_ms": 506633,
+   "end_ms": 507100,
+   "dur_ms": 467
+  },
+  {
+   "name": "parkour_towall",
+   "start_ms": 507267,
+   "end_ms": 507900,
+   "dur_ms": 633
+  },
+  {
+   "name": "quest_chase_attack",
+   "start_ms": 354833,
+   "end_ms": 356033,
+   "dur_ms": 1200
+  },
+  {
+   "name": "quest_photo_fail",
+   "start_ms": 203033,
+   "end_ms": 205033,
+   "dur_ms": 2000
+  },
+  {
+   "name": "run",
+   "start_ms": 42100,
+   "end_ms": 42700,
+   "dur_ms": 600
+  },
+  {
+   "name": "run_climb_parkour_twohands",
+   "start_ms": 367967,
+   "end_ms": 368800,
+   "dur_ms": 833
+  },
+  {
+   "name": "run_hurdle_left",
+   "start_ms": 369900,
+   "end_ms": 370800,
+   "dur_ms": 900
+  },
+  {
+   "name": "run_hurdle_right",
+   "start_ms": 368967,
+   "end_ms": 369733,
+   "dur_ms": 766
+  },
+  {
+   "name": "run_parkour_twohands",
+   "start_ms": 370967,
+   "end_ms": 371967,
+   "dur_ms": 1000
+  },
+  {
+   "name": "run_stop",
+   "start_ms": 42933,
+   "end_ms": 43333,
+   "dur_ms": 400
+  },
+  {
+   "name": "s",
+   "start_ms": 48067,
+   "end_ms": 49233,
+   "dur_ms": 1166
+  },
+  {
+   "name": "shield",
+   "start_ms": 466667,
+   "end_ms": 468000,
+   "dur_ms": 1333
+  },
+  {
+   "name": "signature",
+   "start_ms": 447300,
+   "end_ms": 450633,
+   "dur_ms": 3333
+  },
+  {
+   "name": "spiderman_catapult_cance",
+   "start_ms": 487133,
+   "end_ms": 487800,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_catapult_get_ready",
+   "start_ms": 490033,
+   "end_ms": 492867,
+   "dur_ms": 2834
+  },
+  {
+   "name": "spiderman_catapult_ready_loop",
+   "start_ms": 487967,
+   "end_ms": 488367,
+   "dur_ms": 400
+  },
+  {
+   "name": "spiderman_catapult_shoot_in_air",
+   "start_ms": 488533,
+   "end_ms": 489200,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_catapult_shoot_in_air_to_jump_from_idle_high",
+   "start_ms": 554300,
+   "end_ms": 555967,
+   "dur_ms": 1667
+  },
+  {
+   "name": "spiderman_catapult_shoot_in_air_to_jump_from_idle_high02",
+   "start_ms": 493033,
+   "end_ms": 493700,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_catapult_shoot_start",
+   "start_ms": 489367,
+   "end_ms": 489867,
+   "dur_ms": 500
+  },
+  {
+   "name": "spiderman_quest_photo_pose_01",
+   "start_ms": 191033,
+   "end_ms": 192367,
+   "dur_ms": 1334
+  },
+  {
+   "name": "spiderman_quest_photo_pose_02",
+   "start_ms": 189533,
+   "end_ms": 190867,
+   "dur_ms": 1334
+  },
+  {
+   "name": "spiderman_quest_photo_pose_03",
+   "start_ms": 188033,
+   "end_ms": 189367,
+   "dur_ms": 1334
+  },
+  {
+   "name": "spiderman_rhino_chase_run_forward",
+   "start_ms": 508067,
+   "end_ms": 508733,
+   "dur_ms": 666
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left",
+   "start_ms": 508900,
+   "end_ms": 509567,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left01_loop",
+   "start_ms": 512800,
+   "end_ms": 513467,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left01_pull",
+   "start_ms": 514467,
+   "end_ms": 514667,
+   "dur_ms": 200
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left01_to_02",
+   "start_ms": 514833,
+   "end_ms": 515500,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left01_to_middle",
+   "start_ms": 513633,
+   "end_ms": 514300,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left02_loop",
+   "start_ms": 515667,
+   "end_ms": 516333,
+   "dur_ms": 666
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left02_pull",
+   "start_ms": 517333,
+   "end_ms": 517533,
+   "dur_ms": 200
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left02_to_01",
+   "start_ms": 516500,
+   "end_ms": 517167,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_left_fail",
+   "start_ms": 511267,
+   "end_ms": 511800,
+   "dur_ms": 533
+  },
+  {
+   "name": "spiderman_rhino_chase_run_middle_to_left01",
+   "start_ms": 511967,
+   "end_ms": 512633,
+   "dur_ms": 666
+  },
+  {
+   "name": "spiderman_rhino_chase_run_middle_to_right01",
+   "start_ms": 517700,
+   "end_ms": 518367,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right",
+   "start_ms": 509733,
+   "end_ms": 510400,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right01_loop",
+   "start_ms": 518533,
+   "end_ms": 519200,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right01_pull",
+   "start_ms": 520200,
+   "end_ms": 520400,
+   "dur_ms": 200
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right01_to_02",
+   "start_ms": 520567,
+   "end_ms": 521233,
+   "dur_ms": 666
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right01_to_middle",
+   "start_ms": 519367,
+   "end_ms": 520033,
+   "dur_ms": 666
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right02_loop",
+   "start_ms": 521400,
+   "end_ms": 522067,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right02_pull",
+   "start_ms": 523067,
+   "end_ms": 523267,
+   "dur_ms": 200
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right02_to_01",
+   "start_ms": 522233,
+   "end_ms": 522900,
+   "dur_ms": 667
+  },
+  {
+   "name": "spiderman_rhino_chase_run_right_fail",
+   "start_ms": 510567,
+   "end_ms": 511100,
+   "dur_ms": 533
+  },
+  {
+   "name": "struggle_loop",
+   "start_ms": 540967,
+   "end_ms": 542967,
+   "dur_ms": 2000
+  },
+  {
+   "name": "struggle_stand_up",
+   "start_ms": 493867,
+   "end_ms": 495867,
+   "dur_ms": 2000
+  },
+  {
+   "name": "swing_air_jump",
+   "start_ms": 208300,
+   "end_ms": 209233,
+   "dur_ms": 933
+  },
+  {
+   "name": "swing_air_jump_to_dive",
+   "start_ms": 207667,
+   "end_ms": 208133,
+   "dur_ms": 466
+  },
+  {
+   "name": "swing_back_special",
+   "start_ms": 50233,
+   "end_ms": 52800,
+   "dur_ms": 2567
+  },
+  {
+   "name": "swing_basic_fail",
+   "start_ms": 534400,
+   "end_ms": 535400,
+   "dur_ms": 1000
+  },
+  {
+   "name": "swing_basic_headdown",
+   "start_ms": 333633,
+   "end_ms": 334633,
+   "dur_ms": 1000
+  },
+  {
+   "name": "swing_basic_headdown_to_headup",
+   "start_ms": 313533,
+   "end_ms": 314833,
+   "dur_ms": 1300
+  },
+  {
+   "name": "swing_basic_headup",
+   "start_ms": 312600,
+   "end_ms": 313267,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_basic_headup_to_swing_out",
+   "start_ms": 312167,
+   "end_ms": 312433,
+   "dur_ms": 266
+  },
+  {
+   "name": "swing_basic_hedgehop",
+   "start_ms": 121500,
+   "end_ms": 122833,
+   "dur_ms": 1333
+  },
+  {
+   "name": "swing_basic_idle",
+   "start_ms": 532400,
+   "end_ms": 533067,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_basic_idle_to_jump",
+   "start_ms": 531633,
+   "end_ms": 532233,
+   "dur_ms": 600
+  },
+  {
+   "name": "swing_basic_idle_to_movedown",
+   "start_ms": 530633,
+   "end_ms": 531467,
+   "dur_ms": 834
+  },
+  {
+   "name": "swing_basic_new",
+   "start_ms": 146000,
+   "end_ms": 147333,
+   "dur_ms": 1333
+  },
+  {
+   "name": "swing_basic_new_down",
+   "start_ms": 210567,
+   "end_ms": 210700,
+   "dur_ms": 133
+  },
+  {
+   "name": "swing_basic_new_up",
+   "start_ms": 209400,
+   "end_ms": 210400,
+   "dur_ms": 1000
+  },
+  {
+   "name": "swing_basic_start_to_headdown",
+   "start_ms": 315033,
+   "end_ms": 315300,
+   "dur_ms": 267
+  },
+  {
+   "name": "swing_basic_up",
+   "start_ms": 169633,
+   "end_ms": 170967,
+   "dur_ms": 1334
+  },
+  {
+   "name": "swing_dive",
+   "start_ms": 55467,
+   "end_ms": 56400,
+   "dur_ms": 933
+  },
+  {
+   "name": "swing_dive_to_ground_roll",
+   "start_ms": 56567,
+   "end_ms": 57567,
+   "dur_ms": 1000
+  },
+  {
+   "name": "swing_dive_to_ground_straight",
+   "start_ms": 57733,
+   "end_ms": 59400,
+   "dur_ms": 1667
+  },
+  {
+   "name": "swing_end_quit",
+   "start_ms": 115633,
+   "end_ms": 117067,
+   "dur_ms": 1434
+  },
+  {
+   "name": "swing_first_start",
+   "start_ms": 112133,
+   "end_ms": 113300,
+   "dur_ms": 1167
+  },
+  {
+   "name": "swing_movedown",
+   "start_ms": 359067,
+   "end_ms": 359733,
+   "dur_ms": 666
+  },
+  {
+   "name": "swing_movedown_to_swing_idle",
+   "start_ms": 533233,
+   "end_ms": 534233,
+   "dur_ms": 1000
+  },
+  {
+   "name": "swing_moveuptodown",
+   "start_ms": 359900,
+   "end_ms": 360567,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_out_backward",
+   "start_ms": 43433,
+   "end_ms": 43700,
+   "dur_ms": 267
+  },
+  {
+   "name": "swing_out_headdown1",
+   "start_ms": 543133,
+   "end_ms": 544467,
+   "dur_ms": 1334
+  },
+  {
+   "name": "swing_out_headdown1_to_parachute",
+   "start_ms": 348333,
+   "end_ms": 349000,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_out_headdown2",
+   "start_ms": 546667,
+   "end_ms": 548000,
+   "dur_ms": 1333
+  },
+  {
+   "name": "swing_out_headdown2_to_parachute",
+   "start_ms": 349167,
+   "end_ms": 349833,
+   "dur_ms": 666
+  },
+  {
+   "name": "swing_out_headdown3",
+   "start_ms": 544833,
+   "end_ms": 546167,
+   "dur_ms": 1334
+  },
+  {
+   "name": "swing_out_headdown3_to_parachute",
+   "start_ms": 347500,
+   "end_ms": 348167,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_out_headdown4",
+   "start_ms": 548500,
+   "end_ms": 549833,
+   "dur_ms": 1333
+  },
+  {
+   "name": "swing_out_headdown4_to_parachute",
+   "start_ms": 346667,
+   "end_ms": 347333,
+   "dur_ms": 666
+  },
+  {
+   "name": "swing_out_headdown_to_dive_new",
+   "start_ms": 59567,
+   "end_ms": 60433,
+   "dur_ms": 866
+  },
+  {
+   "name": "swing_out_headdown_to_dive_old",
+   "start_ms": 79867,
+   "end_ms": 81200,
+   "dur_ms": 1333
+  },
+  {
+   "name": "swing_out_parachute_to_dive",
+   "start_ms": 151767,
+   "end_ms": 152100,
+   "dur_ms": 333
+  },
+  {
+   "name": "swing_parachute",
+   "start_ms": 152267,
+   "end_ms": 152800,
+   "dur_ms": 533
+  },
+  {
+   "name": "swing_quit",
+   "start_ms": 60600,
+   "end_ms": 62033,
+   "dur_ms": 1433
+  },
+  {
+   "name": "swing_quit_flip_left_to_dive",
+   "start_ms": 62200,
+   "end_ms": 63533,
+   "dur_ms": 1333
+  },
+  {
+   "name": "swing_quit_flip_right_to_dive",
+   "start_ms": 63700,
+   "end_ms": 65033,
+   "dur_ms": 1333
+  },
+  {
+   "name": "swing_start_basic",
+   "start_ms": 46167,
+   "end_ms": 46900,
+   "dur_ms": 733
+  },
+  {
+   "name": "swing_start_bothhands",
+   "start_ms": 360733,
+   "end_ms": 361800,
+   "dur_ms": 1067
+  },
+  {
+   "name": "swing_start_front_parachute",
+   "start_ms": 154200,
+   "end_ms": 154867,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_start_front_righthand_1",
+   "start_ms": 268600,
+   "end_ms": 269267,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_start_front_righthand_2",
+   "start_ms": 267667,
+   "end_ms": 268333,
+   "dur_ms": 666
+  },
+  {
+   "name": "swing_start_front_righthand_3",
+   "start_ms": 266900,
+   "end_ms": 267567,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_start_front_righthand_4",
+   "start_ms": 265967,
+   "end_ms": 266633,
+   "dur_ms": 666
+  },
+  {
+   "name": "swing_start_front_righthand_old",
+   "start_ms": 47333,
+   "end_ms": 47900,
+   "dur_ms": 567
+  },
+  {
+   "name": "swing_start_ground_front_righthand",
+   "start_ms": 48067,
+   "end_ms": 49233,
+   "dur_ms": 1166
+  },
+  {
+   "name": "swing_start_ground_front_righthand_new",
+   "start_ms": 123000,
+   "end_ms": 123667,
+   "dur_ms": 667
+  },
+  {
+   "name": "swing_start_ground_up",
+   "start_ms": 138467,
+   "end_ms": 139667,
+   "dur_ms": 1200
+  },
+  {
+   "name": "swing_start_left_lefthand",
+   "start_ms": 325233,
+   "end_ms": 326233,
+   "dur_ms": 1000
+  },
+  {
+   "name": "swing_start_right_righthand",
+   "start_ms": 326400,
+   "end_ms": 327400,
+   "dur_ms": 1000
+  },
+  {
+   "name": "swing_straight_up1",
+   "start_ms": 358133,
+   "end_ms": 358900,
+   "dur_ms": 767
+  },
+  {
+   "name": "swing_straight_up2",
+   "start_ms": 357200,
+   "end_ms": 357967,
+   "dur_ms": 767
+  },
+  {
+   "name": "swing_wall_run_left",
+   "start_ms": 123833,
+   "end_ms": 124367,
+   "dur_ms": 534
+  },
+  {
+   "name": "swing_wall_run_right",
+   "start_ms": 124533,
+   "end_ms": 125067,
+   "dur_ms": 534
+  },
+  {
+   "name": "turnback_left",
+   "start_ms": 65200,
+   "end_ms": 65433,
+   "dur_ms": 233
+  },
+  {
+   "name": "turnback_right",
+   "start_ms": 65600,
+   "end_ms": 65833,
+   "dur_ms": 233
+  },
+  {
+   "name": "walk",
+   "start_ms": 66000,
+   "end_ms": 67067,
+   "dur_ms": 1067
+  },
+  {
+   "name": "wall_idle",
+   "start_ms": 67233,
+   "end_ms": 69233,
+   "dur_ms": 2000
+  },
+  {
+   "name": "wall_leave_hold",
+   "start_ms": 69400,
+   "end_ms": 70400,
+   "dur_ms": 1000
+  },
+  {
+   "name": "wall_leave_tap",
+   "start_ms": 70567,
+   "end_ms": 71333,
+   "dur_ms": 766
+  },
+  {
+   "name": "wall_move_to_ground",
+   "start_ms": 206900,
+   "end_ms": 207500,
+   "dur_ms": 600
+  },
+  {
+   "name": "wall_run",
+   "start_ms": 71500,
+   "end_ms": 72033,
+   "dur_ms": 533
+  },
+  {
+   "name": "wall_run_jump_over_obstacle_end",
+   "start_ms": 413333,
+   "end_ms": 413733,
+   "dur_ms": 400
+  },
+  {
+   "name": "wall_run_jump_over_obstacle_end_to_wall_run",
+   "start_ms": 412967,
+   "end_ms": 413167,
+   "dur_ms": 200
+  },
+  {
+   "name": "wall_run_jump_over_obstacle_start",
+   "start_ms": 413900,
+   "end_ms": 414133,
+   "dur_ms": 233
+  },
+  {
+   "name": "wall_run_to_roof_air",
+   "start_ms": 128533,
+   "end_ms": 129433,
+   "dur_ms": 900
+  },
+  {
+   "name": "wall_run_to_roof_down",
+   "start_ms": 218700,
+   "end_ms": 219200,
+   "dur_ms": 500
+  },
+  {
+   "name": "wall_run_to_roof_down_run",
+   "start_ms": 217600,
+   "end_ms": 218533,
+   "dur_ms": 933
+  },
+  {
+   "name": "wall_run_to_roof_land",
+   "start_ms": 136333,
+   "end_ms": 137100,
+   "dur_ms": 767
+  },
+  {
+   "name": "wall_run_to_walk",
+   "start_ms": 72200,
+   "end_ms": 72633,
+   "dur_ms": 433
+  },
+  {
+   "name": "wall_walk",
+   "start_ms": 72800,
+   "end_ms": 73600,
+   "dur_ms": 800
+  },
+  {
+   "name": "wall_walk_to_roof",
+   "start_ms": 129600,
+   "end_ms": 130733,
+   "dur_ms": 1133
+  },
+  {
+   "name": "wall_walk_to_run",
+   "start_ms": 73767,
+   "end_ms": 74367,
+   "dur_ms": 600
+  }
+ ],
+ "six_missing_clip_windows": {
+  "combat_hurt_liedown": {
+   "bank": "rocketlauncher",
+   "d1": 6700,
+   "d2": 7767,
+   "dur_ms": 1067
+  },
+  "combat_idle_loop": {
+   "bank": "rocketlauncher",
+   "d1": 8133,
+   "d2": 9133,
+   "dur_ms": 1000
+  },
+  "combat_run_loop": {
+   "bank": "rocketlauncher",
+   "d1": 9300,
+   "d2": 9833,
+   "dur_ms": 533
+  },
+  "interaction_carriedup": {
+   "bank": "eddiebrock",
+   "d1": 26600,
+   "d2": 28600,
+   "dur_ms": 2000
+  },
+  "combat_float_idle_loop": {
+   "bank": "electro",
+   "d1": 10933,
+   "d2": 12933,
+   "dur_ms": 2000
+  },
+  "interaction_talk": {
+   "bank": "eddiebrock",
+   "d1": 10533,
+   "d2": 13700,
+   "dur_ms": 3167
+  }
+ }
+}
