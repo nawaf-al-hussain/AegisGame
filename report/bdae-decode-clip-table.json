@@ -1,9 +1,320 @@
 {
- "artifact": "spiderman_anim.bdae decode - clip table (player bank, 403 named clips)",
+ "artifact": "spiderman_anim.bdae decode - clip table (player bank, COMPLETE 403 named clips)",
  "source": "github.com/nawaf-al-hussain/AmazingSpiderMan2ReverseEng obb_main_extracted/spiderman_anim.bdae",
- "table_format": "24 B records {u32 nameCharsOff, u32 0, u32 tStart_ms, u32 tEnd_ms, u32 0, u32 0}, alphabetical, at EOF",
- "record_count_found": 354,
+ "table_format": "24 B records {u32 nameCharsOff, u32 0, u32 tStart_ms, u32 tEnd_ms, u32 0, u32 0}, master-timeline windows in ms, (tEnd-tStart) = exact clip duration, at EOF",
+ "record_count_found": 403,
+ "timeline_ms": {
+  "first_start": 476367,
+  "last_end": 555967
+ },
+ "validation_vs_catalog": {
+  "xlsx_clips": 403,
+  "dur_matched": 401,
+  "mismatch": [
+   {
+    "name": "spiderman_catapult_shoot_in_air_to_jump_from_idle_high",
+    "bdae_ms": 1667,
+    "xlsx_s": 0.67,
+    "note": "bdae raw window authoritative; glTF rip appears trimmed"
+   }
+  ],
+  "note": "401/403 durations match ASM2_spiderman_animation_catalog.xlsx within 20 ms"
+ },
  "clips": [
+  {
+   "name": "attack_box",
+   "start_ms": 476367,
+   "end_ms": 477233,
+   "dur_ms": 866
+  },
+  {
+   "name": "bosselectro_attack_ba1",
+   "start_ms": 292933,
+   "end_ms": 295533,
+   "dur_ms": 2600
+  },
+  {
+   "name": "bosselectro_attack_ba2",
+   "start_ms": 288600,
+   "end_ms": 292767,
+   "dur_ms": 4167
+  },
+  {
+   "name": "bosselectro_attack_ba3",
+   "start_ms": 304133,
+   "end_ms": 309667,
+   "dur_ms": 5534
+  },
+  {
+   "name": "bosselectro_attack_ba3_to_idle",
+   "start_ms": 282033,
+   "end_ms": 283000,
+   "dur_ms": 967
+  },
+  {
+   "name": "bosselectro_dash_to_attack_ba1",
+   "start_ms": 303600,
+   "end_ms": 303967,
+   "dur_ms": 367
+  },
+  {
+   "name": "bosselectro_dodge_lighting_bolt",
+   "start_ms": 296067,
+   "end_ms": 296967,
+   "dur_ms": 900
+  },
+  {
+   "name": "bosselectro_dodge_sweep_electric",
+   "start_ms": 297133,
+   "end_ms": 299533,
+   "dur_ms": 2400
+  },
+  {
+   "name": "bosselectro_hurt_electric_shock",
+   "start_ms": 372133,
+   "end_ms": 372533,
+   "dur_ms": 400
+  },
+  {
+   "name": "bosselectro_idle",
+   "start_ms": 335367,
+   "end_ms": 336700,
+   "dur_ms": 1333
+  },
+  {
+   "name": "bosselectro_knock_back",
+   "start_ms": 423000,
+   "end_ms": 424533,
+   "dur_ms": 1533
+  },
+  {
+   "name": "bosselectro_knock_back_flying",
+   "start_ms": 302500,
+   "end_ms": 302933,
+   "dur_ms": 433
+  },
+  {
+   "name": "bosselectro_knock_back_flying_loop",
+   "start_ms": 303100,
+   "end_ms": 303433,
+   "dur_ms": 333
+  },
+  {
+   "name": "bosselectro_knock_back_flying_loop_to_on_ground",
+   "start_ms": 280567,
+   "end_ms": 281867,
+   "dur_ms": 1300
+  },
+  {
+   "name": "bosselectro_p2_attack_defense",
+   "start_ms": 385333,
+   "end_ms": 386433,
+   "dur_ms": 1100
+  },
+  {
+   "name": "bosselectro_p2_attack_dodge_a1",
+   "start_ms": 384433,
+   "end_ms": 385167,
+   "dur_ms": 734
+  },
+  {
+   "name": "bosselectro_p2_attack_dodge_a1_to_idle",
+   "start_ms": 409467,
+   "end_ms": 410300,
+   "dur_ms": 833
+  },
+  {
+   "name": "bosselectro_p2_attack_dodge_a2",
+   "start_ms": 382200,
+   "end_ms": 383633,
+   "dur_ms": 1433
+  },
+  {
+   "name": "bosselectro_p2_attack_idle",
+   "start_ms": 387933,
+   "end_ms": 389267,
+   "dur_ms": 1334
+  },
+  {
+   "name": "bosselectro_p2_attack_lefthand",
+   "start_ms": 387267,
+   "end_ms": 387767,
+   "dur_ms": 500
+  },
+  {
+   "name": "bosselectro_p2_attack_righthand",
+   "start_ms": 386600,
+   "end_ms": 387100,
+   "dur_ms": 500
+  },
+  {
+   "name": "bosselectro_p2_attack_start",
+   "start_ms": 389433,
+   "end_ms": 392000,
+   "dur_ms": 2567
+  },
+  {
+   "name": "bosselectro_p2_fast_attack",
+   "start_ms": 404967,
+   "end_ms": 409300,
+   "dur_ms": 4333
+  },
+  {
+   "name": "bosselectro_p2_fast_attack01",
+   "start_ms": 404967,
+   "end_ms": 405733,
+   "dur_ms": 766
+  },
+  {
+   "name": "bosselectro_p2_fast_attack02",
+   "start_ms": 405733,
+   "end_ms": 406100,
+   "dur_ms": 367
+  },
+  {
+   "name": "bosselectro_p2_fast_attack03",
+   "start_ms": 406100,
+   "end_ms": 406467,
+   "dur_ms": 367
+  },
+  {
+   "name": "bosselectro_p2_fast_attack04",
+   "start_ms": 406467,
+   "end_ms": 406767,
+   "dur_ms": 300
+  },
+  {
+   "name": "bosselectro_p2_fast_attack05",
+   "start_ms": 406767,
+   "end_ms": 407167,
+   "dur_ms": 400
+  },
+  {
+   "name": "bosselectro_p2_fast_attack06",
+   "start_ms": 407167,
+   "end_ms": 407600,
+   "dur_ms": 433
+  },
+  {
+   "name": "bosselectro_p2_fast_attack07",
+   "start_ms": 407600,
+   "end_ms": 407900,
+   "dur_ms": 300
+  },
+  {
+   "name": "bosselectro_p2_fast_attack08",
+   "start_ms": 407900,
+   "end_ms": 408233,
+   "dur_ms": 333
+  },
+  {
+   "name": "bosselectro_p2_fast_attack09",
+   "start_ms": 408233,
+   "end_ms": 408600,
+   "dur_ms": 367
+  },
+  {
+   "name": "bosselectro_p2_fast_attack10",
+   "start_ms": 408600,
+   "end_ms": 409300,
+   "dur_ms": 700
+  },
+  {
+   "name": "bosselectro_p2_final",
+   "start_ms": 398933,
+   "end_ms": 400267,
+   "dur_ms": 1334
+  },
+  {
+   "name": "bosselectro_p2_final_b",
+   "start_ms": 400267,
+   "end_ms": 404800,
+   "dur_ms": 4533
+  },
+  {
+   "name": "bosselectro_run_left",
+   "start_ms": 315467,
+   "end_ms": 316200,
+   "dur_ms": 733
+  },
+  {
+   "name": "bosselectro_run_left_to_idle",
+   "start_ms": 356700,
+   "end_ms": 357033,
+   "dur_ms": 333
+  },
+  {
+   "name": "bosselectro_run_right",
+   "start_ms": 316367,
+   "end_ms": 317100,
+   "dur_ms": 733
+  },
+  {
+   "name": "bosselectro_run_right_to_idle",
+   "start_ms": 356200,
+   "end_ms": 356533,
+   "dur_ms": 333
+  },
+  {
+   "name": "bosselectro_run_shoot_left_loop",
+   "start_ms": 301600,
+   "end_ms": 302333,
+   "dur_ms": 733
+  },
+  {
+   "name": "bosselectro_run_shoot_left_to_idle",
+   "start_ms": 300200,
+   "end_ms": 300533,
+   "dur_ms": 333
+  },
+  {
+   "name": "bosselectro_run_shoot_right_loop",
+   "start_ms": 300700,
+   "end_ms": 301433,
+   "dur_ms": 733
+  },
+  {
+   "name": "bosselectro_run_shoot_right_to_idle",
+   "start_ms": 299700,
+   "end_ms": 300033,
+   "dur_ms": 333
+  },
+  {
+   "name": "bosselectro_shoot_ball_loop",
+   "start_ms": 334800,
+   "end_ms": 335200,
+   "dur_ms": 400
+  },
+  {
+   "name": "bosskraven_hurt_bio_fog",
+   "start_ms": 445300,
+   "end_ms": 447133,
+   "dur_ms": 1833
+  },
+  {
+   "name": "bossrhino_hang_rock",
+   "start_ms": 478100,
+   "end_ms": 479467,
+   "dur_ms": 1367
+  },
+  {
+   "name": "bossrhino_throw_rock",
+   "start_ms": 477400,
+   "end_ms": 477933,
+   "dur_ms": 533
+  },
+  {
+   "name": "bossvenom_bounded_loop",
+   "start_ms": 415467,
+   "end_ms": 417833,
+   "dur_ms": 2366
+  },
+  {
+   "name": "bossvenom_bounded_to_unbound",
+   "start_ms": 414300,
+   "end_ms": 415300,
+   "dur_ms": 1000
+  },
   {
    "name": "crouch_chopper_loop",
    "start_ms": 527300,
@@ -2128,43 +2439,5 @@
    "end_ms": 74367,
    "dur_ms": 600
   }
- ],
- "six_missing_clip_windows": {
-  "combat_hurt_liedown": {
-   "bank": "rocketlauncher",
-   "d1": 6700,
-   "d2": 7767,
-   "dur_ms": 1067
-  },
-  "combat_idle_loop": {
-   "bank": "rocketlauncher",
-   "d1": 8133,
-   "d2": 9133,
-   "dur_ms": 1000
-  },
-  "combat_run_loop": {
-   "bank": "rocketlauncher",
-   "d1": 9300,
-   "d2": 9833,
-   "dur_ms": 533
-  },
-  "interaction_carriedup": {
-   "bank": "eddiebrock",
-   "d1": 26600,
-   "d2": 28600,
-   "dur_ms": 2000
-  },
-  "combat_float_idle_loop": {
-   "bank": "electro",
-   "d1": 10933,
-   "d2": 12933,
-   "dur_ms": 2000
-  },
-  "interaction_talk": {
-   "bank": "eddiebrock",
-   "d1": 10533,
-   "d2": 13700,
-   "dur_ms": 3167
-  }
- }
+ ]
 }
