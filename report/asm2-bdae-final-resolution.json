@@ -1,0 +1,255 @@
+{
+ "resolved": [
+  {
+   "token": "combat_idle_loop",
+   "player_bank": {
+    "in_name_table": false,
+    "in_clip_table": false,
+    "raw_in_bank_bytes": false,
+    "raw_offsets": []
+   },
+   "owning_bank": {
+    "bank": "enemy_russians_rocketlauncher_01_anim.bdae",
+    "size": 1088200,
+    "bres_count": 397,
+    "clip_records": 82,
+    "record": {
+     "rec": 1087416,
+     "charsOff": 10484,
+     "name": "combat_idle_loop",
+     "d1": 8133,
+     "d2": 9133,
+     "dur_ms": 1000
+    },
+    "raw": true
+   },
+   "secondary_banks_RAW": [
+    "aleksei_anim.bdae",
+    "boss_goblin_anim.bdae",
+    "boss_hammerhead_anim.bdae",
+    "boss_karaven_anim.bdae",
+    "boss_venom_anim.bdae",
+    "enemy_american_electric_baton_anim.bdae",
+    "enemy_maggia_handgun_anim.bdae",
+    "enemy_maggia_shotgun_anim.bdae",
+    "enemy_maggia_sniper_front_anim.bdae",
+    "enemy_oscorp_shield_anim.bdae",
+    "enemy_oscorp_tasergun_anim.bdae",
+    "enemy_russians_bat_01_anim.bdae",
+    "enemy_russians_batonlyblock_anim.bdae",
+    "enemy_russians_fist_01_anim.bdae",
+    "enemy_russians_giant_anim.bdae",
+    "enemy_russians_knife_anim.bdae",
+    "enemy_russians_rocketlauncher_01_anim.bdae"
+   ],
+   "engine_token_meta": {
+    "token": "combat_idle_loop"
+   }
+  },
+  {
+   "token": "combat_run_loop",
+   "player_bank": {
+    "in_name_table": false,
+    "in_clip_table": false,
+    "raw_in_bank_bytes": false,
+    "raw_offsets": []
+   },
+   "owning_bank": {
+    "bank": "enemy_russians_rocketlauncher_01_anim.bdae",
+    "size": 1088200,
+    "bres_count": 397,
+    "clip_records": 82,
+    "record": {
+     "rec": 1087632,
+     "charsOff": 10760,
+     "name": "combat_run_loop",
+     "d1": 9300,
+     "d2": 9833,
+     "dur_ms": 533
+    },
+    "raw": true
+   },
+   "secondary_banks_RAW": [
+    "aleksei_anim.bdae",
+    "boss_karaven_anim.bdae",
+    "boss_venom_anim.bdae",
+    "enemy_american_electric_baton_anim.bdae",
+    "enemy_maggia_handgun_anim.bdae",
+    "enemy_maggia_shotgun_anim.bdae",
+    "enemy_maggia_sniper_front_anim.bdae",
+    "enemy_oscorp_shield_anim.bdae",
+    "enemy_oscorp_tasergun_anim.bdae",
+    "enemy_russians_bat_01_anim.bdae",
+    "enemy_russians_batonlyblock_anim.bdae",
+    "enemy_russians_fist_01_anim.bdae",
+    "enemy_russians_knife_anim.bdae",
+    "enemy_russians_rocketlauncher_01_anim.bdae"
+   ],
+   "engine_token_meta": {
+    "token": "combat_run_loop"
+   }
+  },
+  {
+   "token": "combat_float_idle_loop",
+   "player_bank": {
+    "in_name_table": false,
+    "in_clip_table": false,
+    "raw_in_bank_bytes": false,
+    "raw_offsets": []
+   },
+   "owning_bank": {
+    "bank": "boss_electro_anim.bdae",
+    "size": 2699736,
+    "bres_count": 625,
+    "clip_records": 132,
+    "record": {
+     "rec": 2698232,
+     "charsOff": 17792,
+     "name": "combat_float_idle_loop",
+     "d1": 10933,
+     "d2": 12933,
+     "dur_ms": 2000
+    },
+    "raw": true
+   },
+   "secondary_banks_RAW": [
+    "boss_electro_anim.bdae"
+   ],
+   "engine_token_meta": {
+    "token": "combat_float_idle_loop"
+   }
+  },
+  {
+   "token": "combat_hurt_liedown",
+   "player_bank": {
+    "in_name_table": false,
+    "in_clip_table": false,
+    "raw_in_bank_bytes": false,
+    "raw_offsets": []
+   },
+   "owning_bank": {
+    "bank": "enemy_russians_rocketlauncher_01_anim.bdae",
+    "size": 1088200,
+    "bres_count": 397,
+    "clip_records": 82,
+    "record": {
+     "rec": 1087296,
+     "charsOff": 10356,
+     "name": "combat_hurt_liedown",
+     "d1": 6700,
+     "d2": 7767,
+     "dur_ms": 1067
+    },
+    "raw": true
+   },
+   "secondary_banks_RAW": [
+    "aleksei_anim.bdae",
+    "boss_karaven_anim.bdae",
+    "boss_rhino_anim.bdae",
+    "boss_venom_anim.bdae",
+    "enemy_american_electric_baton_anim.bdae",
+    "enemy_maggia_handgun_anim.bdae",
+    "enemy_maggia_shotgun_anim.bdae",
+    "enemy_maggia_sniper_front_anim.bdae",
+    "enemy_oscorp_shield_anim.bdae",
+    "enemy_oscorp_tasergun_anim.bdae",
+    "enemy_russians_bat_01_anim.bdae",
+    "enemy_russians_batonlyblock_anim.bdae",
+    "enemy_russians_fist_01_anim.bdae",
+    "enemy_russians_giant_anim.bdae",
+    "enemy_russians_knife_anim.bdae",
+    "enemy_russians_rocketlauncher_01_anim.bdae"
+   ],
+   "engine_token_meta": {
+    "token": "combat_hurt_liedown"
+   }
+  },
+  {
+   "token": "interaction_carriedup",
+   "player_bank": {
+    "in_name_table": false,
+    "in_clip_table": false,
+    "raw_in_bank_bytes": false,
+    "raw_offsets": []
+   },
+   "owning_bank": {
+    "bank": "eddiebrock_anim.bdae",
+    "size": 448808,
+    "bres_count": 312,
+    "clip_records": 38,
+    "record": {
+     "rec": 448456,
+     "charsOff": 9116,
+     "name": "interaction_carriedup",
+     "d1": 26600,
+     "d2": 28600,
+     "dur_ms": 2000
+    },
+    "raw": true
+   },
+   "secondary_banks_RAW": [
+    "cop_fm_white_thin_anim.bdae",
+    "cop_m_black_fat_anim.bdae",
+    "cop_m_black_thin_anim.bdae",
+    "eddiebrock_anim.bdae",
+    "enemy_american_electric_baton_anim.bdae",
+    "enemy_maggia_handgun_anim.bdae",
+    "enemy_maggia_shotgun_anim.bdae",
+    "enemy_maggia_sniper_front_anim.bdae",
+    "enemy_oscorp_shield_anim.bdae",
+    "enemy_oscorp_tasergun_anim.bdae",
+    "enemy_russians_bat_01_anim.bdae",
+    "enemy_russians_batonlyblock_anim.bdae",
+    "enemy_russians_fist_01_anim.bdae",
+    "enemy_russians_knife_anim.bdae",
+    "enemy_russians_rocketlauncher_01_anim.bdae",
+    "fashion_fm_white_thin_01_anim.bdae",
+    "fashion_m_white_thin_camera_01_anim.bdae",
+    "npc_black_cat_anim.bdae",
+    "npc_fm_scientists_anim.bdae",
+    "runner_fm_anim.bdae",
+    "suit_m_white_thin_anim.bdae"
+   ],
+   "engine_token_meta": {
+    "token": "interaction_carriedup"
+   }
+  },
+  {
+   "token": "interaction_talk",
+   "player_bank": {
+    "in_name_table": false,
+    "in_clip_table": false,
+    "raw_in_bank_bytes": false,
+    "raw_offsets": []
+   },
+   "owning_bank": {
+    "bank": "eddiebrock_anim.bdae",
+    "size": 448808,
+    "bres_count": 312,
+    "clip_records": 38,
+    "record": {
+     "rec": 448480,
+     "charsOff": 9144,
+     "name": "interaction_talk",
+     "d1": 10533,
+     "d2": 13700,
+     "dur_ms": 3167
+    },
+    "raw": true
+   },
+   "secondary_banks_RAW": [
+    "eddiebrock_anim.bdae",
+    "fashion_fm_white_thin_01_anim.bdae",
+    "fashion_m_white_thin_camera_01_anim.bdae",
+    "npc_black_cat_anim.bdae",
+    "npc_fm_scientists_anim.bdae",
+    "runner_fm_anim.bdae"
+   ],
+   "engine_token_meta": {
+    "token": "interaction_talk"
+   }
+  }
+ ],
+ "unresolved": [],
+ "note": "All 6 tokens are cross-bank borrowings: absent from the player bank's 2,183 segments, present as RAW records + clip-table entries in NPC/enemy/boss banks the engine loads contextually (carried NPCs, pedestrians, Electro fight, generic humanoid enemy states)."
+}
