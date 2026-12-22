@@ -1,0 +1,107 @@
+{
+ "bank": "spiderman_anim.bdae",
+ "size": 13851808,
+ "header": {
+  "magic": "BRES",
+  "version": "0x0",
+  "root": 64,
+  "filesize": 13851808,
+  "count": 2183,
+  "f20": 0,
+  "f24": 64,
+  "f28": 0,
+  "names_start": 17528,
+  "f40": 49768,
+  "f48": 50056
+ },
+ "index_slots": {
+  "count": 2183,
+  "class_summary": {
+   "hdrPtr": 4,
+   "sectPtr": 2179
+  },
+  "runs": [
+   {
+    "from": 0,
+    "to": 3,
+    "class": "hdrPtr",
+    "n": 4
+   },
+   {
+    "from": 4,
+    "to": 2182,
+    "class": "sectPtr",
+    "n": 2179
+   }
+  ]
+ },
+ "name_table": {
+  "start": 17528,
+  "end": 49764,
+  "total": 991
+ },
+ "skeleton_descriptors": {
+  "start": 57424,
+  "total": 182,
+  "source": "asm2_re_bdae_descriptors.json (12-byte stride, Bip001 nodes)"
+ },
+ "clip_table": {
+  "records": 403,
+  "first_rec": 13841304,
+  "last_rec": 13850976,
+  "timeline_ms": {
+   "from": 476367,
+   "to": 74367
+  },
+  "dur_validation": {
+   "xlsx_clips": 403,
+   "matched": 401,
+   "mismatched": [
+    {
+     "name": "spiderman_catapult_shoot_in_air_to_jump_from_idle_high",
+     "bdae_ms": 1667,
+     "xlsx_s": 0.67
+    }
+   ],
+   "not_in_xlsx": 1
+  }
+ },
+ "targets_in_player_bank": {
+  "combat_idle_loop": {
+   "in_name_table": false,
+   "in_clip_table": false,
+   "raw_in_bank_bytes": false,
+   "raw_offsets": []
+  },
+  "combat_run_loop": {
+   "in_name_table": false,
+   "in_clip_table": false,
+   "raw_in_bank_bytes": false,
+   "raw_offsets": []
+  },
+  "combat_float_idle_loop": {
+   "in_name_table": false,
+   "in_clip_table": false,
+   "raw_in_bank_bytes": false,
+   "raw_offsets": []
+  },
+  "combat_hurt_liedown": {
+   "in_name_table": false,
+   "in_clip_table": false,
+   "raw_in_bank_bytes": false,
+   "raw_offsets": []
+  },
+  "interaction_carriedup": {
+   "in_name_table": false,
+   "in_clip_table": false,
+   "raw_in_bank_bytes": false,
+   "raw_offsets": []
+  },
+  "interaction_talk": {
+   "in_name_table": false,
+   "in_clip_table": false,
+   "raw_in_bank_bytes": false,
+   "raw_offsets": []
+  }
+ }
+}
