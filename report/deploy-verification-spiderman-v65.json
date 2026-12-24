@@ -1,0 +1,64 @@
+{
+ "version": "Spider-System v6.5 (dossier mechanics pass: ASM2_SpiderMan_Animation_Mechanics.pdf 2026-12-22 edition)",
+ "date": "2026-12-24",
+ "directive": "User: 'The spiderman mechanics is still not 1:1 as the game. So first I want you to read the attached file.' - dossier read in full (ch.1-15 + Appendix A-D + companion workbook), gap matrix built against the live v6.4 build, 11 mechanic gaps closed in v6.5.",
+ "changes": [
+  "M1 melee ladder C1->C3->C4->C5->C6->C7 (dossier ch.6.1: C2 is not a fixed-ladder link; combo wraps at 6; finisher gate combo>=6; per-hit windows now SPDUR-derived x0.85)",
+  "M2 air chain fixed to the graph ladder fb1->fb3->fb4->fb5->fb6 (fb1tofb2/fb2tofb3 removed from the mash window per ch.9) then MCAerialCombo attack01..05 (stormpunch/elbowing/knee/spinkick/handstand) + stormpunch_end; landing mid-chain catches with float_fight_fallon/_1/_2 (MCAerialCombo Falling)",
+  "M3 counter variant now distance-driven (Table 9 radii: near 15.276948 / far fallback 14.711762 MCBackAvoidState; aim ray > near radius -> *_range variant) + ctrRg2D range->direct tail + pre-counter back_back/back_front by dodge pattern",
+  "M4 StraightUp double-tap JUMP in the air: staged swVert1->swVert2 pull-up with per-tier magnitudes StraightUp_1 [-35,-38,-40,-42] / StraightUp_2 [-54,-58,-60,-62] m/s^2 (StraightUp_1/2 x0.01), tier settable (T2G.stUpTier), vy cap 45",
+  "M5 Super Status (ch.10/13): streak persists through damage, tiers at 50/80/100 combo hits, one-hit (x10) armed on crossing, damage x(1+0.5*tier), reset only on knockdown (landVy<-24); heavy d7 chain (KeyX) + ultimate (KeyZ) gated on Super Status with UI_Need_Skill refusal; stance shows Super x{tier}",
+  "M6 web fluid (Web_Shoot_Restrict ch.10): 8 shots, 1.1 s regen, Range skill (KeyU) extends capacity to 16; empty -> refusal toast; [D] mechanism, [I] magnitudes",
+  "M7 seal variant picked by target position (ch.6.4 ChoiceSealEnemy): wall sealW1/W2 by aim normal+distance, ground seal1/2/3 by distance bands, Super Status -> sealHold (MCSuperSeal)",
+  "M8 crouch stance (ch.8): Ctrl toggles crouch_basic loop; crouch grapple casts crZipL/R/2 (crouch_idle_to_grapple_launch_*); zip-end crouch retained",
+  "M9 catapult chain: charge-start catGet (spiderman_catapult_get_ready) -> catReady loop -> release catShootS (shoot_start) -> catShoot -> catAir via ov follow-up queue; entry flourishes queued entStart->entStartK->entKick->entKickE (MCEntryCombat* full chain)",
+  "M10 FailSwing plays swing_basic_fail on ceiling/break detach (ch.5.2); AutoEdgeJump: wall-run roof-edge launch at speed >8.5 plays wall_run_to_roof_air (ch.5.3); MCFarToTarget -> far_attack when aim target >14.958118 (ch.6.1)",
+  "M11 anim LOD (Anim_FrameSkip_Distance/InSight/OutSight ch.3/12): lodSkip(dist,frame) - half-rate beyond 40 m, freeze beyond 64 m [I defaults]; T2G graphml payload layer exported (Table 9 + Appendix C values [D]: attachR 15.276948, attachBlend 0.058212/0.057468, StartSwing 0.125/0.5, Swing 2.0, ctrPreWindow 12.206299 (read frames@30fps -> 0.407 s), landAirSplit 14.276948/14.276917, boss 48.825195/55.815723, RunBrake 59.614571, StandToWall 100, flag band 8/32/-32/-128, AirToWallJudge -127.999992/8, sentinel -1)",
+  "bank discipline: +33 CL aliases all verified against the 403-clip bank (new full-bank anti-typo check in unittest); boss-scoped (bosselectro_p2_*, rhino chase, venom bound) and quest-scoped (mc_quest_*, photo poses, weakness set) clips deliberately stay unbound per dossier ch.7/8 scope rulings"
+ ],
+ "gates": {
+  "syntax": "node --check module + controller + full main script OK",
+  "unittest": "367 passed, 0 failed (v6.4 = 256; +111 v6.5 checks: T2G values verbatim, ladder order, far-attack branch, counter radii + ctrRg2D tail, double-tap tiers x4, Super Status tiers/one-hit/persistence/knockdown reset/gating, web drain/refuse/regen/extend, seal position picks + super seal, fallon landing, crouch, catapult chain, ceiling FailSwing, AutoEdgeJump, LOD tiers, full CL<->bank validation, scope unbinding)",
+  "boot_gate": "0 console errors local + 0 console errors on production URL (playwright probe, module boots)",
+  "behavior_probe": "finisher probe on built bundle: press 2 -> c3 (C2 skipped), press 3 -> c4, press 5 -> c6, press 6 -> c7, press 7 -> Finisher fires at combo 6, fin1 plays with clipT advancing (report from sp_v62_fin_dive_probe.py --run fin)"
+ },
+ "build": {
+  "file": "mod-spiderman/public/index.html",
+  "bytes": 19937689,
+  "sha256": "9b1dd74722b5a4b1a7bd6fe7fa1fab4ed7c23f5c1a50ad201293f251538c6e4b",
+  "parent_v64_live": {
+   "bytes": 19926261,
+   "sha256_prefix": "82ab89ffc10788dc"
+  }
+ },
+ "deployment": {
+  "status": "SUCCESS - deployed 2026-12-24",
+  "deployment_id": "dpl_D7hTi5B4eTgBE3py6uTk9oEZPwLb",
+  "unique_url": "https://aegisgame-spiderman-n03rym16n-nawaf-al-hussains-projects.vercel.app",
+  "production_url": "https://aegisgame-spiderman.vercel.app",
+  "readyState": "READY",
+  "live_bytes": 19937689,
+  "live_sha256_prefix": "9b1dd74722b5a4b1",
+  "verified": "root bytes+sha exact match to build; /spiderman/* assets verified (gltf/bin/png sizes+shas)"
+ },
+ "byte_locks": {
+  "aegisgame.vercel.app": {
+   "bytes": 19777016,
+   "sha256_prefix": "332f0eb94ecb267b",
+   "status": "INTACT - verified live 2026-12-24 during v6.5 deploy session"
+  },
+  "aegisgame-spiderman.vercel.app": {
+   "bytes": 19937689,
+   "sha256_prefix": "9b1dd74722b5a4b1",
+   "status": "v6.5 LIVE - byte gate exact match (supersedes v6.4 lock 82ab89ffc10788dc)"
+  }
+ },
+ "dossier_gap_matrix_remaining": [
+  "fa twistattack lane (float_fight_twistattack_fa1..fa5) bound but not chained - not in the dossier's 107-row wiring (App. B has no fa rows); aliases available for manual setClip",
+  "float_dash/ground_to_float_dash bound; not auto-triggered (no dossier wiring row)",
+  "airCtr2/airCtrB/airGyro/airE2 bound as alternates (float_fight_counter01/counter_back/gyro/to_float2) - Appendix B binds only counter02",
+  "boss/quest-scoped families remain unbound by design (dossier ch.7/8: play only inside their fights/quests)",
+  "swing dock-ladder states (NeedMoveToDockPoint..CrossOverDockPoint) remain covered semantically by zip/swing systems (virtual sky anchor per SwingWholeCity=true)"
+ ],
+ "token_rotation_reminder": "Vercel token vcp_5Dw5... re-issued by user 2026-12-23 and used 2026-12-24 - rotate account-side after this deploy; GitHub PAT still over-scoped; DB credentials."
+}
