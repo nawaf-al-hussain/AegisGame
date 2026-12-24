@@ -10,7 +10,7 @@ marks and rare events. Works against production URL or a local serve (--url).
   --run air    run jump -> KeyF mash ladder -> float catch -> straight-up
                double-tap -> air avoid -> dive -> land
 """
-import argparse, asyncio, json, pathlib, threading, time
+import argparse, asyncio, hashlib, json, pathlib, threading, time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.async_api import async_playwright
 
@@ -53,6 +53,7 @@ RUNNER = r"""() => {
       stance: spd ? spd.stance : null, grounded: spd ? spd.grounded : null,
       swing: spd ? spd.swing : null, rope: spd ? spd.rope : null, zip: spd ? spd.zip : null,
       vy: spd ? spd.vy : null, vel: spd ? spd.vel : null,
+      surf: spd ? spd.swSurf : null, reel: spd ? spd.swReel : null, ref: spd ? spd.swRefuse : null,
       pos: spd ? spd.pos : null, myaw: spd ? spd.myaw : null, mode: spd ? spd.mode : null
     };
   };
@@ -61,6 +62,7 @@ RUNNER = r"""() => {
     const d = D(); d.n = window.__n; d.t = +((performance.now() - window.__t0) / 1000).toFixed(1);
     window.__BUF.push(d);
     if (window.__BUF.length > 12000) window.__BUF.splice(0, 2000);
+    if ((window.__n & 7) === 0) { try { const c = window.__BUF.slice(-8).map(r => [r.n, r.clip, r.ov, r.swing ? 1 : 0, r.rope, r.vy, r.vel, r.pos ? r.pos[1] : null, r.grounded ? 1 : 0, r.surf, r.reel]); console.log("SPLOG rec " + JSON.stringify(c)); } catch (e) {} }
     if (!window.__STOP) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -115,10 +117,12 @@ async def run_page(page, args, log):
         try: return await asyncio.wait_for(page.keyboard.up(key), t)
         except Exception: return None
     consumed = {"n": 0}
+    collected = []
     async def pull():
         rows = await ev(f'window.__PULL({consumed["n"]})') or []
         if rows:
             consumed["n"] = rows[-1].get("n", consumed["n"])
+        collected.extend(rows)
         return rows
     async def wait_for(cond_js, cap_s, poll=2.0):
         t0 = time.time()
@@ -153,7 +157,7 @@ async def run_page(page, args, log):
         await pull()
         await phase("m_cast")
         await ev("window.__LMB(true)")
-        ok = await wait_for("(window.__LAST()||{}).swing===true", 45)
+        ok = await wait_for("(window.__LAST()||{}).swing===true&&(window.__LAST()||{}).rope>0", 45)
         await ev(f'window.__MARK("{"m_attached" if ok else "m_attach_timeout"}")')
         await shot("swing-attach")
         await page.wait_for_timeout(5000)
@@ -186,6 +190,7 @@ async def run_page(page, args, log):
         await wait_for("(window.__LAST()||{}).grounded===true", 40)
         await ev('window.__MARK("DONE")')
         await pull()
+        return collected
     else:
         await phase("m_run")
         await kdown("KeyW"); await kdown("ShiftLeft")
@@ -255,6 +260,7 @@ async def main():
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
     samples, marks, cerr, perr, failed, t2, t2g, misc = [], [], [], [], [], {}, {}, []
+    stream = []
     done = {"flag": False}
     def log(m): print(ts(), m, flush=True)
 
@@ -280,6 +286,11 @@ async def main():
                     log("MARK " + rec.get("mark", "?") + f" n={rec.get('n')}")
                 elif tag == "mashdone":
                     marks.append({"tag": tag, **rec}); log("MASHDONE " + json.dumps(rec)[:120])
+                elif tag == "rec":
+                    try:
+                        for row in rec:
+                            stream.append({"n": row[0], "clip": row[1], "ov": row[2], "swing": bool(row[3]), "rope": row[4], "vy": row[5], "vel": row[6], "posY": row[7], "grounded": bool(row[8]), "surf": row[9], "reel": row[10]})
+                    except Exception: stream.append({"raw": str(rec)[:200]})
                 elif tag == "t2": t2.update(rec)
                 elif tag == "t2g": t2g.update(rec)
             except Exception:
@@ -312,8 +323,9 @@ async def main():
         log("=== play ===")
 
         log(f"=== drive {args.run} ===")
+        collected_res = []
         try:
-            await asyncio.wait_for(run_page(page, args, log), timeout=430)
+            collected_res = await asyncio.wait_for(run_page(page, args, log), timeout=430) or []
         except Exception as e:
             log("DRIVER-FAIL: " + str(e)[:300])
 
@@ -324,9 +336,10 @@ async def main():
         except Exception as e:
             log("final pull fail: " + str(e)[:120])
 
+        _b = (ROOT / "mod-spiderman/public/index.html").read_bytes()
         report = {"run": args.run, "url": args.url,
-                  "live_bytes": 19937689, "live_sha256": "9b1dd74722b5a4b1a7bd6fe7fa1fab4ed7c23f5c1a50ad201293f251538c6e4b",
-                  "samples": samples, "marks": marks,
+                  "live_bytes": len(_b), "live_sha256": hashlib.sha256(_b).hexdigest(),
+                  "samples": samples, "collected": collected_res, "stream": stream[-6000:], "marks": marks,
                   "console_errors": cerr, "pageerrors": perr,
                   "failed_requests": failed, "warnings_tail": misc[-20:],
                   "t2": t2, "t2g": t2g, "done": done["flag"]}
@@ -340,6 +353,6 @@ async def main():
 
 if __name__ == "__main__":
     try:
-        asyncio.run(asyncio.wait_for(main(), timeout=510))
+        asyncio.run(asyncio.wait_for(main(), timeout=760))
     except Exception as _e:
         print(ts(), f"HARD-FAIL: {str(_e)[:200]}", flush=True)
