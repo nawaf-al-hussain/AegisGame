@@ -240,7 +240,10 @@ function animMachine(U){
    sw.kind==="back"?"swBackSp":sw.kind==="para"?"swStartPara":
    sw.kind==="rh1"?"swRh1":sw.kind==="rh2"?"swRh2":sw.kind==="rh3"?"swRh3":sw.kind==="rh4"?"swRh4":"swStart";
   if(U.swDown)return U.speed<7&&((globalThis.__SPDUR||{}).swIdleDown||.8333)>(U.swDownT||0)?"swIdleDown":"swMoveDown";
-  if(U.swVert)return U.swVertAlt?"swVert2":"swVert1";
+  // v6.6 SS2.4-4: swVert is the HANG-ANGLE flag - it drives the dossier swing
+  // locomotion ladder (swing_basic_idle at the slow vertical hang), NEVER the
+  // StraightUp pull-up clips; swVert1/2 stay exclusive to the double-tap state
+  if(U.swVert&&U.speed<7)return"swIdle";
   if(U.swRecT>0)return U.speed<7?"swMoveDown2Idle":"swHeadFix";
   if(U.vy<-9&&(U.vyPrev||0)>2.5)return"swMoveUpToDown";
   if(U.speed<7)return"swIdle";
@@ -394,6 +397,6 @@ var FADE={idle:.1,walk:.15,run:.13,runStop:.09,gFIdle:.1,
 function L(h){if(B.want=!!h,!B.ready&&!B.failed&&!B.loading){B.loading=!0,D();return}P()}
 return typeof globalThis<"u"&&(globalThis.__spidey={dump(){let h=globalThis.__SPD?globalThis.__SPD():null;
   return{ready:B.ready,failed:B.failed,cutscene:B.cutscene,want:B.want,clip:I(),clipTime:B.current?.time??0,base:B.base,ov:B.ov,ovT:+B.ovT.toFixed(2),rotY:+(A.rotation.y.toFixed(3)),
-   mode:h?h.mode:"-",spider:h,swing:h?{on:h.swing,rope:+h.rope.toFixed(1)}:null,zip:h?h.zip:null,wall:h?h.wall:null,
+   mode:h?h.mode:"-",spider:h,swing:h?{on:h.swing,rope:+h.rope.toFixed(1),reel:h.swReel||0,stuck:h.swStuck||0}:null,zip:h?h.zip:null,wall:h?h.wall:null,
    shots:B.shots.length,splats:B.splats.length}},setClip(h){M(h,.05)},
   clips(){return{bank:Object.keys(CL).length,actions:B.actions.size}}}),{set:L,update:l,webShot:u,captureRest(){},get ready(){return B.ready}}}
