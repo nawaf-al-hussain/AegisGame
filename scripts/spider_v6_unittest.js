@@ -132,6 +132,7 @@ function resetState() {
   C.SP.dodgeT = 0; C.SP.ctrT = 0; C.SP.ctrCool = 0; C.SP.vaultCool = 0; C.SP.spDn = 0;
   C.SP.ov = null; C.SP.ovT = 0; C.SP.ovCool = 0; C.SP.shotEvt = []; C.SP.chainB = 0; C.SP.webCastT = 0;
   C.SP.sw.first = true; C.SP.sw.groundAlt = false; C.SP.sw.hasBot = false;
+  C.SP.sw.reelT = 0; C.SP.sw.ropeTo = 0; C.SP.sw.stuckT = 0; C.SP.sw.surfH = 0; C.SP.sw.refusN = 0;
   Object.assign(C.SP, { sealT: 0, sealKind: "", finUsed: 0, pullT: 0, pullFailT: 0, landT: 0, landRoll: false, landDive: false, landFloat: 0,
     skillT: 0, skillKind: "", skillHits: [], skillCool: 0, skillAlt: false, highJump: false, swRecT: 0, fxN: 0,
     dodgeAlt: false, ultAlt: false, gfiSet: false, catAirQ: 0, catShootQ: 0, idleFxT: 3, swVert: false, swVertAlt: false,
@@ -150,13 +151,13 @@ function resetState() {
   rayQueue = [];
 }
 const step = (dt = 1 / 60) => C.__spStep(dt);
-// attach for physics tests: anchor 20m along the steep-up probe
+// attach for physics tests: cast with an EMPTY ray queue so the v6.6
+// SS2.4-1 clearance probe (first Eg of the cast) misses -> full 32.3 rope
 function attachSwing(entrySpeed) {
   resetState();
   G.b = false;                        // airborne
   G.k.set(entrySpeed, 0, 0);          // horizontal entry
   C.SP.lmb = true; C.SP.webCastT = 0; C.SP.sw.cool = 0;
-  ray({ at: 20, normal: new V3(0, -1, 0) });
   step();                             // cast attaches here
   C.SP.lmb = false;
   return C.SP.sw.attached;
@@ -194,6 +195,81 @@ console.log("== v6 swing: virtual sky anchor + conservative pendulum (the 'bad s
   step();
   check("speed cap 55 (SwingSpeedMax 5500)", G.k.length() <= 55.01, +G.k.length().toFixed(2));
 }
+console.log("== v6.6 SS2.4: environment-tested anchor (CheckInstantAction) ==");
+{
+  // probe misses (empty queue) -> full-rope arc, no reel
+  resetState(); G.b = false; G.k.set(15, 0, 0); C.SP.lmb = true;
+  step(); C.SP.lmb = false;
+  check("SS2.4-1 clear arc keeps the full rope (probe miss)", C.SP.sw.attached && Math.abs(C.SP.sw.rope - 32.31) < .6, [C.SP.sw.attached, +C.SP.sw.rope.toFixed(2)]);
+  check("SS2.4-1 no reel armed on a clear arc", C.SP.sw.ropeTo === 0 && C.SP.sw.reelT === 0, [C.SP.sw.ropeTo, +C.SP.sw.reelT.toFixed(2)]);
+  C.__spDetach(false);
+}
+{
+  // arc bottom blocked 20 m below the anchor: rope shortened to 16.8 via reel
+  resetState(); G.b = false; G.k.set(15, 0, 0); C.SP.lmb = true;
+  ray({ at: 20.4, normal: new V3(0, -1, 0) });   // clearance probe consumes this
+  step(); C.SP.lmb = false;
+  check("SS2.4-1 blocked bottom arms reel to clearance-3.2", C.SP.sw.attached && Math.abs(C.SP.sw.ropeTo - 16.8) < .1, [C.SP.sw.attached, +C.SP.sw.ropeTo.toFixed(2)]);
+  check("SS2.4-1 reel distance armed (32.31 -> 16.8)", Math.abs(C.SP.sw.reelT - (32.31 - 16.8)) < .3, +C.SP.sw.reelT.toFixed(2));
+  for (let i = 0; i < 90; i++) step();
+  check("SS2.4-1 rope reels down to the cleared length", Math.abs(C.SP.sw.rope - 16.8) < .05, +C.SP.sw.rope.toFixed(2));
+  check("SS2.4-1 arc bottom sits 3.2 above the probed surface", C.SP.sw.anchor.y - C.SP.sw.rope - C.SP.sw.surfH >= 3.19, +((C.SP.sw.anchor.y - C.SP.sw.rope) - C.SP.sw.surfH).toFixed(2));
+  C.__spDetach(false);
+}
+{
+  // wall-facing cast: the anchor column lands inside the building mass, the
+  // down-probe reports the blocker at d=4 -> anchor raised above it (lift)
+  resetState(); G.b = false; G.k.set(15, 0, 0); C.SP.lmb = true;
+  ray({ at: 4, normal: new V3(0, -1, 0) });
+  step(); C.SP.lmb = false;
+  const aY2 = C.SP.sw.anchor.y, want2 = 27.9 + 15.2;
+  check("SS2.4-1 wall-facing cast lifts the anchor above the blocker (no refusal)", C.SP.sw.attached && Math.abs(aY2 - want2) < .01, [+aY2.toFixed(2), want2]);
+  check("SS2.4-1 lifted cast reels to the 12 m arc floor", Math.abs(C.SP.sw.ropeTo - 12) < .05 && C.SP.sw.refusN === 0, [+C.SP.sw.ropeTo.toFixed(2), C.SP.sw.refusN]);
+  C.__spDetach(false);
+}
+{
+  // probe nearly at the collider surface (d=2, the feeltest wall-hug case:
+  // the anchor column lands inside the building mass). The first queued ray
+  // is eaten by the airborne wall probe as a miss (at>1.3), the cast probe
+  // consumes the second -> anchor raised above the reported blocker
+  resetState(); G.b = false; G.k.set(15, 0, 0); C.SP.lmb = true;
+  ray({ at: 2, normal: new V3(0, -1, 0) });
+  step(); C.SP.lmb = false;
+  const aY3 = C.SP.sw.anchor.y, want3 = 29.9 + 15.2;
+  check("SS2.4-1 near-surface blocker cast attaches with the anchor at surfH+15.2", C.SP.sw.attached && Math.abs(aY3 - want3) < .01, [+aY3.toFixed(2), want3]);
+  check("SS2.4-1 inside-blocker reel armed to the 12 m floor", Math.abs(C.SP.sw.ropeTo - 12) < .05, +C.SP.sw.ropeTo.toFixed(2));
+  C.__spDetach(false);
+}
+console.log("== v6.6 SS2.4: stuck-swing watchdog ==");
+{
+  attachSwing(15);
+  // mimic collision pinning: tiny velocity every substep, high above street
+  C.SP.sw.anchor.set(0, 62, 0); C.SP.sw.rope = 32; G.T.set(0, 50, 0);
+  let detached = false, sawFail = false;
+  for (let i = 0; i < 300 && C.SP.sw.attached; i++) { G.k.set(.5, 0, 0); step(); if (C.SP.ov === "swFail") sawFail = true; }
+  detached = !C.SP.sw.attached;
+  check("SS2.4-2 pinned dangle self-detaches within the watchdog window", detached, C.SP.sw.attached);
+  check("SS2.4-2 watchdog flags the fail, not a silent release", sawFail && C.SP.ov === "swFail", [sawFail, C.SP.ov]);
+}
+console.log("== v6.6 SS2.4: rooftop-aware street-drag ==");
+{
+  attachSwing(15);
+  G.k.set(4, 0, 0);
+  let held = true;
+  for (let i = 0; i < 3; i++) { ray({ at: 6, normal: new V3(0, -1, 0) }); step(); held = held && C.SP.sw.attached; }
+  check("SS2.4-3 surface 5.4 m below does NOT detach (was street-blind before)", held, C.SP.sw.attached);
+  ray({ at: 1.0, normal: new V3(0, -1, 0) });
+  step();
+  check("SS2.4-3 skimming 0.4 m over ANY surface while slow -> let go", !C.SP.sw.attached, C.SP.sw.attached);
+}
+console.log("== v6.6 SS2.4: StraightUp pose un-conflation ==");
+{
+  const swU = o => AM.animMachine(Object.assign({ mode: "swing", sw: { t: 99, kind: "rh1" }, speed: 10, vy: 1, vyPrev: 0, swDown: false, swDownT: 0, swRecT: 0, swVert: true, swVertAlt: false, swStartD: .34, quitT: 0 }, o));
+  check("SS2.4-4 hang-angle flag never hijacks the StraightUp clips (fast rising)", swU({ vy: 4 }) === "swUp", swU({ vy: 4 }));
+  check("SS2.4-4 hang-angle flag never hijacks the StraightUp clips (loop)", swU({}) === "swLoop", swU({}));
+  check("SS2.4-4 slow vertical hang maps to the dossier swing_basic_idle rung", swU({ speed: 3 }) === "swIdle", swU({ speed: 3 }));
+  check("SS2.4-4 swVert1 stays exclusive to the double-tap state (stUpT)", AM.animMachine({ mode: "air", grounded: false, stUpT: .5, stUpStage: 1 }) === "swVert1", AM.animMachine({ mode: "air", grounded: false, stUpT: .5, stUpStage: 1 }));
+}
 console.log("== v6 swing: release phase boost ==");
 {
   check("attach for release test", attachSwing(15), true);
@@ -221,7 +297,6 @@ console.log("== v6 swing: cast kinds & always-cast ==");
   for (let n = 0; n < 5; n++) {
     resetState(); G.b = false; G.k.set(12, 0, 0);
     C.SP.lmb = true; C.SP.sw.first = false; C.SP.sw.cool = 0; C.SP.webCastT = 0;
-    ray({ at: 20, normal: new V3(0, -1, 0) });
     step();
     kinds.push(C.SP.sw.kind);
     C.SP.lmb = false;
@@ -395,8 +470,10 @@ console.log("== v6 swing: cast kinds back/para + straight-up ==");
   step();
   check("fast-fall cast -> parachute-start kind", C.SP.kind === undefined && C.SP.sw.kind === "para", C.SP.sw.kind);
   C.SP.lmb = false; C.__spDetach(false);
-  check("straight-up hang -> swVert1", AM.animMachine({ mode: "swing", speed: 10, vy: 0, swVert: true, swVertAlt: false, sw: { t: 1, quitT: 0, attached: true, kind: "basic" } }) === "swVert1");
-  check("straight-up hang alt -> swVert2", AM.animMachine({ mode: "swing", speed: 10, vy: 0, swVert: true, swVertAlt: true, sw: { t: 1, quitT: 0, attached: true, kind: "basic" } }) === "swVert2");
+  // v6.6 SS2.4-4: the hang-angle flag no longer hijacks the pull-up clips;
+  // swVert1/2 are reachable ONLY through the double-tap state (stUpT)
+  check("hang-angle flag (swVert) never selects swVert1/2 while swinging", ["swVert1", "swVert2"].indexOf(AM.animMachine({ mode: "swing", speed: 10, vy: 0, swVert: true, swVertAlt: false, sw: { t: 1, quitT: 0, attached: true, kind: "basic" } })) === -1);
+  check("double-tap state (stUpT) is the only swVert1 source", AM.animMachine({ mode: "air", grounded: false, stUpT: .5, stUpStage: 1 }) === "swVert1");
   check("back start maps to clip", AM.animMachine({ mode: "swing", speed: 0, sw: { t: .1, quitT: 0, kind: "back" } }) === "swBackSp");
   check("parachute start maps to clip", AM.animMachine({ mode: "swing", speed: 0, sw: { t: .1, quitT: 0, kind: "para" } }) === "swStartPara");
 }
@@ -934,7 +1011,6 @@ console.log("== v6.3: ground + wall + dock ports ==");
 }
 {
   resetState(); G.b = false; G.k.set(10, 0, 0); C.SP.lmb = true;
-  ray({ at: 20, normal: new V3(0, -1, 0) });
   step(); C.SP.lmb = false;
   const eye = new V3(G.T.x, G.T.y + 1.05, G.T.z);
   const d = eye.distanceTo(C.SP.sw.anchor);
