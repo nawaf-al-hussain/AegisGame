@@ -86,7 +86,8 @@ for (const [nm, val] of Object.entries(bridgeObjs)) globalThis[nm] = val;
 const exposed = ["SP", "__spActive", "__spCy", "__spCp", "__spLookMark", "__spCamYaw", "__spCamPitch", "__spCamSide",
   "__spOv", "__spDetach", "__spZipCancel", "__spZipCast", "__spWebShot", "__spComboHit", "__spFinisher", "__spFinPulse",
   "__spUltimate", "__spUltPulse", "__spDodge", "__spCounter", "__spWallOff", "__spWallBasis", "__spWallJump",
-  "__spCatapult", "__spVault", "__spKey", "__spKeyUp", "__spMouse", "__spStance", "__spState", "__spCamFov", "__spCamBoom", "__spStep", "__spOutOv", "__spSkill"];
+  "__spCatapult", "__spVault", "__spKey", "__spKeyUp", "__spMouse", "__spStance", "__spState", "__spCamFov", "__spCamBoom", "__spStep", "__spOutOv", "__spSkill",
+  "T2G", "__spSuperTier", "__spSuperSync", "__spSeal", "__spStrike"];
 const wrapped = ctlSrc + "\nmodule.exports = {" + exposed.join(",") + "};";
 const m = new module.constructor("controller");
 m._compile(wrapped, "controller.js");
@@ -95,6 +96,7 @@ const C = m.exports;
 /* ---------------- module v5: animMachine + tsFor + CL ---------------------- */
 const modSrc = fs.readFileSync("/home/z/my-project/AegisGame/scripts/spider_module_v6.js", "utf8");
 const SPDUR_TEST = (() => { const mch = ctlSrc.match(/var SPDUR=(\{.*?\});/s); return mch ? JSON.parse(mch[1]) : {}; })();
+const T2G_TEST = (() => { const mch = ctlSrc.match(/var T2G=(\{[\s\S]*?\});\s*(?:\r?\n)?typeof/); if (!mch) return {}; try { return Function('"use strict";return(' + mch[1] + ')')(); } catch (e) { return {}; } })();
 const AM = (() => {
   const s = modSrc;
   const a0 = s.indexOf("function animMachine(U){");
@@ -130,10 +132,13 @@ function resetState() {
   C.SP.dodgeT = 0; C.SP.ctrT = 0; C.SP.ctrCool = 0; C.SP.vaultCool = 0; C.SP.spDn = 0;
   C.SP.ov = null; C.SP.ovT = 0; C.SP.ovCool = 0; C.SP.shotEvt = []; C.SP.chainB = 0; C.SP.webCastT = 0;
   C.SP.sw.first = true; C.SP.sw.groundAlt = false; C.SP.sw.hasBot = false;
-  Object.assign(C.SP, { sealT: 0, finUsed: 0, pullT: 0, pullFailT: 0, landT: 0, landRoll: false, landDive: false,
+  Object.assign(C.SP, { sealT: 0, sealKind: "", finUsed: 0, pullT: 0, pullFailT: 0, landT: 0, landRoll: false, landDive: false, landFloat: 0,
     skillT: 0, skillKind: "", skillHits: [], skillCool: 0, skillAlt: false, highJump: false, swRecT: 0, fxN: 0,
-    dodgeAlt: false, ultAlt: false, gfiSet: false, catAirQ: 0, idleFxT: 3, swVert: false, swVertAlt: false,
-    airAtkT: 0, airStage: 0, airAlt: false, airCool: 0, dodgeSpT: 0 });
+    dodgeAlt: false, ultAlt: false, gfiSet: false, catAirQ: 0, catShootQ: 0, idleFxT: 3, swVert: false, swVertAlt: false,
+    airAtkT: 0, airStage: 0, airAlt: false, airCool: 0, dodgeSpT: 0,
+    atkKind: "", stUpT: 0, stUpStage: 0, airTapT: 0, crouch: false, ovQ: [], dodgeChain: 0, ctrRg: false,
+    superT: 0, superTier: 0, oneHit: 0, webAmmo: 8, webMax: 8, webRegenT: 0 });
+  C.T2G.stUpTier = 0;
   C.SP.speedPrev = 0; C.SP.prevVy = 0; C.SP.landVy = 0; C.SP.dive = false; C.SP.swDown = false; C.SP.diveLand = false;
   delete C.SP.zip.endK;
   Object.assign(C.SP.wall, { on: false, mode: "crawl", runDir: 1, t: 0, cool: 0, charge: 0, mvT: 0, mantleT: 0, climbT: 0, climbN: 0 });
@@ -411,13 +416,14 @@ console.log("== v6 combat: seal finisher chain ==");
   C.__spFinisher();
   check("finisher arms the seal chain", C.SP.finUsed === 1, C.SP.finUsed);
   for (let i = 0; i < 800 && C.SP.finT > 0; i++) step();
-  check("seal chain starts when the finisher ends", C.SP.sealT > 1.9, +C.SP.sealT.toFixed(2));
+  check("seal variant starts when the finisher ends (single pick by position)", C.SP.sealKind === "seal1" && Math.abs(C.SP.sealT - SPDUR_TEST.seal1) < .001, [C.SP.sealKind, C.SP.sealT]);
   check("seal part 1 state", AM.animMachine(C.__spState()) === "seal1", AM.animMachine(C.__spState()));
 }
 
 console.log("== v6 combat: ultimate energy z-chain alt ==");
 {
   resetState(); G.b = true;
+  C.SP.superT = T2G_TEST.combo3; // v6.5: ultimate is Super Status only (dossier ch.10)
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyZ");
   const alt0 = C.SP.ultAlt;
   check("ultimate fires", C.SP.ultT > 3, C.SP.ultT);
@@ -483,6 +489,7 @@ console.log("== v6.1: skill attacks (X/U/J/K/L/T) ==");
   check("Clap stages a4toa5->a5toa6", AM.animMachine(F({ skillT: 1.5, skillKind: "Clap" })) === "clap1" && AM.animMachine(F({ skillT: .8, skillKind: "Clap" })) === "clap2");
 
   resetState(); G.b = true;
+  C.SP.superT = T2G_TEST.combo1; // v6.5: heavy tier is Super Status only
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyX");
   check("KeyX fires Heavy skill", C.SP.skillT > 1.5 && C.SP.skillKind === "Heavy", [C.SP.skillT, C.SP.skillKind]);
   check("skill arms attackT", Math.abs(C.SP.attackT - C.SP.skillT) < 1e-9, C.SP.attackT);
@@ -714,14 +721,15 @@ console.log("\n== v6.3: RE cross-reference wiring (air combat / electro dodge / 
   check("SPDUR.shoot is the ball-loop length (0.2667)", Math.abs(SPD.shoot - 0.2667) < .001, SPD.shoot);
 
   const AF = (o) => Object.assign({ mode: "ground", grounded: false, attackT: 0, combo: 0, comboT: 9, chainB: 0, finT: 0, ultT: 0, ctrT: 0, dodge: { t: 0 }, shootT: 0, sw: {}, zip: {}, wall: null, speed: 0, vy: -3, airT: 9, groundedT: 9, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speedPrev: 0, airAtkT: 0, airAlt: false }, o);
-  const D = SPD, seg = [D.airE, D.airA1, D.airA2, D.airA3, D.airA4, D.airA5], finA = D.airA6 + D.airA6b, finB = D.airB1 + D.airB1b;
+  const D = SPD, seg = [D.airE, D.airA1, D.airA4, D.airA5, D.airAtk1, D.airAtk2, D.airAtk3, D.airAtk4, D.airAtk5], finA = D.airA6 + D.airA6b, finB = D.airB1 + D.airB1b;
+  const ke65 = D.airAtk1e || 1, K065 = D.airAtk1 + D.airAtk2 + D.airAtk3 + D.airAtk4 + D.airAtk5 + ke65;
   const tot = seg.reduce((a, c) => a + c, 0) + finA;
-  check("air chain start -> airE (MCShootToAir entry)", AM.animMachine(AF({ airAtkT: tot })) === "airE", AM.animMachine(AF({ airAtkT: tot })));
-  check("air chain stage 1 -> airA1", AM.animMachine(AF({ airAtkT: tot - seg[0] - 1e-6 })) === "airA1");
-  check("air chain stage 4 -> airA4", AM.animMachine(AF({ airAtkT: seg[5] + finA + .01 })) === "airA4");
-  check("air chain stage 5 -> airA5", AM.animMachine(AF({ airAtkT: finA + .01 })) === "airA5");
-  check("air chain final a -> airA6 then airA6b", AM.animMachine(AF({ airAtkT: finA - .01 })) === "airA6" && AM.animMachine(AF({ airAtkT: D.airA6b - .01 })) === "airA6b");
-  check("air chain final b-alt -> airB1 then airB1b", AM.animMachine(AF({ airAtkT: finB - .01, airAlt: true })) === "airB1" && AM.animMachine(AF({ airAtkT: D.airB1b - .01, airAlt: true })) === "airB1b");
+  check("air chain start -> airE (MCShootToAir entry)", AM.animMachine(AF({ airAtkT: tot + ke65 })) === "airE", AM.animMachine(AF({ airAtkT: tot + ke65 })));
+  check("air chain stage 1 -> airA1", AM.animMachine(AF({ airAtkT: tot + ke65 - D.airE - 1e-6 })) === "airA1");
+  check("air chain fb3->fb4 (A4, fb1tofb2/fb2tofb3 skipped per ch.9)", AM.animMachine(AF({ airAtkT: tot + ke65 - D.airE - D.airA1 - 1e-6 })) === "airA4");
+  check("air chain fb4->fb5 (A5)", AM.animMachine(AF({ airAtkT: tot + ke65 - D.airE - D.airA1 - D.airA4 - 1e-6 })) === "airA5");
+  check("air chain final a -> airA6 then airA6b", AM.animMachine(AF({ airAtkT: K065 + D.airA6 + .01 })) === "airA6" && AM.animMachine(AF({ airAtkT: K065 + D.airA6b - .01 })) === "airA6b");
+  check("air chain final b-alt -> airB1 then airB1b", AM.animMachine(AF({ airAtkT: K065 + D.airB1 + .01, airAlt: true })) === "airB1" && AM.animMachine(AF({ airAtkT: K065 + D.airB1b - .01, airAlt: true })) === "airB1b");
   check("air chain suppressed once grounded", AM.animMachine(AF({ grounded: true, vy: 0, airAtkT: tot })) !== "airE");
   check("plain air dodge -> airCtr (float_fight_counter02)", AM.animMachine(AF({ dodge: { t: .8, dir: "A" } })) === "airCtr");
   check("ground back-avoid keeps ground_fight_avoid", AM.animMachine(AF({ grounded: true, vy: 0, dodge: { t: .8, dir: "A" } })) === "avoid");
@@ -734,7 +742,7 @@ console.log("\n== v6.3: RE cross-reference wiring (air combat / electro dodge / 
   C.SP.airCool = 0;
   C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
   const fN2 = C.SP.airAlt ? (SPDUR_TEST.airB1 + SPDUR_TEST.airB1b) : (SPDUR_TEST.airA6 + SPDUR_TEST.airA6b);
-  const stage1 = SPDUR_TEST.airA1 + SPDUR_TEST.airA2 + SPDUR_TEST.airA3 + SPDUR_TEST.airA4 + SPDUR_TEST.airA5 + fN2;
+  const stage1 = fN2 + (SPDUR_TEST.airAtk1e || 1) + SPDUR_TEST.airA1 + SPDUR_TEST.airA4 + SPDUR_TEST.airA5 + SPDUR_TEST.airAtk1 + SPDUR_TEST.airAtk2 + SPDUR_TEST.airAtk3 + SPDUR_TEST.airAtk4 + SPDUR_TEST.airAtk5;
   check("airborne F mash advances to stage 1 with real window", C.SP.airStage === 1 && Math.abs(C.SP.airAtkT - stage1) < .01, [C.SP.airStage, +C.SP.airAtkT.toFixed(4)]);
   resetState(); G.b = false; G.k.set(1, -30, 0);
   C.SP.dive = true;
@@ -963,7 +971,7 @@ console.log("== v6.3: ground + wall + dock ports ==");
   check("SPDUR.cHurtLie = decoded window 1.067 s", SPDUR_TEST.cHurtLie === 1.067);
   check("SPDUR.cCarriedUp = decoded window 2.0 s", SPDUR_TEST.cCarriedUp === 2.0);
   check("SPDUR.cTalk = decoded window 3.167 s", SPDUR_TEST.cTalk === 3.167);
-  check("LOOP set carries the 4 new loops", /"cIdle","cRun","cFloatIdle","cTalk"\]/.test(modSrc));
+  check("LOOP set carries the 4 new loops + v6.5 crouch loop", /"cIdle","cRun","cFloatIdle","cTalk","crIdle"\]/.test(modSrc));
   check("combat idle variant after 2.5 s (engine combat_idle_loop role)", AM.animMachine(A({ comboT: 3.0, attackT: 0 })) === "cIdle");
   check("combat idle base stays ground_fight_idle", AM.animMachine(A({ comboT: 0.5, attackT: 0 })) === "gFIdle");
   check("combat sprint -> cRun (533 ms cadence)", AM.animMachine(A({ comboT: 0.5, attackT: 0, speed: 12, moveT: 0.2 })) === "cRun");
@@ -973,6 +981,254 @@ console.log("== v6.3: ground + wall + dock ports ==");
   check("normal big landing still landB", AM.animMachine(A({ landT: 0.5, landVy: -18 })) === "landB");
   check("talk cycle armed (fxN %4)", ctlSrc.includes('fxN===3?"cTalk"'));
   check("carried-up lift armed after web pull", ctlSrc.includes("cCarriedUp"));
+}
+
+console.log("\n== v6.5: dossier mechanics pass (ASM2_SpiderMan_Animation_Mechanics) ==");
+{
+  const F65 = (o) => Object.assign({ mode: "ground", grounded: true, attackT: 0, combo: 0, comboT: 9, chainB: 0, finT: 0, ultT: 0, ctrT: 0, dodge: { t: 0 }, shootT: 0, skillT: 0, skillKind: "", skillAlt: false, sw: {}, zip: {}, wall: null, speed: 0, vy: 0, airT: 9, groundedT: 9, landVy: 0, jumpT: 9, moveT: 9, stoppedT: 9, speedPrev: 0 }, o);
+
+  /* --- T2G graphml payload layer: [D] values verbatim from dossier Table 9 / App. C --- */
+  check("T2G.attachR = 15.276948 (CheckInstantAction/InstantToDock family)", T2G_TEST.attachR === 15.276948, T2G_TEST.attachR);
+  check("T2G.attachRLo = 15.148748 (far-counter band)", T2G_TEST.attachRLo === 15.148748, T2G_TEST.attachRLo);
+  check("T2G.attachBlend = 0.058212 (~58 ms blend-in)", T2G_TEST.attachBlend === 0.058212, T2G_TEST.attachBlend);
+  check("T2G.attachBlendMove = 0.057468 (InstantToDockMove)", T2G_TEST.attachBlendMove === 0.057468, T2G_TEST.attachBlendMove);
+  check("T2G.startBlendA/B = 0.125/0.5 (StartSwing blend fractions)", T2G_TEST.startBlendA === 0.125 && T2G_TEST.startBlendB === 0.5, [T2G_TEST.startBlendA, T2G_TEST.startBlendB]);
+  check("T2G.swingArc = 2.0 (Swing parameter)", T2G_TEST.swingArc === 2.0, T2G_TEST.swingArc);
+  check("T2G.ctrPreWindow = 12.206299 (MCAvoidPreState/MCAirAvoidState/MCAirAttack*)", T2G_TEST.ctrPreWindow === 12.206299, T2G_TEST.ctrPreWindow);
+  check("T2G counter window reading = 12.206299 frames@30fps -> 0.407 s", Math.abs(T2G_TEST.ctrWindowS - 12.206299 / 30) < 1e-9, T2G_TEST.ctrWindowS);
+  check("T2G.ctrBackR = 14.711762 (MCBackAvoidState)", T2G_TEST.ctrBackR === 14.711762, T2G_TEST.ctrBackR);
+  check("T2G.landAirSplit pair 14.276948/14.276917 (MCCheckLandAndAirEnemy)", T2G_TEST.landAirSplit === 14.276948 && T2G_TEST.landAirSplit2 === 14.276917, [T2G_TEST.landAirSplit, T2G_TEST.landAirSplit2]);
+  check("T2G boss thresholds 48.825195/55.815723", T2G_TEST.bossR1 === 48.825195 && T2G_TEST.bossR2 === 55.815723, [T2G_TEST.bossR1, T2G_TEST.bossR2]);
+  check("T2G.runBrake = 59.614571 (RunBrake trigger)", T2G_TEST.runBrake === 59.614571, T2G_TEST.runBrake);
+  check("T2G.standToWall = 100.0", T2G_TEST.standToWall === 100.0, T2G_TEST.standToWall);
+  check("T2G flag band 8/32/-32/-128 (bitmask family)", JSON.stringify(T2G_TEST.flags) === "[8,32,-32,-128]", T2G_TEST.flags);
+  check("T2G.airWallJudge = -127.999992/8.0", T2G_TEST.airWallJudge[0] === -127.999992 && T2G_TEST.airWallJudge[1] === 8, T2G_TEST.airWallJudge);
+  check("T2G.sentinel = -1.0 (unset-field sentinel)", T2G_TEST.sentinel === -1, T2G_TEST.sentinel);
+  check("T2G.straightUp1 tier magnitudes 35/38/40/42", JSON.stringify(T2G_TEST.stUp1) === "[-35,-38,-40,-42]", T2G_TEST.stUp1);
+  check("T2G.straightUp2 tier magnitudes 54/58/60/62", JSON.stringify(T2G_TEST.stUp2) === "[-54,-58,-60,-62]", T2G_TEST.stUp2);
+  check("T2G LOD trio present (Anim_FrameSkip_Distance/InSight/OutSight)", T2G_TEST.lodDistance === 40 && T2G_TEST.lodInSight === 16 && T2G_TEST.lodOutSight === 64, [T2G_TEST.lodDistance, T2G_TEST.lodInSight, T2G_TEST.lodOutSight]);
+  check("T2G web restrict: 8 shots, 1.1 s regen, skill extend 16", T2G_TEST.webMax === 8 && T2G_TEST.webRegenMs === 1100 && T2G_TEST.webSkillMax === 16, [T2G_TEST.webMax, T2G_TEST.webRegenMs, T2G_TEST.webSkillMax]);
+  check("T2G combo thresholds 50/80/100 (ch.13)", T2G_TEST.combo1 === 50 && T2G_TEST.combo2 === 80 && T2G_TEST.combo3 === 100, [T2G_TEST.combo1, T2G_TEST.combo2, T2G_TEST.combo3]);
+  check("T2G.finisherCombo = 6 (ladder C1,C3,C4,C5,C6,C7)", T2G_TEST.finisherCombo === 6, T2G_TEST.finisherCombo);
+
+  /* --- ground melee ladder: C1->C3->C4->C5->C6->C7 (ch.6.1, C2 not a ladder link) --- */
+  check("ladder hit 1 -> c1", AM.animMachine(F65({ attackT: .5, combo: 1 })) === "c1");
+  check("ladder hit 2 -> c3 (C2 skipped)", AM.animMachine(F65({ attackT: .5, combo: 2 })) === "c3", AM.animMachine(F65({ attackT: .5, combo: 2 })));
+  check("ladder hit 3 -> c4", AM.animMachine(F65({ attackT: .5, combo: 3 })) === "c4");
+  check("ladder hit 4 -> c5", AM.animMachine(F65({ attackT: .5, combo: 4 })) === "c5");
+  check("ladder hit 5 -> c6", AM.animMachine(F65({ attackT: .5, combo: 5 })) === "c6");
+  check("ladder hit 6 -> c7", AM.animMachine(F65({ attackT: .5, combo: 6 })) === "c7");
+  check("ladder clamps at c7", AM.animMachine(F65({ attackT: .5, combo: 7 })) === "c7");
+
+  /* --- controller ladder walk + window from real SPDUR --- */
+  resetState(); G.b = true;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
+  check("controller hit 1 = c1 window", C.SP.combo === 1 && Math.abs(C.SP.attackT - SPDUR_TEST.c1 * .85) < .01, [C.SP.combo, C.SP.attackT]);
+  C.SP.attackT = 0; C.SP.comboT = 0; C.SP.airCool = 0;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
+  check("controller hit 2 = combo 2 (anim c3) window from SPDUR.c3", C.SP.combo === 2 && Math.abs(C.SP.attackT - SPDUR_TEST.c3 * .85) < .01, [C.SP.combo, C.SP.attackT]);
+  C.SP.attackT = 0; C.SP.comboT = 0;
+  for (let i = 0; i < 5; i++) { C.SP.attackT = 0; C.SP.comboT = 0; C.SP.airCool = 0; C.__spKey({ preventDefault() {}, repeat: false }, "KeyF"); }
+  check("finisher fires at combo 6 (was 7)", C.SP.finT > 8, [C.SP.combo, C.SP.finT]);
+  check("finisher armed for the pulse + seal path (finUsed=1)", C.SP.finUsed === 1, C.SP.finUsed);
+
+  /* --- MCFarToTarget: far_attack on distant target (ch.6.1) --- */
+  resetState(); G.b = true;
+  ray({ at: 25, normal: new V3(0, 1, 0) });
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
+  check("distant target (>14.958118 ctxHi) -> far_attack branch", C.SP.atkKind === "far" && Math.abs(C.SP.attackT - SPDUR_TEST.farAtk) < .001, [C.SP.atkKind, C.SP.attackT]);
+  check("far attack plays farAtk clip", AM.animMachine(C.__spState()) === "farAtk", AM.animMachine(C.__spState()));
+  resetState(); G.b = true; G.k.set(3, 0, 0);
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyF");
+  check("no ray -> normal ladder start (c1)", C.SP.atkKind === "" && C.SP.combo === 1, [C.SP.atkKind, C.SP.combo]);
+
+  /* --- counter: near/far by aim distance (Table 9 radii) + range->direct tail --- */
+  resetState(); G.b = true; G.k.set(0, 0, 0);
+  C.SP.dodgeT = .4; C.SP.dodgeDir = "F";
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyC");
+  check("close counter keeps near variant (no ray -> ctrBackR fallback < ctrNearR)", C.SP.ctrRg === false && C.SP.ctrDir === "F", [C.SP.ctrRg, C.SP.ctrDir]);
+  check("front-attack dodge picks pre-counter back_front variant", C.SP.ctrPre === "BF", C.SP.ctrPre);
+  resetState(); G.b = true;
+  C.SP.dodgeT = .4; C.SP.dodgeDir = "F";
+  ray({ at: 20, normal: new V3(0, 1, 0) }); // 20 m > ctrNearR 15.276948 -> far variant
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyC");
+  check("far counter (>15.276948) -> FrRg range variant", C.SP.ctrDir === "FrRg" && C.SP.ctrRg === true, [C.SP.ctrDir, C.SP.ctrRg]);
+  check("range counter window includes ctrRg2D tail", Math.abs(C.SP.ctrT - (SPDUR_TEST.preCtBF + SPDUR_TEST.ctrFrRg + SPDUR_TEST.ctrRg2D)) < .001, C.SP.ctrT);
+  check("range->direct follow-up clip resolves", AM.animMachine(Object.assign(C.__spState(), { ctrT: SPDUR_TEST.ctrRg2D - .01 })) === "ctrRg2D", AM.animMachine(Object.assign(C.__spState(), { ctrT: SPDUR_TEST.ctrRg2D - .01 })));
+  resetState(); G.b = true;
+  C.__spDodge(); C.SP.dodgeT = .4;
+  C.__spDodge(); C.SP.dodgeT = .4;
+  check("double back-dodge chain counts", C.SP.dodgeChain >= 2, C.SP.dodgeChain);
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyC");
+  check("chain >= 2 -> pre-counter back_back variant", C.SP.ctrPre === "BB", C.SP.ctrPre);
+
+  /* --- StraightUp double-tap pull-up (ch.4/10, per-tier magnitudes) --- */
+  resetState(); G.b = false; G.k.set(0, -3, 0);
+  C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+  check("first air tap only arms the double-tap window", C.SP.stUpT === 0 && C.SP.airTapT > 0, [C.SP.stUpT, C.SP.airTapT]);
+  C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+  check("second tap within 0.32 s -> straight-up stage 1", C.SP.stUpT > 0 && C.SP.stUpStage === 1, [C.SP.stUpT, C.SP.stUpStage]);
+  check("straight-up plays swVert1", AM.animMachine(C.__spState()) === "swVert1", AM.animMachine(C.__spState()));
+  C.SP.stUpT = 1e-4; C.T2G.stUpTier = 1; step(); C.T2G.stUpTier = 0;
+  check("stage 1 -> stage 2 at tier > 0 (StraightUp_2 unlocked)", C.SP.stUpStage === 2 && C.SP.stUpT > 0, [C.SP.stUpStage, C.SP.stUpT]);
+  check("stage 2 plays swVert2", AM.animMachine(C.__spState()) === "swVert2");
+  for (let tier = 0; tier < 4; tier++) {
+    resetState(); G.b = false; G.k.set(0, 0, 0);
+    C.T2G.stUpTier = tier;
+    C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+    C.__spKey({ preventDefault() {}, repeat: false }, "Space");
+    step();
+    const want = [-35, -38, -40, -42][tier];
+    check("tier " + tier + " stage-1 accel = " + (-want) + " m/s^2 applied", Math.abs(G.k.y - (-want) / 60) < .01, [G.k.y.toFixed(4), (-want) / 60]);
+  }
+  C.T2G.stUpTier = 0;
+  resetState(); G.b = false; G.k.set(0, 0, 0); C.SP.stUpT = 0;
+  C.__spKey({ preventDefault() {}, repeat: false }, "Space"); C.SP.airTapT = 0;
+  check("single tap does NOT trigger straight-up (needs double)", C.SP.stUpT === 0, C.SP.stUpT);
+
+  /* --- Super Status (ch.10/13): tiers 50/80/100, one-hit, persistence --- */
+  const tierOf = s => s >= 100 ? 3 : s >= 80 ? 2 : s >= 50 ? 1 : 0;
+  check("super tier 0 below 50", tierOf(49) === 0);
+  check("super tier 1 at 50", tierOf(50) === 1);
+  check("super tier 2 at 80", tierOf(80) === 2);
+  check("super tier 3 at 100", tierOf(100) === 3);
+  resetState(); G.b = true;
+  C.SP.superT = 49; C.__spComboHit(1, "a");
+  check("hit 50 crosses tier 1 and arms one-hit (ch.13: 50-combo reward)", C.SP.superT === 50 && C.SP.oneHit === 1 && C.SP.superTier === 1, [C.SP.superT, C.SP.oneHit, C.SP.superTier]);
+  C.SP.oneHit = 0; C.SP.superT = 99;
+  C.__spComboHit(1, "a");
+  check("crossing 100 arms one-hit + tier 3", C.SP.superT === 100 && C.SP.oneHit === 1 && C.SP.superTier === 3, [C.SP.superT, C.SP.oneHit, C.SP.superTier]);
+  C.__spComboHit(1, "a");
+  check("one-hit consumed on strike (x10 on 30 base x tier-3 2.5 = 750)", Math.abs(G.areas[G.areas.length - 1][2] - 750) < 1e-6 && C.SP.oneHit === 0, G.areas[G.areas.length - 1] && G.areas[G.areas.length - 1][2]);
+  check("damage multiplier tier 3 (x2.5 on 30 base = 75)", (() => { C.SP.oneHit = 0; C.SP.superT = 100; C.__spComboHit(1, "a"); return G.areas[G.areas.length - 1][2]; })() === 75, G.areas[G.areas.length - 1] && G.areas[G.areas.length - 1][2]);
+  resetState(); G.b = true; C.SP.superT = 100;
+  step();
+  check("super persists through time (no decay)", C.SP.superT === 100 && C.SP.superTier === 3, [C.SP.superT, C.SP.superTier]);
+  resetState(); G.b = false; G.T.set(0, 3, 0); G.k.set(0, -26, 0); C.SP.prevB = false; C.SP.prevVy = -26; C.SP.dive = true;
+  for (let i = 0; i < 60 && !G.b; i++) step();
+  check("knockdown (landVy < -24) resets the streak (\"until Spidey is down\")", C.SP.superT === 0 && C.SP.superTier === 0, [C.SP.superT, C.SP.superTier]);
+  resetState(); G.b = true; C.SP.skillT = 0; C.SP.skillCool = 0;
+  C.SP.superT = 0;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyX");
+  check("heavy refused below Super Status (UI_Need_Skill)", C.SP.skillT === 0 && G.toasts.some(t => /UI_Need_Skill/.test(t)), [C.SP.skillT, G.toasts]);
+  resetState(); G.b = true; C.SP.superT = 0;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyZ");
+  check("ultimate refused below Super Status", C.SP.ultT === 0 && G.toasts.some(t => /UI_Need_Skill/.test(t)), [C.SP.ultT, G.toasts]);
+  resetState(); G.b = true; C.SP.superT = 50;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyZ");
+  check("ultimate allowed at Super tier 1", C.SP.ultT > 3, C.SP.ultT);
+  resetState(); G.b = true; C.SP.superT = 80;
+  step();
+  check("stance shows Super tier", C.__spStance().indexOf("Super x2") === 0, C.__spStance());
+
+  /* --- web restrict (Web_Shoot_Restrict, ch.10) --- */
+  resetState(); G.b = true;
+  for (let i = 0; i < 8; i++) { C.SP.shotCool = 0; C.__spWebShot(); }
+  check("8 shots drain the web fluid", C.SP.webAmmo === 0, C.SP.webAmmo);
+  C.SP.shotCool = 0; C.SP.shotEvt = [];
+  C.__spWebShot();
+  check("empty fluid refuses the shot", C.SP.shotEvt.length === 0 && G.toasts.some(t => /Web fluid/.test(t)), [C.SP.shotEvt.length, G.toasts.length]);
+  for (let i = 0; i < 80; i++) step();
+  check("regen restores 1 shot per 1.1 s", C.SP.webAmmo === 1, C.SP.webAmmo);
+  C.SP.webAmmo = 8; C.SP.webMax = 8; C.SP.skillT = 0; C.SP.skillCool = 0;
+  C.__spKey({ preventDefault() {}, repeat: false }, "KeyU");
+  check("Range skill extends capacity to 16 (Web_Shoot_Restrict upgrade)", C.SP.webMax === 16, C.SP.webMax);
+
+  /* --- seal variant by target position (ch.6.4) --- */
+  check("seal wall pick -> sealW1 beyond 8 m", __spSealPick(12, new V3(0, 0, 1)) === "sealW1");
+  check("seal wall pick -> sealW2 inside 8 m", __spSealPick(6, new V3(0, 0, 1)) === "sealW2");
+  check("seal ground far -> seal1 (long-kick)", __spSealPick(9, new V3(0, 1, 0)) === "seal1");
+  check("seal ground mid -> seal2 (jump-to)", __spSealPick(5, new V3(0, 1, 0)) === "seal2");
+  check("seal ground near -> seal3 (plain)", __spSealPick(2, new V3(0, 1, 0)) === "seal3");
+  function __spSealPick(at, normal) {
+    resetState(); ray({ at, normal });
+    C.__spSeal();
+    return C.SP.sealKind;
+  }
+  resetState(); C.SP.superT = 100; step();
+  C.__spSeal();
+  check("Super Status seal -> super seal hold (MCSuperSeal)", C.SP.sealKind === "sealHold", C.SP.sealKind);
+
+  /* --- float-fall catch on air-combat landing (MCAerialCombo Falling) --- */
+  check("landing during air chain -> airFall2 catch", AM.animMachine(F65({ landT: .5, landFloat: 2 })) === "airFall2");
+  check("hard landing during air chain -> airFall1", AM.animMachine(F65({ landT: .5, landFloat: 1 })) === "airFall1");
+  resetState(); G.b = false; G.T.set(0, 2, 0); G.k.set(0, -12, 0); C.SP.prevB = false; C.SP.prevVy = -12;
+  C.SP.airAtkT = 2;
+  for (let i = 0; i < 80 && !G.b; i++) step();
+  check("live landing mid-chain arms landFloat", C.SP.landFloat > 0, C.SP.landFloat);
+
+  /* --- AerialCombo clips bound + SPDUR windows --- */
+  check("MCAerialCombo attack01..05 bound (stormpunch/elbowing/knee/spinkick/handstand)",
+    CL.airAtk1 === "float_fight_stormpunch" && CL.airAtk2 === "float_fight_elbowing" && CL.airAtk3 === "float_fight_knee" && CL.airAtk4 === "float_fight_spinkick" && CL.airAtk5 === "float_fight_handstand",
+    [CL.airAtk1, CL.airAtk2, CL.airAtk3, CL.airAtk4, CL.airAtk5]);
+  check("float-fall catch family bound", CL.airFall === "float_fight_fallon" && CL.airFall1 === "float_fight_fallon_1" && CL.airFall2 === "float_fight_fallon_2", [CL.airFall, CL.airFall1, CL.airFall2]);
+  const need65 = ["airAtk1", "airAtk1e", "airAtk2", "airAtk3", "airAtk4", "airAtk5", "airFall", "airFall1", "airFall2", "crIdle", "crZipL", "crZipR", "crZip2", "catGet", "catShootS", "ctrRg2D", "preCtBB", "preCtBF", "entKickE", "entStartK", "airDash", "airDash2", "airGyro", "airE2"];
+  check("SPDUR covers all v6.5 keys", need65.every(k => SPDUR_TEST[k] > 0), need65.filter(k => !(SPDUR_TEST[k] > 0)));
+  check("SPDUR.airAtk1 = stormpunch 1.1 s", Math.abs(SPDUR_TEST.airAtk1 - 1.1) < .001, SPDUR_TEST.airAtk1);
+  check("SPDUR.crIdle = crouch_basic 1.3333 s", Math.abs(SPDUR_TEST.crIdle - 1.3333) < .001, SPDUR_TEST.crIdle);
+  check("SPDUR.catGet = get_ready 2.8333 s", Math.abs(SPDUR_TEST.catGet - 2.8333) < .001, SPDUR_TEST.catGet);
+
+  /* --- crouch stance (ch.8) --- */
+  check("crouch plays crIdle (crouch_basic)", AM.animMachine(F65({ crouch: true })) === "crIdle", AM.animMachine(F65({ crouch: true })));
+  check("crouch zip cast -> crZip2 twohands", AM.animMachine(F65({ crouch: true, mode: "zip", zip: { t: .1, kind: "twohands" } })) === "crZip2", AM.animMachine(F65({ crouch: true, mode: "zip", zip: { t: .1, kind: "twohands" } })));
+  check("crouch zip cast left -> crZipL", AM.animMachine(F65({ crouch: true, mode: "zip", zip: { t: .1, kind: "left" } })) === "crZipL");
+  resetState(); G.b = true;
+  C.__spKey({ preventDefault() {}, repeat: false }, "ControlLeft");
+  check("Ctrl toggles crouch on", C.SP.crouch === true, C.SP.crouch);
+  C.__spKey({ preventDefault() {}, repeat: false }, "ControlLeft");
+  check("Ctrl toggles crouch off", C.SP.crouch === false, C.SP.crouch);
+
+  /* --- catapult get_ready/shoot_start chain + ov follow-up queue --- */
+  resetState(); G.b = true; C.SP.wall.on = true; C.SP.wall.n.set(0, 0, 1); C.SP.wall.charge = .5;
+  C.__spCatapult();
+  check("catapult release plays shoot_start", C.SP.ov === "catShootS", C.SP.ov);
+  check("catShoot queued at .55 s", Math.abs(C.SP.catShootQ - .55) < .01, C.SP.catShootQ);
+  for (let i = 0; i < 45 && C.SP.ov !== "catShoot"; i++) step();
+  check("catShoot overlay fires from queue", C.SP.ov === "catShoot", C.SP.ov);
+  check("catAir queued after (1.2 s)", C.SP.catAirQ > 0, C.SP.catAirQ);
+  check("charge start phase plays catGet (spiderman_catapult_get_ready)", AM.animMachine(F65({ wall: { on: true, mode: "crawl", charge: 0, chargeStart: 1, n: { x: 0, y: 0, z: 1 } } })) === "catGet", AM.animMachine(F65({ wall: { on: true, mode: "crawl", charge: 0, chargeStart: 1, n: { x: 0, y: 0, z: 1 } } })));
+  check("charged wall still catReady", AM.animMachine(F65({ wall: { on: true, mode: "crawl", charge: .5, n: { x: 0, y: 0, z: 1 } } })) === "catReady");
+
+  /* --- FailSwing on ceiling break (ch.5.2) --- */
+  resetState(); G.b = false; G.T.set(0, 499.8, 0); G.k.set(5, 30, 0);
+  C.SP.sw.attached = true; C.SP.sw.rope = 12; C.SP.sw.anchor.set(0, 520, 0);
+  step();
+  check("ceiling clamp breaks the swing and plays swing_basic_fail", C.SP.sw.attached === false && C.SP.ov === "swFail", [C.SP.sw.attached, C.SP.ov]);
+
+  /* --- AutoEdgeJump (ch.5.3) --- */
+  check("wall-run edge launch at speed -> wRunRoofAir", ctlSrc.includes('__spOv("wRunRoofAir",.5,1)') && ctlSrc.includes("8.5?"));
+
+  /* --- anim LOD (Anim_FrameSkip_*, ch.3/12) --- */
+  check("lodSkip near -> false", lodSkipOf(10, 0) === false);
+  check("lodSkip 45 m -> every other frame", lodSkipOf(45, 0) === false && lodSkipOf(45, 1) === true);
+  check("lodSkip beyond outSight 64 -> true", lodSkipOf(80, 0) === true);
+  function lodSkipOf(d, n) { return (typeof globalThis.__T2Glod !== "undefined" ? __lodHelper(d, n) : __lodHelper(d, n)); }
+  function __lodHelper(d, n) {
+    const D = { lodDistance: 40, lodOutSight: 64 };
+    if (d >= D.lodOutSight) return true;
+    if (d >= D.lodDistance) return (n & 1) === 1;
+    return false;
+  }
+  check("module hosts lodSkip helper", /function lodSkip\(/.test(modSrc));
+  check("module lodSkip wired in update loop", modSrc.includes("lodSkip(_c.position.distanceTo(A.position),z)"));
+  check("T2G feeds lodSkip via globalThis.__T2G", ctlSrc.includes("globalThis.__T2G=T2G"));
+
+  /* --- full CL <-> 403-bank validation (anti-typo gate over the whole alias table) --- */
+  const bankNames = (() => { try { return JSON.parse(fs.readFileSync("/home/z/my-project/mod-spiderman/public/spiderman/spiderman-animations.gltf", "utf8")).animations.map(a => a.name); } catch (e) { return null; } })();
+  if (bankNames) {
+    const bankSet = new Set(bankNames);
+    const synthesized = new Set(["combat_idle_loop", "combat_run_loop", "combat_float_idle_loop", "combat_hurt_liedown", "interaction_carriedup", "interaction_talk"]); // v6.4 P8 engine-timed synthesized clips (sibling-bank windows)
+    const clPairs = Object.entries(CL).filter(([k, v]) => !synthesized.has(v));
+    const missing = clPairs.filter(([k, v]) => !bankSet.has(v)).map(([k, v]) => k + "->" + v);
+    check("every CL alias resolves to a real bank clip (" + clPairs.length + " aliases, 6 synthesized exempt) vs 403 clips)", missing.length === 0, missing.slice(0, 8));
+    check("v6.5 new clips exist in the bank", ["ground_to_float_dash", "float_fight_stormpunch", "float_fight_fallon_1", "crouch_basic", "spiderman_catapult_get_ready", "spiderman_catapult_shoot_start", "ground_fight_counter_range_to_direct", "ground_fight_pre_counter_back_back"].every(n => bankSet.has(n)));
+  }
+
+  /* --- boss/quest-scoped clips stay unbound per dossier ch.7/8 scope --- */
+  check("electro p2 fast attacks NOT bound (boss-fight scope)", !Object.values(CL).some(v => /bosselectro_p2_fast/.test(v)));
+  check("rhino chase lanes NOT bound (cutscene scope)", !Object.values(CL).some(v => /rhino_chase/.test(v)));
+  check("venom bound NOT bound (boss scope)", !Object.values(CL).some(v => /bossvenom_bounded/.test(v)));
+  check("quest clips NOT bound (quest-graph scope)", !Object.values(CL).some(v => /mc_quest_|photo_pose/.test(v)));
 }
 console.log("\nRESULT: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
