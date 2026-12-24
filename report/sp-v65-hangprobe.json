@@ -1,0 +1,21 @@
+{
+ "note": "reconstructed from /tmp/hangprobe.log (probe process died at exp C due to port reuse before file save)",
+ "experiments": [
+  {
+   "exp": "A-prod-walk6",
+   "url": "https://aegisgame-spiderman.vercel.app/",
+   "frozen": "main thread blocked after cast (beat 2, ~9 s post-cast; LMB dispatch itself returned OK)"
+  },
+  {
+   "exp": "B-local-walk6",
+   "url": "http://127.0.0.1:8311/index.html (identical v6.5 bundle)",
+   "frozen": "main thread blocked after cast (beat 2, ~9 s post-cast; identical to A)"
+  },
+  {
+   "exp": "C-local-nowalk",
+   "url": "http://127.0.0.1:8311/index.html",
+   "frozen": "not run (port bind failure killed the probe process)"
+  }
+ ],
+ "conclusion": "freeze reproduces on production AND local -> build defect, not environment; later profiler run (sp-v65_profile.py) proved the page was alive but the swing state itself stalls in swVert2 with vel=0 - see report sp-v65-realworld-feeltest.md section 2"
+}
