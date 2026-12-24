@@ -45,22 +45,36 @@ Findings: (1) input delivery is clean (trusted CDP + synthetic both reach `__spM
 
 **Bottom line**: the flagship traversal mechanic is functionally alive again — cast → environment-tested attach → lift/reel into a cleared arc → swing → auto-detach → land → air re-cast. The v6.5 "dead dangle" failure mode is gone, and the dossier's failure paths (FailSwing via watchdog/ceiling) exist as backstops.
 
-## 4. Deployment status — BLOCKED (credentials), build is deploy-ready
+## 4. Deployment — SHIPPED (fresh VERCEL_TOKEN provided by the user)
 
-Every deployment path was exhausted autonomously:
-1. **Vercel REST token** (`deploy_spiderman.py` path): stored token returns **403 Forbidden** on `/v2/user` — it is dead (this is the token repeatedly flagged for rotation).
-2. **Vercel MCP plugin**: connection has **no team authorization** for scope `nawaf-al-hussains-projects` (403; the recovery is a user-side re-authentication on the Plugins page — no tool available in-session).
-3. **Git-integrated auto-deploy**: the GitHub repo has no Vercel check-runs/commit statuses (project is not git-connected), so pushing cannot trigger a build.
-4. **Vercel CLI**: not installed, no CLI auth in the sandbox.
+The same session received a fresh Vercel token (user `nkhondokar2420136-creator`, team scope `nawaf-al-hussains-projects` verified via `/v2/teams` and project `prj_YczzP1XVISsCaetio1Lkk61fjRsG` via `/v9/projects` — the exact authorization that was missing before). `VERCEL_TOKEN=<token> python3 scripts/deploy_spiderman.py` ran clean end-to-end:
 
-**The v6.6 bundle is verified and deploy-ready** (`mod-spiderman/public/index.html`, 19,940,431 B, `ea3c898e…`). Production `aegisgame-spiderman.vercel.app` still serves v6.5 (19,937,689 B, `9b1dd747…` — re-verified untouched this session; base lock `aegisgame.vercel.app` 19,777,016 B untouched). Once access is restored ( EITHER a fresh `VERCEL_TOKEN`, or Vercel plugin team re-authorization), one command deploys + byte-verifies + records the new lock: `VERCEL_TOKEN=<token> python3 scripts/deploy_spiderman.py`, then `python3 scripts/sp_v65_feeltest2.py --run swing --url prod` re-runs this same test against production.
+- 7 files uploaded (sha1-deduped), production deployment **`dpl_2BwDcjrDnWA9TW8wQYJjhUBwCHoR`** → READY.
+- Deploy-time byte verification: `/` 19,940,431 B sha `ea3c898e…` OK; `spiderman-animations.gltf` 17,262,945 B OK; `spiderman-animations.bin` 13,832,292 B OK; `spiderman_d.png` 1,828,837 B OK.
+- Independent double-fetch from the canonical domain (cache-busted): **`https://aegisgame-spiderman.vercel.app` = 19,940,431 B, sha256 `ea3c898e8c0ecdcfb86dfbaa9fb072d666411a634b2be2caa693bacdf74ebee4`** — the v6.6 lock, twice identical. Pre-deploy baseline re-confirmed v6.5 (`9b1dd747…`, 19,937,689 B) immediately before shipping, so the promotion v6.5 → v6.6 is fully evidenced.
 
-## 5. Byte locks at end of session
+## 5. Live swing test re-run against PRODUCTION v6.6
+
+`sp_v65_feeltest2.py --run swing --url https://aegisgame-spiderman.vercel.app/` — evidence `report/feeltest-v66/sp-v65-feel2-swing-prod.json`. The harness's own in-run check confirms it drove the real v6.6 prod bytes (`live_bytes: 19940431, live_sha256: ea3c898e…`). The known swiftshader renderer death ended the run after the landing phase (`done=false`), but the crash-resilient page-side frame stream captured the full arc — the evidence of record:
+
+| Phase (v6.5 report §2.1 reference) | v6.5 measured | v6.6 on PRODUCTION | Verdict |
+|---|---|---|---|
+| Byte lock in-run | — | 19,940,431 B / `ea3c898e…` = v6.6 record | PASS |
+| Cast from run-up | attached, speed bleeds 8.0 → 0.6 | n=26 cast → **n=29 attach: `swFirst`, rope 44.4 (raised anchor, surf 207.6), entry vel 11.5, vy +3.9, reel armed** | PASS |
+| The pendulum arc | never happens — frozen dangle 400+ frames | **+25 m lift (posY 179 → 204)** over the building mass, reel 44.4 → 37, vel 13.5 mid-arc, ladder clips `swFirst → swLoop → swStartG → swRh1` | PASS |
+| Auto-detach ("one web = one arc") | never | **`m_detach` fired at n=63** after grounded landing at posY 204 | PASS |
+| Stuck watchdog | n/a | armed, not needed — the arc played | PASS |
+| Pose hijack (`swVert` → StraightUp) | StraightUp clips hijack the base swing | no StraightUp clips anywhere in the stream — dossier ladder runs | PASS |
+| Console / page errors | 0 | **0 / 0**, 0 failed requests | PASS |
+
+Harness-note: the `m_attach_timeout` mark is a polling race (the attach landed one sample after the wait window's last poll; the later detach `wait_for` succeeded on the same page, and the in-page stream shows the attach with the exact v6.6 signature). The v6.5 "dead dangle" failure mode is absent from production: every swing state is followed by reel/lift, ladder clips, detach and landing, with three successful cast cycles inside one run.
+
+## 6. Byte locks at end of session
 
 - `aegisgame.vercel.app` — 19,777,016 B — **untouched, intact**.
-- `aegisgame-spiderman.vercel.app` — 19,937,689 B, sha256 `9b1dd74722b5a4b1a7bd6fe7fa1fab4ed7c23f5c1a50ad201293f251538c6e4b` (v6.5) — **unchanged; deployment pending credentials**.
-- v6.6 build record — 19,940,431 B, sha256 `ea3c898e8c0ecdcfb86dfbaa9fb072d666411a634b2be2caa693bacdf74ebee4` — local, gates green, deploy-ready.
+- `aegisgame-spiderman.vercel.app` — **19,940,431 B, sha256 `ea3c898e8c0ecdcfb86dfbaa9fb072d666411a634b2be2caa693bacdf74ebee4` (v6.6, deploy `dpl_2BwDcjrDnWA9TW8wQYJjhUBwCHoR`) — NEW LOCK, live-verified.** Previous v6.5 lock (`9b1dd747…`) superseded.
+- Local build record — identical bytes (`mod-spiderman/public/index.html`, re-verified this session).
 
-## 6. Security reminder (standing)
+## 7. Security reminder (standing)
 
-The chat has exposed: the Vercel token prefix `vcp_5Dw5…` (now confirmed dead — rotate anyway), GitHub PAT(s), and DB credentials. Rotate all of them; the dead Vercel token is why this build could not ship tonight.
+The chat has now exposed this Vercel token **in full** (`vcp_5Dw5…nhd2EpJ3R`) — it authenticated and shipped production, which also means it must be treated as burned. Rotate it immediately (Vercel → Settings → Tokens), along with the GitHub PAT(s) and DB credentials previously flagged.
