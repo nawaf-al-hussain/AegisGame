@@ -96,12 +96,12 @@ The constant layer is fully conformant. The swing failure is pure runtime geomet
 
 New harness scripts (all crash-resilient, all evidence streamed or buffered):
 
-- `scripts/sp_v65_feeltest2.py` — buffered real-world feel runs (`--run swing|air`, `--url prod|local`); per-phase bulk telemetry pulls; screenshots in `report/feeltest/`.
+- `scripts/sp_v65_feeltest2.py` — buffered real-world feel runs (`--run swing|air`, `--url prod|local`); per-phase bulk telemetry pulls (screenshot capture proved unreliable on the dying swiftshader renderer — numeric telemetry is the evidence of record).
 - `scripts/sp_v65_hangprobe.py` — 3-experiment freeze classifier (prod vs local, walk vs no-walk; `1+1` heartbeat with hard timeouts).
 - `scripts/sp_v65_profile.py` — CDP sampling profiler across the cast.
 - `scripts/sp_v65_dbgprobe.py` + `_feeldebug/` — instrumented copy of the live bundle (6 probe points in the cast/pendulum/detach paths); the byte-locked `index.html` is never modified.
 
-Evidence files: `report/sp-v65-feel-swing.json`, `report/sp-v65-feel-air.json`, `report/sp-v65-feel2-air.json`, `report/sp-v65-hangprobe.json`, `report/sp-v65-swing-telemetry.json`, `report/sp-v65-freeze-profile-top.txt`, `report/feeltest/*.png`.
+Evidence files: `report/sp-v65-feel-swing.json`, `report/sp-v65-feel-air.json`, `report/sp-v65-feel2-air.json`, `report/sp-v65-hangprobe.json`, `report/sp-v65-swing-telemetry.json`, `report/sp-v65-freeze-profile-top.txt`.
 
 Known harness limitation: swiftshader renderer dies after minutes of gameplay (documented since v6.2); all sessions therefore stream or buffer evidence progressively. This limitation affects **probe stability only** — the telemetry itself is engine-truth (same code path as a human session).
 
