@@ -1,6 +1,6 @@
 function y3({rig:g}){
 let A=new _B;A.name="SpiderMan",A.visible=!1,g.root.add(A);
-let B={ready:!1,failed:!1,want:!1,loading:!1,cutscene:!1,mixer:null,actions:new Map,current:null,base:"idle",model:null,hands:[null,null],hide:[],shots:[],splats:[],ov:null,ovT:0,ovTs:1,swingAnchor:new AI,line:null,dot:null};
+let B={ready:!1,failed:!1,want:!1,loading:!1,cutscene:!1,mixer:null,actions:new Map,current:null,base:"idle",model:null,hands:[null,null],hide:[],shots:[],splats:[],ov:null,ovT:0,ovTs:1,swingAnchor:new AI,line:null,dot:null,cam:null};
 /* ===== SPIDER-SYSTEM v6 module: FULL TASM2 bank =========================
    - loads spiderman-animations.gltf (original 403 clips) and parses ALL of
      them - v4 kept only 75 and the user saw missing animations everywhere
@@ -18,7 +18,18 @@ let B={ready:!1,failed:!1,want:!1,loading:!1,cutscene:!1,mixer:null,actions:new 
      (MCLanuchBullet), catapult cancel, MCChangeEnemyOnAir alias (airQt)
    v6.3: engine-constant port - idle-class fades 100ms (MCAnimBlendInfo
      .bin idle record), jumpRise threshold 6 (DefaultRunSpeed 700),
-     jumpDeep>13 kept (sprint jumps), run>6.2 jump selection      */
+     jumpDeep>13 kept (sprint jumps), run>6.2 jump selection
+   v6.5 dossier pass (ASM2_SpiderMan_Animation_Mechanics.pdf, 2026-12-22 ed.):
+     ground ladder C1->C3->C4->C5->C6->C7 (ch.6.1 - C2 out of the fixed ladder),
+     air fb ladder fb1->fb3->fb4->fb5->fb6 (ch.6.3/9 - fb1tofb2/fb2tofb3 not
+     in the graph chain) then MCAerialCombo attack01..05 (stormpunch/elbowing/
+     knee/spinkick/handstand) + stormpunch_end, float-fall catch on landing
+     (float_fight_fallon family), straight-up double-tap tiers (swVert1/2),
+     crouch stance (crouch_basic + crouch grapple casts), seal variant picked
+     by target position (ch.6.4), range->direct counter follow-up, catapult
+     get_ready/shoot_start chain, far_attack on distant target (MCFarToTarget),
+     anim LOD frame-skip (Anim_FrameSkip_* strings, ch.3). Boss-scoped clips
+     (electro p2, rhino chase, venom bound) stay unbound per ch.7 scope. */
 var CL={
  idle:"idle",walk:"walk",run:"run",runStop:"run_stop",gFIdle:"ground_fight_idle",
  jump:"jump_from_run_start",jumpIdle:"jump_from_idle",jumpEnd:"jump_from_run_end",jumpIdleEnd:"jump_from_idle_end",
@@ -129,9 +140,19 @@ var CL={
  eleDodG:"bosselectro_dodge_lighting_bolt",catCance:"spiderman_catapult_cance",
  // v6.4 P8: the 6 graph-referenced clips resolved from the spiderman_anim.bdae decode
  // (clip-table windows decoded from enemy/NPC sibling banks; curves synthesized in-engine)
- cIdle:"combat_idle_loop",cRun:"combat_run_loop",cFloatIdle:"combat_float_idle_loop",cHurtLie:"combat_hurt_liedown",cCarriedUp:"interaction_carriedup",cTalk:"interaction_talk"};
+ cIdle:"combat_idle_loop",cRun:"combat_run_loop",cFloatIdle:"combat_float_idle_loop",cHurtLie:"combat_hurt_liedown",cCarriedUp:"interaction_carriedup",cTalk:"interaction_talk",
+ // v6.5 dossier mechanics pass - all names verified against the 403-clip bank
+ airDash:"ground_to_float_dash",airDash2:"float_dash",
+ airFa1:"float_fight_to_float_loop2_to_end2_fa1",airFa2:"float_fight_twistattack_fa1tofa2",airFa3:"float_fight_twistattack_fa2tofa3",airFa4:"float_fight_twistattack_fa3tofa4",airFa5:"float_fight_twistattack_fa4tofa5",
+ airAtk1:"float_fight_stormpunch",airAtk1e:"float_fight_stormpunch_end",airAtk2:"float_fight_elbowing",airAtk3:"float_fight_knee",airAtk4:"float_fight_spinkick",airAtk5:"float_fight_handstand",
+ airFall:"float_fight_fallon",airFall1:"float_fight_fallon_1",airFall2:"float_fight_fallon_2",
+ airCtr2:"float_fight_counter01",airCtrB:"float_fight_counter_back",airGyro:"float_fight_gyro",airE2:"float_fight_to_float2",
+ crIdle:"crouch_basic",crZipL:"crouch_idle_to_grapple_launch_left",crZipR:"crouch_idle_to_grapple_launch_right",crZip2:"crouch_idle_to_grapple_launch_twohands",
+ catGet:"spiderman_catapult_get_ready",catShootS:"spiderman_catapult_shoot_start",
+ ctrRg2D:"ground_fight_counter_range_to_direct",preCtBB:"ground_fight_pre_counter_back_back",preCtBF:"ground_fight_pre_counter_back_front",
+ entKickE:"ground_fight_enter_kicking_to_end",entStartK:"ground_fight_enter_start_to_kicking"};
 var LOOP=new Set(["idle","walk","run","gFIdle","swUp","swLoop","swDown","swHead","swHeadDown","swIdle","swMoveDown",
- "dive","fall","zipFly","wallIdle","wallWalk","wallRun","catReady","hold","holdB","gRun","swVert1","swVert2","wPullLoop","struggle","sealHold","cIdle","cRun","cFloatIdle","cTalk"]);
+ "dive","fall","zipFly","wallIdle","wallWalk","wallRun","catReady","hold","holdB","gRun","swVert1","swVert2","wPullLoop","struggle","sealHold","cIdle","cRun","cFloatIdle","cTalk","crIdle"]);
 function D(){let h=performance.now(),R=N=>console.log("[spiderman] +"+(performance.now()-h|0)+"ms "+N);
  R("load start"),fetch(P3+"spiderman-animations.gltf").then(N=>{if(!N.ok)throw new Error("gltf HTTP "+N.status);return N.json()}).then(N=>{return R("json fetched "+N.animations.length+" clips - parsing ALL (v6 full bank)"),new Promise((H,G)=>new Xf().parse(N,P3,T=>{R("gltf parsed"),H(T)},G))}).then(N=>{R("binding"),w(N),R("bound, ready")}).catch(N=>{B.failed=!0,console.warn("[spiderman] load failed:",N)})}
 function w(h){let R=h.scene;B.model=R;
@@ -225,30 +246,36 @@ function animMachine(U){
   if(U.speed<7)return"swIdle";
   let J=U.vy||0;
   return J>2.6?(U.swVertAlt?"swUp2":"swUp"):J<-9?"swDown":U.speed>27?"swHead":"swLoop"}
- if(U.mode==="zip")return zp.endT>0?(zp.endK==="run"?"zip2Run":zp.endK==="crouch"?"zip2Cr":"zipLand"):zp.t<.3?(zp.kind==="twohands"?"zipCast2":zp.kind==="left"?"zipCastL":zp.kind==="right"?"zipCastR":zp.kind==="long"?"zipCastL2":"zipCast"):"zipFly";
- // wall states (crawl/run loops, catapult charge loop)
+ if(U.mode==="zip")return zp.endT>0?(zp.endK==="run"?"zip2Run":zp.endK==="crouch"?"zip2Cr":"zipLand"):zp.t<.3?(U.crouch?(zp.kind==="left"?"crZipL":zp.kind==="right"?"crZipR":"crZip2"):zp.kind==="twohands"?"zipCast2":zp.kind==="left"?"zipCastL":zp.kind==="right"?"zipCastR":zp.kind==="long"?"zipCastL2":"zipCast"):"zipFly";
+  // wall states (crawl/run loops, catapult charge loop)
  if(wl&&wl.on){
   if(wl.charge>.04)return"catReady";
+  if(wl.chargeStart)return"catGet";
   if(wl.mode==="run")return"wallRun";
   if(wl.climbT>0)return wl.climbN===4?"climb3b":"climb"+(wl.climbN||1);
   return wl.mvT>0?"wallWalk":"wallIdle"}
  // timed combat states
+ if(U.stUpT>0)return U.stUpStage===2?"swVert2":"swVert1";
  if(U.finT>0){let s=U.finT,f=.95,D=globalThis.__SPDUR||{};return s>((D.fin1t2||3.4)+(D.fin2||2.17)+(D.fin3||1.87))/f?"fin1":s>((D.fin2||2.17)+(D.fin3||1.87))/f?"fin1t2":s>(D.fin3||1.87)/f?"fin2":"fin3"}
  if(U.ultT>0){let s=U.ultT,D=globalThis.__SPDUR||{},dz=k=>(D[k]||1.13)/1.12,du=(D.ult||4.83)/1.24,dz4=(D.z3||1.37)/1.12,dz3=(D.z2||1.13)/1.12,dz2=(D.z1t2||1.13)/1.12,dz1=(D.z1||1.13)/1.12;
   return s>dz1+dz2+dz3+dz4+du?"ultPre":s>dz1+dz2+dz3+dz4?"ult":s>dz2+dz3+dz4?"z1":s>dz3+dz4?"z1t2":s>dz4?"z2":"z3"}
  if(U.skillT>0){let s=U.skillT,D=globalThis.__SPDUR||{};return U.skillKind==="Heavy"?s>((D.heavy1t2||1.87)+(D.heavy||2.23))?"heavyA3t1":s>(D.heavy||2.23)?"heavy1t2":"heavy":U.skillKind==="Range"?s>(D.skillR2||1.33)?"skillR":U.skillAlt?"range3":"skillR2":U.skillKind==="Float"?s>((D.launcher||1.5)+(D.skillF||2.17))?"launcherS":s>(D.skillF||2.17)?"launcher":"skillF":U.skillKind==="Rush"?s>((D.skill2||2)+(D.skill2b||.37))?"skill1":s>(D.skill2b||.37)?"skill2":U.skillAlt?"skill2c":"skill2b":U.skillKind==="Twist"?"webTwist":U.skillKind==="Clap"?s>(D.clap2||1.37)?"clap1":"clap2":"skillH"}
- if(U.ctrT>0)return U.ctrT>(U.ctrPreD||1.06)?"preCt"+(U.ctrPre||"B"):"ctr"+(U.ctrDir||"F");
- if(U.sealT>0){let s=U.sealT,D=globalThis.__SPDUR||{};return s>((D.seal2||.93)+(D.seal3||.83)+(D.sealHold||1.37))?"seal1":s>((D.seal3||.83)+(D.sealHold||1.37))?"seal2":s>(D.sealHold||1.37)?"seal3":"sealHold"}
+ if(U.ctrT>0){let rgD=(globalThis.__SPDUR||{}).ctrRg2D||.3333;if(U.ctrRg&&U.ctrT<=rgD)return"ctrRg2D";return U.ctrT>(U.ctrPreD||1.06)?"preCt"+(U.ctrPre||"B"):"ctr"+(U.ctrDir||"F")}
+ if(U.sealT>0)return U.sealKind||"sealHold";
  if(U.pullT>0)return U.pullT>.3?"wPull":"wPullLoop";
  if(U.pullFailT>0)return"wPullFail";
  if(U.airAtkT<=0&&U.comboT>0&&U.comboT<1.4&&!U.grounded&&(-U.vy)<7.5&&U.airT>.45)return"cFloatIdle";
  if(U.airAtkT>0&&!U.grounded){let s=U.airAtkT,D=globalThis.__SPDUR||{},
-  fin=U.airAlt?(D.airB1||1)+(D.airB1b||.47):(D.airA6||1.47)+(D.airA6b||.47),f2=U.airAlt?(D.airB1b||.47):(D.airA6b||.47),
-  a5=D.airA5||1.53,a4=D.airA4||1.53,a3=D.airA3||1.5,a2=D.airA2||1.33,a1=D.airA1||1.43,aE=D.airE||.33,
-  T1=a1+a2+a3+a4+a5+fin,T2=a2+a3+a4+a5+fin,T3=a3+a4+a5+fin,T4=a4+a5+fin,T5=a5+fin;
-  return s>T1?"airE":s>T2?"airA1":s>T3?"airA2":s>T4?"airA3":s>T5?"airA4":s>fin?"airA5":s>f2?(U.airAlt?"airB1":"airA6"):(U.airAlt?"airB1b":"airA6b")}
+  // v6.5: MCCombat fb ladder (fb1->fb3->fb4->fb5->fb6 a/b) then MCAerialCombo attack01..05 + stormpunch_end (ch.6.3/9)
+  fin=(U.airAlt?(D.airB1||1)+(D.airB1b||.47):(D.airA6||1.47)+(D.airA6b||.47)),f2=U.airAlt?(D.airB1b||.47):(D.airA6b||.47),
+  a5=D.airA5||1.5333,a4=D.airA4||1.5333,a1=D.airA1||1.4333,aE=D.airE||.3333,
+  k1=D.airAtk1||1.1,k2=D.airAtk2||1.9667,k3=D.airAtk3||1.3,k4=D.airAtk4||.8333,k5=D.airAtk5||1.5,ke=D.airAtk1e||1,
+  K5=ke,K4=k5+K5,K3=k4+K4,K2=k3+K3,K1=k2+K2,K0=k1+K1,a6=fin-f2,
+  afA5=K0+fin,afA4=a5+afA5,afA1=a4+afA4,afE=a1+afA1;
+  return s>afE?"airE":s>afA1?"airA1":s>afA4?"airA4":s>afA5?"airA5":s>K0+a6?(U.airAlt?"airB1":"airA6"):s>K0?(U.airAlt?"airB1b":"airA6b"):s>K1?"airAtk1":s>K2?"airAtk2":s>K3?"airAtk3":s>K4?"airAtk4":s>K5?"airAtk5":"airAtk1e"}
  if(U.dodge&&U.dodge.t>0){let d=U.dodge.dir||"B";return d==="QL"?"qtRollL":d==="QR"?"qtRollR":d==="G"?"eleDodG":d==="A"?(U.grounded?"avoid":"airCtr"):"dodge"+d}
  if(U.attackT>0){
+  if(U.atkKind==="far")return"farAtk";
   let n=Math.max(1,Math.min(7,U.combo||1));
   if(U.chainB>0){ // dodge->F: normalattack0X b-chain, transition clips between hits
    return n===1?(U.chainB===2?"b21":U.chainB===3?"b31":"b11"):
@@ -256,7 +283,8 @@ function animMachine(U){
     n===3?(U.chainB===2?"b32":U.chainB===3?"b33b":"b22"):
     n===4?(U.chainB===2?"b23":U.chainB===3?"b24":"b2t3"):
     (U.chainB===2?"b42":U.chainB===3?"b43":"b33")}
-  return"c"+n}
+  // v6.5: fixed ladder C1->C3->C4->C5->C6->C7 (dossier ch.6.1 - C2 is not a ladder link)
+  let LN=[1,3,4,5,6,7];return"c"+LN[Math.min(6,n)-1]}
  if(U.shootT>0)return U.shootT<((globalThis.__SPDUR||{}).shootEnd||.13)?"shootEnd":"shoot";
  if(!U.grounded){
   if(U.dive||(-U.vy)>17)return"dive";
@@ -264,11 +292,12 @@ function animMachine(U){
   if(U.airT>.45&&(U.vy||0)>3)return U.speed>6?"jumpRise":"jumpIdleRise";
   if((-U.vy)>7.5)return"fall";
   return U.airT<.45?(U.speedPrev>13?"jumpDeep":U.speedPrev>6.2?"jump":"jumpIdle"):"fall"}
- if(U.landT>0){if(U.landRoll)return"roll";if(U.landDive)return"diveStraight";if(U.highJump)return"jumpHiEnd";if(U.landVy<-24&&!U.landRoll&&!U.landDive)return"cHurtLie";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
+ if(U.landT>0){if(U.landFloat)return U.landFloat===1?"airFall1":U.landFloat===2?"airFall2":"airFall";if(U.landRoll)return"roll";if(U.landDive)return"diveStraight";if(U.highJump)return"jumpHiEnd";if(U.landVy<-24&&!U.landRoll&&!U.landDive)return"cHurtLie";if(U.landVy<-17)return"landB";if(U.landVy<=-8.2&&U.speedPrev<9)return U.speedPrev<3?"jumpIdleEnd":"jumpEnd";return"landS"}
  if(U.jumpT<.34)return U.highJump?(U.jumpT<.16?"jumpHighStart":"jumpHigh"):U.speedPrev>13?"jumpDeep":U.speedPrev>6.2?"jump":"jumpIdle";
  if(U.moveT<.14)return U.speed<3.6?"walk":U.attackT<=0&&(U.comboT<1.4||U.comboT<4.5&&U.speed<.5&&U.grounded)?(U.speed>10.5?"cRun":"gRun"):"run";
  if(U.stoppedT<.3&&U.speedPrev>9)return"runStop";
  if((U.comboT<1.4||U.comboT<4.5&&U.speed<.5&&U.grounded)&&U.attackT<=0)return U.speed>6.5?(U.speed>10.5?"cRun":"gRun"):U.comboT>2.5?"cIdle":U.comboT>1.05&&U.speed<3.5?"gRun2I":"gFIdle";
+ if(U.crouch)return"crIdle";
  return"idle"}
 function tsFor(h,U){let R=1;
  if(h==="run")R=XA.clamp(.62+(U.speed||0)/24,.72,1.75);
@@ -289,7 +318,15 @@ function tsFor(h,U){let R=1;
  else if(h==="z1"||h==="z1t2"||h==="z2"||h==="z3")R=1.12;
  else if(h==="qtRollL"||h==="qtRollR"||h==="qtRoll")R=1.15;
  else if(h==="seal1"||h==="seal2"||h==="seal3")R=1;
+ else if(h==="crIdle")R=.9;
  return R}
+/* v6.5 anim LOD - Anim_FrameSkip_Distance/InSight/OutSight (dossier ch.3/12):
+   distant characters animate at a reduced rate. Pure helper so the logic
+   harness can verify the tiers without a renderer. */
+function lodSkip(dist,frameN,D){D=D||(typeof globalThis<"u"?globalThis.__T2G:null);if(!D)return!1;
+ if(dist>=(D.lodOutSight||64))return!0;
+ if(dist>=(D.lodDistance||40))return (frameN&1)===1;
+ return!1}
 let y2=!1;
 function l(h,R=0){R=Math.min(Math.max(R,0),.2);if(!y2){y2=!0,console.log("[spiderman] v6 first update, dt="+R)}
  if(!B.ready||!B.want)return;
@@ -308,10 +345,13 @@ function l(h,R=0){R=Math.min(Math.max(R,0),.2);if(!y2){y2=!0,console.log("[spide
    ropeUpdate(G,U.anchor)}
   else ropeHide();
   if(U.shotEvt&&U.shotEvt.length)for(let H of U.shotEvt)u(H.from,H.to)}
- let H2=animMachine(U);
- if(B.ovT>0&&B.ov)t(B.ov,.07,B.ovTs||1);
- else M(H2,FADE[H2]||.12,tsFor(H2,U||{speed:0}));
+ {let _lod=!1;try{let _c=lodCam();_c&&_c.position&&(_lod=lodSkip(_c.position.distanceTo(A.position),z))}catch(_e){}
+  if(!(_lod&&(z&1)===1)){let H2=animMachine(U);
+   if(B.ovT>0&&B.ov)t(B.ov,.07,B.ovTs||1);
+   else M(H2,FADE[H2]||.12,tsFor(H2,U||{speed:0}))}}
  B.mixer.update(R)}
+function lodCam(){if(B.cam)return B.cam;try{let U=g.root.parent;if(!U)return null;
+ U.traverse(h=>{!B.cam&&h.isCamera&&(B.cam=h)})}catch(h){}return B.cam}
 /* per-state crossfade table (TASM2: snappy combat, soft locomotion) */
 var FADE={idle:.1,walk:.15,run:.13,runStop:.09,gFIdle:.1,
  jump:.08,jumpIdle:.1,jumpDeep:.08,jumpHigh:.1,fall:.14,dive:.08,
@@ -346,7 +386,11 @@ var FADE={idle:.1,walk:.15,run:.13,runStop:.09,gFIdle:.1,
  hopL:.08,zipStep:.1,zipHand:.1,ovAirDive:.08,ovOutP1:.09,ovOutP2:.09,ovOutP3:.09,ovOutP4:.09,ovOutDive:.09,ovOutBack:.09,
  sign:.14,b1t2:.06,b22:.06,b2t3:.06,b2t2:.06,b32:.06,b23:.06,b24:.06,b33:.06,b3t2:.06,b33b:.06,b42:.06,b43:.06,
  ultHit1:.07,ultHit2:.07,ultHit3:.07,ultHit4:.07,ultHit5:.07,ultHit6:.07,catShoot:.08,catAir:.1,wJump:.08,wLeaveT:.08,wOut:.08,wGround:.08,
- swHedgehop:.1,ovQuit:.1,ovQuitFL:.09,ovQuitFR:.09,ovOut1:.09,ovOut2:.09,ovOut3:.09,ovOut4:.09,ovAirJump:.09,toWall:.1,hop:.08};
+ swHedgehop:.1,ovQuit:.1,ovQuitFL:.09,ovQuitFR:.09,ovOut1:.09,ovOut2:.09,ovOut3:.09,ovOut4:.09,ovAirJump:.09,toWall:.1,hop:.08,
+ airDash:.08,airDash2:.08,airFa1:.1,airFa2:.1,airFa3:.1,airFa4:.1,airFa5:.1,airAtk1:.08,airAtk1e:.09,airAtk2:.09,airAtk3:.09,airAtk4:.08,airAtk5:.09,
+ airFall:.08,airFall1:.1,airFall2:.08,airCtr2:.07,airCtrB:.07,airGyro:.1,airE2:.08,
+ crIdle:.14,crZipL:.07,crZipR:.07,crZip2:.07,catGet:.1,catShootS:.07,
+ ctrRg2D:.06,preCtBB:.09,preCtBF:.09,entKickE:.1,entStartK:.09};
 function L(h){if(B.want=!!h,!B.ready&&!B.failed&&!B.loading){B.loading=!0,D();return}P()}
 return typeof globalThis<"u"&&(globalThis.__spidey={dump(){let h=globalThis.__SPD?globalThis.__SPD():null;
   return{ready:B.ready,failed:B.failed,cutscene:B.cutscene,want:B.want,clip:I(),clipTime:B.current?.time??0,base:B.base,ov:B.ov,ovT:+B.ovT.toFixed(2),rotY:+(A.rotation.y.toFixed(3)),
