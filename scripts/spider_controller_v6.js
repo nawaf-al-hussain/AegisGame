@@ -52,7 +52,8 @@ var T2={scale:.01,walk:3.1,run:7.0,dash:18.0,dashAcc:3.0,dashPrepMs:2000,
   wallJumpG0:30.0,wallJumpGAcc:70.0,wallJumpGMax:40.0,outOfWallSpeed:5.0,outOfWallG:18.0},
  dock:{maxGrabDist:32.0,maxVerticalDist:10.0,toIdleMs:1200,preSpeed:40.0,idleSpeed:30.0,nearEndDist:1.0},
  swing:{silkLen:40.0,wholeCityMaxH:400,slowDown:.16,startAcc:.6,startAccRate:.5,speedMax:55.0,
-  outSpeedMax:25.0,outGMin:40.0,outGMax:50.0,outGFall:30.0,swingAgainMs:50,airFront:.038,airStrafe:.08},
+  outSpeedMax:25.0,outGMin:40.0,outGMax:50.0,outGFall:30.0,swingAgainMs:50,airFront:.038,airStrafe:.08,
+  clearPad:3.2,watchdog:2.0,reelRate:14.0,ropeMin:12.0,ropeMax:58.0},
  jump:{idleG:22.0,holdG:27.0,runG:24.0,diveG:40.0,fallMax:12.0,diveMax:30.0,inertial:100.0,
   inertialDash:130.0,dashMax:13.0,jumpMax:10.0,diveInertial:25.0,fallInertialF:1.0,fallInertialS:2.0},
  combat:{superAttackHp:90,landSearchRange:15.0,airSearchRange:30.0,landPriorLockDist:5.9,airPriorLockDist:10.0},
@@ -74,7 +75,7 @@ var T2G={attachR:15.276948,attachRLo:15.148748,attachBlend:0.058212,attachBlendM
  combo1:50,combo2:80,combo3:100,superDmgTier:0.5,finisherCombo:6,doubleTapS:0.32};
 typeof globalThis<"u"&&(globalThis.__T2G=T2G);
 var SP={mode:"ground",myaw:null,cy:null,cp:null,idleT:9,lean:0,leanPrev:null,
- sw:{attached:!1,anchor:new gE,rope:0,t:0,quitT:0,cool:0,fromGround:!1,side:0,kind:"basic",first:!0,groundAlt:!1,rhN:0},
+ sw:{attached:!1,anchor:new gE,rope:0,t:0,quitT:0,cool:0,fromGround:!1,side:0,kind:"basic",first:!0,groundAlt:!1,rhN:0,reelT:0,ropeTo:0,stuckT:0,surfH:0,refusN:0},
  zip:{on:!1,target:new gE,dir:new gE,t:0,endT:0,cool:0,kind:"short"},
  lmb:!1,rmb:!1,lmbT:0,shotCool:0,combo:0,comboT:9,attackT:0,shootT:0,chainB:0,atkKind:"",
  finT:0,finPrev:9,finCool:0,ultT:0,ultCool:0,ultHits:[0,0,0],
@@ -95,7 +96,7 @@ function __spCamPitch(){return __spCp()}
 function __spCamSide(){return .52+QD(SP.lean,-1,1)*.3}
 function __spOv(QA,TA,UA){let JB=SP,TS=UA||1;JB.ov=QA,JB.ovT=(SPDUR[QA]||TA||.5)/TS,JB.ovCool=JB.ovT+.28}
 function __spDetach(QA){let TA=SP;if(!TA.sw.attached)return;
- TA.sw.attached=!1,TA.sw.quitT=SPDUR.swEnd||.42,TA.sw.cool=.26;
+ TA.sw.attached=!1,TA.sw.quitT=SPDUR.swEnd||.42,TA.sw.cool=.26,TA.sw.reelT=0,TA.sw.stuckT=0;
  if(QA&&!b){k.length()>T2.swing.outSpeedMax&&k.setLength(T2.swing.outSpeedMax),TA.swOutT=2.5,TA.swOutG=T2.swing.outGMin+Math.random()*(T2.swing.outGMax-T2.swing.outGMin);
   let JB=new gE().copy(T).addScaledVector(QE,1.05).sub(TA.sw.anchor).normalize();
   JB.y<0?(k.multiplyScalar(1.09),k.y+=3.4):k.y+=1.2}}
@@ -420,22 +421,42 @@ function __spStep(QA){QA=Math.min(Math.max(QA,0),.05);
   k.y=Math.hypot(k.x,k.z)<3?15.1:13.4,TA.highJump=Math.hypot(k.x,k.z)<3,TA.runJump=Math.hypot(k.x,k.z)>=3,TA.dashLaunch=Math.hypot(k.x,k.z)>13,TA.swOutT=0,TA.outWallT=0,TA.jumpBuf=0,TA.jumpT=0,b=!1,TA.airT=0,sA=Math.max(sA,.012),i.scuff(T.clone(),dB)}
  let FQ=fwIn||sdIn;
  // --- swing cast (LMB held): TASM2 fact fix - the web NEVER attaches to a
- //     building; it fires to a VIRTUAL anchor in the sky ahead of travel ---
+ //     building; it fires to a VIRTUAL anchor in the sky ahead of travel.
+ //     v6.6 SS2.4-1 (CheckInstantAction, dossier ch.12.1): the environment is
+ //     tested BEFORE attaching - a downward surface probe under the arc-bottom
+ //     column enforces arc-bottom clearance rope <= (anchor.y-surfH)-3.2.
+ //     Too long = reel the rope in; cannot clear = raise the anchor
+ //     (InstantToWebDrag-style lift, capped); tall wall ahead = refuse the
+ //     cast and play FailSwing (dossier behavior for a broken swing). ---
  if(TA.lmb&&!TA.sw.attached&&!TA.zip.on&&TA.sw.cool<=0&&TA.webCastT<=0&&TA.attackT<=0&&TA.finT<=0&&TA.ultT<=0){
-  TA.webCastT=.06,TA.wall.on&&__spWallOff();
   let pg=uQ(),hs2=Math.hypot(k.x,k.z),
   fw2=hs2>3?new gE(k.x/hs2,0,k.z/hs2):og(__spCy(),0),
   hit=new gE().copy(pg).addScaledVector(fw2,12);hit.y=pg.y+30;
-  TA.sw.attached=!0,TA.sw.t=0,TA.sw.quitT=0,TA.sw.hasBot=!1,TA.sw.anchor.copy(hit),TA.sw.rope=QD(pg.distanceTo(hit),12,58),TA.sw.side=TA.sw.side^1,TA.sw.fromGround=b,TA.swOutT=0,TA.outWallT=0,TA.wallJumpT=9;
+  let rope0=pg.distanceTo(hit),
+  pr=Eg(new gE(hit.x,hit.y+.4,hit.z),C0,rope0+T2.swing.clearPad,.3,!1,!0),
+  surfH=pr?hit.y+.4-pr.distance:hit.y-rope0-T2.swing.clearPad,
+  maxRope=pr?pr.distance-.4-T2.swing.clearPad:rope0,refuse=!1;
+  if(maxRope<T2.swing.ropeMin){
+   // SS2.4-1 raise: put the anchor above the blocker so the arc bottom
+   // clears it (InstantToWebDrag-style lift, ch.12.1); the down-probe can
+   // never report a surface above pg.y+30.4, so the raised rope always fits
+   // the silk budget - refuse stays reserved for pathological geometry
+   hit.y=surfH+T2.swing.ropeMin+T2.swing.clearPad,rope0=pg.distanceTo(hit),maxRope=T2.swing.ropeMin,
+   rope0>T2.swing.ropeMax&&(refuse=!0)}
+  if(refuse)TA.sw.cool=.9,TA.sw.surfH=surfH,TA.sw.refusN=(TA.sw.refusN||0)+1,__spOv("swFail",.5,1);
+  else{
+  TA.webCastT=.06,TA.wall.on&&__spWallOff();
+  TA.sw.attached=!0,TA.sw.t=0,TA.sw.quitT=0,TA.sw.hasBot=!1,TA.sw.stuckT=0,TA.sw.anchor.copy(hit),TA.sw.rope=QD(rope0,T2.swing.ropeMin,T2.swing.ropeMax),TA.sw.ropeTo=maxRope<rope0?maxRope:0,TA.sw.reelT=TA.sw.ropeTo?TA.sw.rope-TA.sw.ropeTo:0,TA.sw.surfH=surfH,TA.sw.side=TA.sw.side^1,TA.sw.fromGround=b,TA.swOutT=0,TA.outWallT=0,TA.wallJumpT=9;
   TA.sw.kind=TA.sw.first?"first":b?(TA.sw.groundAlt=!TA.sw.groundAlt,"ground"+(TA.sw.groundAlt?"Up":"")):
    fwIn<0?"back":k.y<-13?"para":sdIn>0?"right":sdIn<0?"left":("rh"+((TA.sw.rhN++%4)+1));
   TA.sw.first=!1,TA.sw.startD=SPDUR[TA.sw.kind==="first"?"swFirst":TA.sw.kind==="ground"?"swStartG":TA.sw.kind==="groundUp"?"swStartGUp":TA.sw.kind==="left"?"swStartL":TA.sw.kind==="right"?"swStartR":TA.sw.kind==="both"?"swBoth":TA.sw.kind==="back"?"swBackSp":TA.sw.kind==="para"?"swStartPara":TA.sw.kind==="rh1"?"swRh1":TA.sw.kind==="rh2"?"swRh2":TA.sw.kind==="rh3"?"swRh3":TA.sw.kind==="rh4"?"swRh4":"swStart"]||.34,TA.swVertAlt=!TA.swVertAlt;
   b?(k.addScaledVector(dB,6.8),k.y=Math.max(k.y,7.8),b=!1):k.addScaledVector(dB,2.4);
-  // entry energy: make sure the arc carries a real tangential component
+  // SS2.4-5 entry energy: applied AFTER the clearance decision, oriented along
+  // the camera heading - a standstill cast still produces a full arc
   {let GD2=new gE().copy(T).addScaledVector(QE,1.05).sub(TA.sw.anchor).normalize(),
    vt=k.clone().addScaledVector(GD2,-k.dot(GD2)),ts=vt.length();
    if(ts<9&&TA.sw.rope>10){vt.lengthSq()<.5?vt.copy(og(__spCy(),0)):vt.normalize(),
-    k.addScaledVector(vt,(9-ts)*.9)}}}
+    k.addScaledVector(vt,(9-ts)*.9)}}}}
  // --- swing pendulum: TASM2 rope constraint (conservative) -----------------
  if(TA.sw.attached){TA.sw.t+=QA,TA.mode="swing";
   {let _sd=H("KeyS");TA.swRecT-=QA,!_sd&&TA.swDown&&(TA.swRecT=(k.length()<7?SPDUR.swMoveDown2Idle:SPDUR.swHeadFix)||.55),TA.swDownT=_sd?(TA.swDownT||0)+QA:0,TA.swDown=_sd}
@@ -455,9 +476,16 @@ function __spStep(QA){QA=Math.min(Math.max(QA,0),.05);
       k.copy(GD).multiplyScalar(rad).addScaledVector(nv.normalize(),vts)}}}}
   {let vt3=k.clone().addScaledVector(GD,-k.dot(GD)),v3=vt3.length();
    TA.sw.t<T2.swing.startAcc&&v3>1&&v3<25&&k.addScaledVector(vt3.normalize(),v3*(T2.swing.startAccRate/T2.swing.startAcc)*QA);
-   (fwIn||sdIn)||v3>1&&k.addScaledVector(vt3.normalize(),-v3*T2.swing.slowDown*QA)}
-  // rope control: W reels in, S pays out (descend), slight passive slack
-  TA.sw.rope=QD(TA.sw.rope+QA*(TA.swDown?3.4:0),12,58);
+   (fwIn||sdIn)||v3>1&&k.addScaledVector(vt3.normalize(),-v3*T2.swing.slowDown*QA);
+   // v6.6 SS2.4-2 stuck-swing watchdog: geometry-pinned (spd<3, no descend
+   // intent, no clearance reel) for > 2 game-s -> dossier FailSwing, so a
+   // dead dangle can never last
+   TA.sw.stuckT=v3<3&&!TA.swDown&&TA.sw.reelT<=0&&TA.sw.t>1?TA.sw.stuckT+QA:0;
+   TA.sw.stuckT>T2.swing.watchdog&&(__spOv("swFail",.5,1),__spDetach(!1),TA.sw.cool=.6)}
+  // rope control: SS2.4-1 clearance reel (rope -> ropeTo at reelRate), S pays
+  // out (descend), slight passive slack
+  TA.sw.reelT>0&&(TA.sw.rope=Math.max(TA.sw.ropeTo,TA.sw.rope-T2.swing.reelRate*QA),TA.sw.reelT=TA.sw.rope>TA.sw.ropeTo?TA.sw.rope-TA.sw.ropeTo:0);
+  TA.sw.rope=QD(TA.sw.rope+QA*(TA.swDown?3.4:0),T2.swing.ropeMin,T2.swing.ropeMax);
   if(Xr>TA.sw.rope){let De=Xr-TA.sw.rope;T.addScaledVector(GD,-De);
    let ww=k.dot(GD);ww>0&&k.addScaledVector(GD,-ww);
    // angle-gated assist: only under the anchor, away from the cap
@@ -470,8 +498,9 @@ function __spStep(QA){QA=Math.min(Math.max(QA,0),.05);
   // TASM2 cadence: one web = one arc; past the bottom and rising away the
   // web lets go by itself, holding the button chains the next cast
   if(TA.sw.hasBot&&GD.y>-.14){__spDetach(!1),TA.sw.cool=TA.lmb?.14:.26}
-  // no street-drag: near ground and slow -> let go
-  let gH=M.ground(T.x,T.z);
+  // v6.6 SS2.4-3 rooftop-aware street-drag: downward ray (any surface),
+  // not the street-only M.ground - near-roof-and-slow lets go over any deck
+  let dH=Eg(new gE(T.x,T.y+.6,T.z),C0,8.2,.3,!1,!0),gH=dH?dH.point.y:M.ground(T.x,T.z);
   (T.y<gH+2.2&&k.length()<9)&&__spDetach(!1);
   TA.sw.t>12&&k.lengthSq()<9&&__spDetach(!1)}
  // --- zip grapple physics ---
@@ -602,7 +631,7 @@ function __spStep(QA){QA=Math.min(Math.max(QA,0),.05);
    TA.landVy<-24&&!lr&&(TA.superT=0,TA.oneHit=0,__spSuperSync())}
   TA.sw.quitT>0&&(TA.sw.quitT=0)}
  TA.speedPrev=k.length(),TA.prevVy=k.y}
-if(typeof globalThis<"u")globalThis.__SPD=()=>({mode:SP.mode,swing:SP.sw.attached,rope:+SP.sw.rope.toFixed(1),zip:SP.zip.on,grounded:b,fly:p,suit:m,jsMode:J,
+if(typeof globalThis<"u")globalThis.__SPD=()=>({mode:SP.mode,swing:SP.sw.attached,rope:+SP.sw.rope.toFixed(1),swReel:SP.sw.reelT>0?1:0,swStuck:+(SP.sw.stuckT||0).toFixed(2),swSurf:SP.sw.surfH?+SP.sw.surfH.toFixed(1):0,swRefuse:SP.sw.refusN||0,zip:SP.zip.on,grounded:b,fly:p,suit:m,jsMode:J,
  pos:[+T.x.toFixed(1),+T.y.toFixed(1),+T.z.toFixed(1)],vy:+k.y.toFixed(1),vel:+k.length().toFixed(1),yaw:+V.toFixed(2),
  cy:SP.cy==null?null:+SP.cy.toFixed(2),cp:SP.cp==null?null:+SP.cp.toFixed(2),idleT:+SP.idleT.toFixed(2),lean:+SP.lean.toFixed(2),
  myaw:SP.myaw==null?null:+SP.myaw.toFixed(2),shakeA:sA,
