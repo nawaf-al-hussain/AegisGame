@@ -148,8 +148,8 @@ def main():
     local_html = open(os.path.join(MOD, "public", "index.html"), "rb").read()
     checks = [
         ("/", hashlib.sha256(local_html).hexdigest(), len(local_html)),
-        ("/spiderman/spiderman-animations.gltf", None, 17262945),
-        ("/spiderman/spiderman-animations.bin", None, 13832292),
+        ("/spiderman/spiderman-animations.gltf", None, 17680870),
+        ("/spiderman/spiderman-animations.bin", None, 14780720),
         ("/spiderman/spiderman_d.png", None, 1828837),
     ]
     ok = True
