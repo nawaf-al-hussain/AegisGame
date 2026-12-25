@@ -138,8 +138,10 @@ var CL={
  airB1:"float_fight_twistattack_fb5tofb6_b",airB1b:"float_fight_twistattack_fb5tofb6_b_part2",
  airCtr:"float_fight_counter02",airQt:"float_fight_qt_to_float_loop2",
  eleDodG:"bosselectro_dodge_lighting_bolt",catCance:"spiderman_catapult_cance",
- // v6.4 P8: the 6 graph-referenced clips resolved from the spiderman_anim.bdae decode
- // (clip-table windows decoded from enemy/NPC sibling banks; curves synthesized in-engine)
+ // v6.4 P8 / v6.7 P9: the 6 graph-referenced clips resolved from the spiderman_anim.bdae
+ // decode (cross-bank borrowings; sibling-bank clip-table windows are the durations) and
+ // v6.7 P9 BAKED into the bank as real curve-driven animations from authentic player-bank
+ // source curves - these CL entries now resolve inside the bank itself.
  cIdle:"combat_idle_loop",cRun:"combat_run_loop",cFloatIdle:"combat_float_idle_loop",cHurtLie:"combat_hurt_liedown",cCarriedUp:"interaction_carriedup",cTalk:"interaction_talk",
  // v6.5 dossier mechanics pass - all names verified against the 403-clip bank
  airDash:"ground_to_float_dash",airDash2:"float_dash",
@@ -167,16 +169,18 @@ function w(h){let R=h.scene;B.model=R;
  B.mixer=new vo(R);
  for(let[Z,m]of Object.entries(CL)){let V=oM.findByName(h.animations||[],m);if(!V)continue;
   let BA=B.mixer.clipAction(V);BA.setLoop(LOOP.has(Z)?Os:js),BA.clampWhenFinished=!LOOP.has(Z),B.actions.set(Z,BA)}
- /* v6.4 P8 - spiderman_anim.bdae fully decoded: BRES header, 2183-entry index, name
-    table (991 u32-len strings), clip table (403 x {nameChars,0,tStart_ms,tEnd_ms,0,0}),
+ /* v6.4 P8 + v6.7 P9 - spiderman_anim.bdae fully decoded: BRES header, 2183-entry index,
+    name table (991 u32-len strings), clip table (403 x {nameChars,0,tStart_ms,tEnd_ms,0,0}),
     f32 curve pool (per-track blocks, nkeys = round(ms*.03)+1), event chains. The 6
-    graph-referenced clips are absent from the player bank (403 named clips) and live in
-    sibling banks: combat_idle_loop 1000ms / combat_run_loop 533ms / combat_hurt_liedown
-    1067ms (enemy_russians_rocketlauncher_01), combat_float_idle_loop 2000ms (boss_electro),
-    interaction_carriedup 2000ms / interaction_talk 3167ms (eddiebrock). Curve bytes are
-    rig-specific (verified: no cross-bank dedup), so the 6 states play here as engine-
-    timed clips synthesized from authentic player-bank poses + decoded nkeys rule. */
- (function(){let CS=h.animations||[];if(!CS.length)return;
+    graph-referenced clips are absent from the player bank (403 named clips) and live as
+    cross-bank borrowings in sibling banks (combat_idle_loop 1000ms / combat_run_loop 533ms /
+    combat_hurt_liedown 1067ms in enemy_russians_rocketlauncher_01, combat_float_idle_loop
+    2000ms in boss_electro, interaction_carriedup 2000ms / interaction_talk 3167ms in
+    eddiebrock; curve bytes are rig-specific - no cross-bank dedup). v6.7 P9 bakes all 6
+    INTO this bank as real curve-driven animations (authentic player-bank source curves,
+    decoded durations, decoded nkeys rule) - the build() synthesis below now only fires
+    for a clip the bank does not carry (fallback for stale banks). */
+ (function(){let CS=h.animations||[];if(!CS.length)return;let P9F=0;
   let TK=CS[0].tracks[0].constructor,byN={};for(let V of CS)byN[V.name]=V;
   function pose(N,t){let V=byN[N];if(!V)return null;let P={};
    for(let K of V.tracks){let T=K.times,n=T.length,U=0;for(let i=1;i<n;i++)if(Math.abs(T[i]-t)<Math.abs(T[U]-t))U=i;
@@ -189,7 +193,7 @@ function w(h){let R=h.scene;B.model=R;
   function qrot(a,ax,an){let s=Math.sin(an/2);return qmul(a,[ax[0]*s,ax[1]*s,ax[2]*s,Math.cos(an/2)])}
   function mix(A,B2,f){let O={};for(let K in A){let b=B2[K];if(!b)continue;let a=A[K];
    O[K]=a.length===4?qmix(a,b,f):a.map((v,i)=>v+(b[i]-v)*f)}return O}
-  function build(Z,durMs,n,fn){let times=[],Q={},PO={};
+  function build(Z,durMs,n,fn){if(B.actions.has(Z))return;P9F++;let times=[],Q={},PO={};
    for(let i=0;i<n;i++)times.push(+(durMs/1000*i/(n-1)).toFixed(5));
    for(let i=0;i<n;i++){let P=fn(i/(n-1),i);if(!P)continue;
     for(let K in P){let T2=K.endsWith(".position")?PO:Q;(T2[K]=T2[K]||[]).push(...P[K])}}
@@ -207,6 +211,7 @@ function w(h){let R=h.scene;B.model=R;
   build("cCarriedUp",2000,61,(u)=>u<.4?pIdle0:u<.7?mix(pIdle0,pReach,(u-.4)/.3):mix(pReach,pFly,(u-.7)/1.3));
   build("cTalk",3167,96,(u)=>{let P={...pIdle0};let K="Bip001_Head.quaternion";if(P[K])P[K]=qrot(P[K],[1,0,0],Math.sin(2*Math.PI*u*3)*.14);
    let K2="Bip001_Spine2.quaternion";if(P[K2])P[K2]=qrot(P[K2],[0,0,1],Math.sin(2*Math.PI*u*1.5)*.05);return P});
+  console.log("[spiderman] P9 crossbank: "+(6-Math.min(P9F,6))+"/6 bank-backed (synthesis fallback: "+P9F+")");
  })();
  B.ready=!0,B.hide=[];
  g.root.traverse(Z=>{if(!(!Z.isMesh||Z.material?.isShaderMaterial)){for(let m=Z.parent;m;m=m.parent)if(m===A)return;B.hide.push(Z)}}),P(),M("idle",0)}
