@@ -1,0 +1,63 @@
+{
+ "url": "http://127.0.0.1:8291/index.html",
+ "tag": "local6",
+ "bundle_bytes": 19940924,
+ "bundle_sha256": "02fa9fb0e48b748f0e3155dc8b6375add5878dfa3614bf8bfaf482d168b93124",
+ "boot_log": [
+  "[spiderman] +0ms load start",
+  "[spiderman] v6 first update, dt=0",
+  "[spiderman] +6785ms json fetched 409 clips - parsing ALL (v6 full bank)",
+  "[spiderman] +28106ms gltf parsed",
+  "[spiderman] +28106ms binding",
+  "[spiderman] P9 crossbank: 6/6 bank-backed (synthesis fallback: 0)",
+  "[spiderman] +28152ms bound, ready"
+ ],
+ "marks": [
+  {
+   "mark": "ready",
+   "n": 29
+  },
+  {
+   "mark": "p1_atk",
+   "n": 30
+  }
+ ],
+ "stream_tail": [],
+ "poll_rows": [
+  {
+   "tag": "P0_cHurtLie",
+   "clip": "idle"
+  },
+  {
+   "tag": "P0_cCarriedUp",
+   "clip": "cCarriedUp"
+  },
+  {
+   "tag": "P0_cTalk",
+   "clip": "cTalk"
+  },
+  {
+   "tag": "k",
+   "clip": "cTalk"
+  },
+  {
+   "tag": "p1_cIdle",
+   "clip": "c1"
+  }
+ ],
+ "console_errors": [],
+ "pageerrors": [],
+ "failed_requests": [],
+ "verdict": {
+  "A1_bank_backed_boot": true,
+  "A2_zero_errors": true,
+  "A3_cIdle_seen": false,
+  "A4_cFloatIdle_seen": false,
+  "clips_seen": [
+   "c1",
+   "cCarriedUp",
+   "cTalk",
+   "idle"
+  ]
+ }
+}
