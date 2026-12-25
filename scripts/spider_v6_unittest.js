@@ -1289,15 +1289,23 @@ console.log("\n== v6.5: dossier mechanics pass (ASM2_SpiderMan_Animation_Mechani
   check("module lodSkip wired in update loop", modSrc.includes("lodSkip(_c.position.distanceTo(A.position),z)"));
   check("T2G feeds lodSkip via globalThis.__T2G", ctlSrc.includes("globalThis.__T2G=T2G"));
 
-  /* --- full CL <-> 403-bank validation (anti-typo gate over the whole alias table) --- */
+  /* --- full CL <-> 409-bank validation (anti-typo gate over the whole alias table) --- */
   const bankNames = (() => { try { return JSON.parse(fs.readFileSync("/home/z/my-project/mod-spiderman/public/spiderman/spiderman-animations.gltf", "utf8")).animations.map(a => a.name); } catch (e) { return null; } })();
   if (bankNames) {
     const bankSet = new Set(bankNames);
-    const synthesized = new Set(["combat_idle_loop", "combat_run_loop", "combat_float_idle_loop", "combat_hurt_liedown", "interaction_carriedup", "interaction_talk"]); // v6.4 P8 engine-timed synthesized clips (sibling-bank windows)
-    const clPairs = Object.entries(CL).filter(([k, v]) => !synthesized.has(v));
+    const clPairs = Object.entries(CL);
     const missing = clPairs.filter(([k, v]) => !bankSet.has(v)).map(([k, v]) => k + "->" + v);
-    check("every CL alias resolves to a real bank clip (" + clPairs.length + " aliases, 6 synthesized exempt) vs 403 clips)", missing.length === 0, missing.slice(0, 8));
+    check("every CL alias resolves to a real bank clip (all " + clPairs.length + " aliases vs 409 clips; v6.7 P9 baked the 6 cross-bank states in)", missing.length === 0, missing.slice(0, 8));
     check("v6.5 new clips exist in the bank", ["ground_to_float_dash", "float_fight_stormpunch", "float_fight_fallon_1", "crouch_basic", "spiderman_catapult_get_ready", "spiderman_catapult_shoot_start", "ground_fight_counter_range_to_direct", "ground_fight_pre_counter_back_back"].every(n => bankSet.has(n)));
+    /* --- v6.7 P9: the 6 cross-bank borrowings are baked into the bank as real clips --- */
+    const baked = ["combat_idle_loop", "combat_run_loop", "combat_float_idle_loop", "combat_hurt_liedown", "interaction_carriedup", "interaction_talk"];
+    check("v6.7 P9 baked cross-bank clips present in bank (409 animations total)", bankNames.length === 409 && baked.every(n => bankSet.has(n)), "count=" + bankNames.length);
+    try {
+      const bake = JSON.parse(fs.readFileSync("/home/z/my-project/AegisGame/report/crossbank-bake.json", "utf8"));
+      const decodedWindows = { combat_idle_loop: 1000, combat_run_loop: 533, combat_float_idle_loop: 2000, combat_hurt_liedown: 1067, interaction_carriedup: 2000, interaction_talk: 3167 };
+      const bad = bake.baked.filter(b => decodedWindows[b.clip] !== b.dur_ms || b.tracks !== 183 || b.nkeys !== Math.round(b.dur_ms * 0.03) + 1);
+      check("baked durations = decoded sibling-bank windows, nkeys = decoded rule, 183 channels each", bake.baked.length === 6 && bad.length === 0, JSON.stringify(bad));
+    } catch (e) { check("crossbank-bake.json readable", false, String(e)); }
   }
 
   /* --- boss/quest-scoped clips stay unbound per dossier ch.7/8 scope --- */
