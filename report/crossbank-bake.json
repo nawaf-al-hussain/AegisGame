@@ -1,0 +1,68 @@
+{
+ "bank": "spiderman-animations.gltf",
+ "baked": [
+  {
+   "clip": "combat_idle_loop",
+   "dur_ms": 1000,
+   "nkeys": 31,
+   "tracks": 183,
+   "sources": [
+    "ground_fight_idle[0.0..1.0:loop]"
+   ],
+   "seam": null
+  },
+  {
+   "clip": "combat_run_loop",
+   "dur_ms": 533,
+   "nkeys": 17,
+   "tracks": 183,
+   "sources": [
+    "ground_fight_run[0.0..1.0:loop]"
+   ],
+   "seam": null
+  },
+  {
+   "clip": "combat_float_idle_loop",
+   "dur_ms": 2000,
+   "nkeys": 61,
+   "tracks": 183,
+   "sources": [
+    "grapple_flying_idle_loop[0.0..1.0:loop]"
+   ],
+   "seam": null
+  },
+  {
+   "clip": "combat_hurt_liedown",
+   "dur_ms": 1067,
+   "nkeys": 33,
+   "tracks": 183,
+   "sources": [
+    "hurt[0.0..0.35:once]",
+    "struggle_loop[0.0..1.0:loop]"
+   ],
+   "seam": 0.33
+  },
+  {
+   "clip": "interaction_carriedup",
+   "dur_ms": 2000,
+   "nkeys": 61,
+   "tracks": 183,
+   "sources": [
+    "swing_first_start[0.0..1.0:once]",
+    "grapple_flying_idle_loop[0.0..1.0:loop]"
+   ],
+   "seam": 0.35
+  },
+  {
+   "clip": "interaction_talk",
+   "dur_ms": 3167,
+   "nkeys": 96,
+   "tracks": 183,
+   "sources": [
+    "idle[0.0..1.0:loop]"
+   ],
+   "seam": null
+  }
+ ],
+ "rule": "n = round(dur_ms*0.03)+1"
+}
